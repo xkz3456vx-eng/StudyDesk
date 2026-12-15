@@ -1,12 +1,45 @@
-# Vérifications de la session Linux
-- npm run build a réussi, avec avertissements Vite de taille de certains modules.
-- cargo build --locked --manifest-path src-tauri/Cargo.toml a compilé le binaire graphique de développement Linux avec WebKitGTK.
-- npm test a réussi avec 12 tests Node et 13 tests Rust. Le test supplémentaire de LibreOffice est ignoré par défaut. La commande ci-dessous l’a exécuté séparément avec succès, y compris les conversions DOCX, ODT et PDF.
-- Les essais isolés sous Chromium ont couvert notamment le texte riche et les équations, le PDF, des tracés et des cartes. Les adaptateurs de ces essais ne valident pas la fenêtre Tauri complète.
-- Les essais MCP ont utilisé le vrai moteur Rust avec une base temporaire. Les tests ne couvrent pas de session de génération distante ni l’ensemble des 44 critères.
-- Voir PROGRESS.md pour les limites. Refaire ces contrôles après extraction de l’archive.
+# Vérifications
+
+## Mac Apple Silicon, 15/12/2026
+
+Environnement : macOS 27.2.1 arm64, Command Line Tools, rustc et cargo 1.100.1, Node 26.10.0, npm 11.19.1. LibreOffice est absent.
+
+- `npm ci` et `npm run build` réussissent. Vite signale des modules de plus de 500 ko.
+- `npm test` réussit :
+  - 16 tests Node : 12 tests d’origine et 4 nouveaux dans `test/desktop.test.cjs` ;
+  - 13 tests Rust ;
+  - 1 test ignoré, la conversion LibreOffice (non exécutable ici).
+- Les nouveaux tests échouent bien si l’on retire un correctif. L’essai a été fait en supprimant le `z-index` du calque de texte PDF.
+- `cargo check` réussit avec les fonctions bureau, qui n’étaient pas couvertes par `npm test`.
+- `npm run mac` produit `StudyDesk AI.app`, que l’on a ouvert et piloté réellement. Voir [docs/acceptance.md](docs/acceptance.md) pour les résultats scénario par scénario et PROGRESS.md pour les défauts corrigés.
+- Bibliothèque de test : `~/Library/Application Support/fr.studydesk.app`, absente avant l’essai. Elle contient des données fictives. Le PDF de test a été généré localement.
+
+### Recommandations pour reproduire
+
+- Placer le dossier de compilation hors de OneDrive et iCloud. Le dossier `target` pèse plusieurs Go et la synchronisation ralentit tout. La compilation de cette session utilisait `CARGO_TARGET_DIR=~/Library/Caches/studydesk-target`, ce qui déplace aussi le `.app` produit.
+- Garder la bibliothèque de test hors d’un dossier synchronisé, car SQLite y utilise un journal WAL.
 
 ```sh
 npm test
+CARGO_TARGET_DIR=~/Library/Caches/studydesk-target npm run mac
+open ~/Library/Caches/studydesk-target/aarch64-apple-darwin/release/bundle/macos/StudyDesk\ AI.app
+```
+
+### Contrôle manuel de régression
+
+Ces points nécessitent la fenêtre native.
+
+1. Taper dans une leçon puis faire ⌘Q immédiatement. Après réouverture, le texte doit être présent.
+2. Glisser pour sélectionner une ligne d’un PDF, puis cliquer sur « Créer un exercice ». L’énoncé doit correspondre exactement à la sélection.
+3. Vérifier que le menu et les dialogues de fichiers sont en français.
+
+## Session Codex précédente (Linux x86-64)
+
+- `npm run build` et `cargo build` réussissaient, avec un binaire de développement WebKitGTK.
+- `npm test` réussissait avec 12 tests Node et 13 tests Rust. Le test LibreOffice avait été exécuté à part :
+
+```sh
 cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features office:: -- --include-ignored
 ```
+
+- Les essais Chromium de composants utilisaient des adaptateurs isolés.

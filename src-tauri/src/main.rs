@@ -45,12 +45,18 @@ mod ui {
                     else {
                         return Ok(json!([]));
                     };
-                    let lib = locked()?;
                     let mut saved = vec![];
                     for path in paths {
-                        let mut item = office::import_file(&path, &lib.dir.join("assets"))?;
+                        // Convert without the library lock: LibreOffice can run for up
+                        // to 60 s and autosave must not wait behind it.
+                        let dir = locked()?.dir.clone();
+                        let mut item = office::import_file(&path, &dir.join("assets"))?;
                         item["kind"] = json!("resource");
                         item["parentId"] = args["parentId"].clone();
+                        let lib = locked()?;
+                        if lib.dir != dir {
+                            return Err("La bibliothèque a été restaurée pendant l’import".into());
+                        }
                         saved.push(lib.call("save", item)?)
                     }
                     Ok(json!(saved))
@@ -98,8 +104,83 @@ mod ui {
         .await
         .map_err(|e| e.to_string())?
     }
+    // French replacement for Tauri's default English menu. The Edit items are
+    // required on macOS for copy, paste and undo shortcuts inside the WebView.
+    fn menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+        use tauri::menu::{Menu, MenuItem, PredefinedMenuItem as P, Submenu};
+        let name = "StudyDesk AI";
+        Menu::with_items(
+            app,
+            &[
+                &Submenu::with_items(
+                    app,
+                    name,
+                    true,
+                    &[
+                        &P::about(app, Some(&format!("À propos de {name}")), None)?,
+                        &P::separator(app)?,
+                        &P::hide(app, Some(&format!("Masquer {name}")))?,
+                        &P::hide_others(app, Some("Masquer les autres"))?,
+                        &P::show_all(app, Some("Tout afficher"))?,
+                        &P::separator(app)?,
+                        // Not PredefinedMenuItem::quit: tao terminates the process without
+                        // any event, which would drop edits that are not saved yet.
+                        &MenuItem::with_id(
+                            app,
+                            "quit",
+                            format!("Quitter {name}"),
+                            true,
+                            Some("CmdOrCtrl+Q"),
+                        )?,
+                    ],
+                )?,
+                &Submenu::with_items(
+                    app,
+                    "Édition",
+                    true,
+                    &[
+                        &P::undo(app, Some("Annuler"))?,
+                        &P::redo(app, Some("Rétablir"))?,
+                        &P::separator(app)?,
+                        &P::cut(app, Some("Couper"))?,
+                        &P::copy(app, Some("Copier"))?,
+                        &P::paste(app, Some("Coller"))?,
+                        &P::select_all(app, Some("Tout sélectionner"))?,
+                    ],
+                )?,
+                &Submenu::with_items(
+                    app,
+                    "Présentation",
+                    true,
+                    &[&P::fullscreen(app, Some("Plein écran"))?],
+                )?,
+                &Submenu::with_items(
+                    app,
+                    "Fenêtre",
+                    true,
+                    &[
+                        &P::minimize(app, Some("Réduire"))?,
+                        &P::maximize(app, Some("Agrandir"))?,
+                        &P::separator(app)?,
+                        &P::close_window(app, Some("Fermer la fenêtre"))?,
+                    ],
+                )?,
+            ],
+        )
+    }
     pub fn run() {
         tauri::Builder::default()
+            .menu(menu)
+            .on_menu_event(|app, event| {
+                if event.id() == "quit" {
+                    match app.get_webview_window("main") {
+                        Some(window) => {
+                            let _ = window.close();
+                        }
+                        None => app.exit(0),
+                    }
+                }
+            })
             .setup(|app| {
                 let lib =
                     Library::open(&app.path().app_data_dir()?).map_err(std::io::Error::other)?;
@@ -107,8 +188,19 @@ mod ui {
                 Ok(())
             })
             .invoke_handler(tauri::generate_handler![desk])
-            .run(tauri::generate_context!())
-            .expect("Démarrage impossible");
+            .build(tauri::generate_context!())
+            .expect("Démarrage impossible")
+            .run(|app, event| {
+                // Any other exit request is routed through the window close event,
+                // which flushes pending edits; once the window is destroyed after
+                // saving, the next exit request goes through.
+                if let tauri::RunEvent::ExitRequested { api, code: None, .. } = event
+                    && let Some(window) = app.get_webview_window("main")
+                {
+                    api.prevent_exit();
+                    let _ = window.close();
+                }
+            });
     }
 }
 #[cfg(feature = "desktop")]

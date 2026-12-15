@@ -113,6 +113,7 @@
 }
 .sd-reader .sd-text-layer :is(span, br) {
   position: absolute;
+  z-index: 1;
   color: transparent;
   white-space: pre;
   cursor: text;
@@ -121,6 +122,18 @@
   -webkit-user-select: text;
   font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
   transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.sd-reader .sd-text-layer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sd-reader .sd-text-layer.selecting .endOfContent {
+  top: 0;
 }
 .sd-reader .sd-text-layer .markedContent {
   display: contents;

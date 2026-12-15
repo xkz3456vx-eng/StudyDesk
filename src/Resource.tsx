@@ -39,6 +39,7 @@ function PdfPage({
     let current: PDFPageProxy | undefined
     let render: RenderTask | undefined
     let layer: TextLayer | undefined
+    const stop = new AbortController()
     async function paint() {
       const [page, api] = await Promise.all([pdf.getPage(number), loadPdf()])
       if (disposed) return
@@ -67,6 +68,13 @@ function PdfPage({
       container.append(text)
       layer = new api.TextLayer({ textContentSource: page.streamTextContent(), container: text, viewport })
       await layer.render()
+      // Same guard as PDF.js TextLayerBuilder: without it, a drag crossing the
+      // gap between two lines snaps the selection back to the top of the page.
+      const end = document.createElement('div')
+      end.className = 'endOfContent'
+      text.append(end)
+      text.addEventListener('mousedown', () => text.classList.add('selecting'), { signal: stop.signal })
+      document.addEventListener('mouseup', () => text.classList.remove('selecting'), { signal: stop.signal })
       if (query && !disposed) {
         for (const span of layer.textDivs) {
           if (normalize(span.textContent ?? '').includes(query)) span.classList.add('sd-match')
@@ -79,6 +87,7 @@ function PdfPage({
     })
     return () => {
       disposed = true
+      stop.abort()
       render?.cancel()
       layer?.cancel()
       current?.cleanup()
