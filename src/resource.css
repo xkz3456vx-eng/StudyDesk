@@ -1,0 +1,134 @@
+.sd-reader {
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+.sd-reader .sd-reader-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sd-reader :is(button, input, select, textarea) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+}
+.sd-reader button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.sd-reader button:hover {
+  border-color: var(--accent);
+}
+.sd-reader button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sd-reader input[type='number'] {
+  width: 78px;
+}
+.sd-reader input[type='search'] {
+  flex: 1;
+  min-width: 170px;
+}
+.sd-reader .sd-create {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  padding: 8px 14px;
+}
+.sd-reader .sd-reader-body {
+  max-height: 65vh;
+  overflow: auto;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sd-reader article {
+  background: var(--panel);
+  padding: 24px;
+  line-height: 1.6;
+}
+.sd-reader pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sd-reader .sd-reader-body img {
+  max-width: none;
+  display: block;
+  margin: auto;
+}
+.sd-reader label {
+  display: block;
+  margin-top: 15px;
+  font-weight: 600;
+}
+.sd-reader small {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 8px;
+}
+.sd-reader textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  margin-top: 7px;
+  font-weight: 400;
+}
+.sd-reader .sd-paper {
+  position: relative;
+  margin: 14px auto;
+  background: white;
+  box-shadow: 0 2px 6px #0001;
+}
+.sd-reader canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Match PDF.js TextLayer span metrics without importing its global viewer theme. */
+.sd-reader .sd-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  --min-font-size: 1;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.sd-reader .sd-text-layer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.sd-reader .sd-text-layer .markedContent {
+  display: contents;
+}
+.sd-reader .sd-text-layer .sd-match {
+  background: #ffbe155c;
+}
+.sd-reader .sd-text-layer ::selection {
+  background: #3377ff55;
+  color: transparent;
+}

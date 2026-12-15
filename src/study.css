@@ -1,0 +1,76 @@
+.sd-study {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sd-study .sd-body { max-width: 930px; margin: auto; padding: 34px clamp(18px, 5%, 48px) 72px }
+.sd-study .sd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 9px }
+.sd-study header { margin-bottom: 24px }
+.sd-study h1 { margin: 0 auto 0 0; font-size: 28px; letter-spacing: -.8px; line-height: 1.2 }
+.sd-study h2 { font-size: 16px; font-weight: 600; margin: 26px 0 12px; letter-spacing: -.2px }
+.sd-study h3 { font-weight: 600; font-size: 22px; line-height: 1.4; letter-spacing: -.45px; margin: 8px 0; overflow-wrap: anywhere }
+.sd-study p { color: var(--muted); line-height: 1.6 }
+.sd-study [role=alert] { color: #c24e39 }
+.sd-study button, .sd-study input, .sd-study select, .sd-study textarea {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  border-radius: 9px;
+  min-width: 0;
+}
+.sd-study input[type=checkbox] { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer }
+.sd-study button { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 500; cursor: pointer }
+.sd-study button:hover { background: color-mix(in srgb, var(--accent) 7%, var(--panel)) }
+.sd-study button.sd-action { color: white; background: var(--accent); border-color: transparent }
+.sd-study button.sd-action:hover { filter: brightness(.92) }
+.sd-study button:disabled { opacity: .6; cursor: default }
+.sd-study small { color: var(--muted); font-size: 12px }
+.sd-study .sd-box {
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: clip;
+  box-shadow: 0 2px 6px #15243f04;
+}
+.sd-study .sd-pad { padding: clamp(16px, 3%, 32px) }
+.sd-study form h2 { margin-top: 0 }
+.sd-study form label { display: grid; gap: 6px; margin-bottom: 18px; font-size: 13px }
+.sd-study form textarea { resize: vertical }
+.sd-study form .sd-line { justify-content: flex-end }
+.sd-study .sd-card {
+  min-height: 275px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 6%, var(--panel)), var(--panel) 70%);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+.sd-study .sd-card > * { max-width: 100% }
+.sd-study .sd-card p { margin: 0; max-width: 52ch }
+.sd-study .sd-card .sd-line { justify-content: center; overflow-wrap: anywhere }
+.sd-study .sd-answer { border-top: 1px solid var(--line); padding-top: 22px; font-size: 17px; width: 90%; white-space: pre-wrap; overflow-wrap: anywhere }
+.sd-study .sd-list, .sd-study .sd-task {
+  display: flex; width: 100%; gap: 12px; border: 0; align-items: center;
+  border-radius: 0; padding: 14px 18px;
+}
+.sd-study .sd-list + .sd-list, .sd-study .sd-task + .sd-task { border-top: 1px solid var(--line) }
+.sd-study .sd-list span, .sd-study .sd-task button { flex: 1; text-align: left; overflow-wrap: anywhere }
+.sd-study .sd-task button { align-items: start; flex-direction: column; border: 0; gap: 0; padding: 4px }
+.sd-study .sd-filter { display: flex; gap: 8px; align-items: center; margin-bottom: 22px; color: var(--muted) }
+.sd-study .sd-task input[type=date] { font-size: 13px; padding: 6px; color: var(--muted) }
+.sd-study .sd-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px }
+.sd-study .sd-summary .sd-pad { padding: 18px; font-size: 13px; color: var(--muted) }
+.sd-study .sd-summary svg, .sd-study .sd-card > svg { color: var(--accent) }
+.sd-study .sd-summary strong { color: var(--text); font-size: 25px; display: block; margin-top: 10px }
+.sd-study .sd-chart { display: flex; justify-content: space-around; min-height: 186px; align-items: end; gap: 8px }
+.sd-study .sd-chart > div { flex: 1; text-align: center }
+.sd-study .sd-chart > div > div { background: var(--accent); border-radius: 5px; max-width: 40px; margin: 6px auto; min-height: 1px }
+.sd-study .sd-options { display:grid; gap:9px; width:min(440px,100%) }
+.sd-study .sd-options button { justify-content:center; padding:13px; white-space:pre-wrap; overflow-wrap:anywhere }

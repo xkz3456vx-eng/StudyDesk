@@ -1,0 +1,17 @@
+# StudyDesk AI
+Version de développement. Lire PROMPT_CLAUDE.md et PROGRESS.md. Le cahier des charges original se trouve dans SPECIFICATIONS.md. La décision ultérieure de l’utilisateur impose Rust avec Tauri 2, sans Electron.
+
+## Sur un Mac Apple Silicon
+Utiliser macOS 14 ou ultérieur, les outils de développement Xcode, Rust stable avec Cargo et Node.js 24 avec npm. Depuis la racine du dossier extrait, exécuter les commandes suivantes.
+
+```sh
+npm ci
+npm run build
+npm test
+npm start
+```
+
+Fermer le mode développement avant de lancer `npm run mac`. Cette commande cible aarch64-apple-darwin et le format app. Vérifier le résultat sous src-tauri/target/aarch64-apple-darwin/release/bundle/macos. Cette procédure Mac reste à tester. Pour les conversions, installer LibreOffice séparément. Consulter docs/office.md pour les limites. Aucun compte IA requis pour la bibliothèque.
+
+## Dans le cloud Linux de développement
+Les scripts cloud visent Debian 13 amd64 et le chemin /workspace/StudyDesk. Lire docs/linux.md. Exécuter `bash scripts/cloud-setup.sh`, puis charger `source scripts/cloud-env.sh` et `source scripts/gtk-env.sh` dans le terminal. Exécuter `npm test`. La commande `scripts/run-gtk.sh src-tauri/target/debug/studydesk` nécessite les espaces de noms Linux. Sans affichage elle utilise Xvfb.

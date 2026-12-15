@@ -1,0 +1,229 @@
+.math-lab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  min-height: 380px;
+  min-width: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--panel);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.math-lab button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 7px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+}
+.math-lab button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.math-lab button:enabled:hover,
+.math-lab button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.math-lab button.lab-primary {
+  background: var(--accent);
+  color: white;
+}
+.math-lab :is(input:not([type='checkbox'], [type='range']), select) {
+  font: inherit;
+  border: 1px solid var(--line);
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  color: inherit;
+  background: var(--bg);
+  border-radius: 7px;
+}
+.math-lab input {
+  accent-color: var(--accent);
+}
+.math-lab input[type='number'] {
+  appearance: textfield;
+}
+.math-lab input[type='number']::-webkit-inner-spin-button {
+  display: none;
+}
+.math-lab input[type='color'] {
+  flex: 0 0 23px;
+  height: 23px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.math-lab input[type='range'],
+.math-lab .lab-row span {
+  flex: 1;
+  min-width: 0;
+}
+.math-lab .lab-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.math-lab input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.math-lab input[type='color']::-webkit-color-swatch {
+  border: none;
+}
+.math-lab .lab-top,
+.math-lab .lab-row,
+.math-lab .lab-stat,
+.math-lab .lab-float {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.math-lab .lab-row,
+.math-lab .lab-stat {
+  margin: 9px 0;
+}
+.math-lab .lab-top {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.math-lab .lab-top input {
+  background: none;
+  border-color: transparent;
+  font-size: 18px;
+  font-weight: 600;
+}
+.math-lab .lab-top small {
+  margin-right: 8px;
+  color: var(--muted);
+}
+.math-lab .lab-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.math-lab .lab-plane {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+  overflow: hidden;
+}
+.math-lab .lab-plane > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.math-lab .lab-float {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 1;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 4px 12px #17294512;
+  gap: 2px;
+}
+.math-lab .lab-float button,
+.math-lab .lab-modes button {
+  border: none;
+}
+.math-lab .lab-controls {
+  width: clamp(282px, 26vw, 342px);
+  padding: 15px;
+  border-right: 1px solid var(--line);
+  overflow: auto;
+  flex: none;
+  box-sizing: border-box;
+}
+.math-lab .lab-modes {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 10px;
+}
+.math-lab .lab-modes button {
+  flex: 1;
+  font-size: 11px;
+  flex-direction: column;
+}
+.math-lab h3 {
+  font-size: 14px;
+  margin: 22px 0 12px;
+}
+.math-lab p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.math-lab .lab-coords {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.4fr 28px;
+  gap: 5px;
+  margin: 6px 0;
+}
+.math-lab .lab-coords b {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+}
+.math-lab [role='alert'] {
+  color: #dc4a5e;
+  padding: 8px;
+}
+.math-lab .lab-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 10px 0;
+}
+.math-lab .lab-result {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-end;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.math-lab .lab-result strong {
+  font-size: 16px;
+}
+.math-lab .lab-stat {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.math-lab summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.math-lab table {
+  width: 100%;
+  text-align: right;
+  border-spacing: 0;
+  margin-top: 10px;
+}
+.math-lab :is(td, th) {
+  padding: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.math-lab details {
+  margin: 10px 0;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,307 @@
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::collections::{HashMap, HashSet};
+use std::fs::{self, File};
+use std::io::{self, Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::Duration;
+use tempfile::{NamedTempFile, TempDir};
+use url::Url;
+use wait_timeout::ChildExt;
+
+pub const EXTENSIONS: &[&str] = &[
+    "pdf", "png", "jpg", "jpeg", "heic", "svg", "txt", "md", "markdown", "csv", "docx", "odt",
+    "rtf", "pptx", "xlsx", "ods", "odp",
+];
+
+#[cfg(target_os = "macos")]
+const SOFFICE: &str = "/Applications/LibreOffice.app/Contents/MacOS/soffice";
+#[cfg(not(target_os = "macos"))]
+const SOFFICE: &str = "soffice";
+
+const PROFILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry">
+<item oor:path="/org.openoffice.Office.Common/Security/Scripting">
+<prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>true</value></prop>
+<prop oor:name="DisableActiveContent" oor:op="fuse"><value>true</value></prop>
+<prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true</value></prop>
+</item></oor:items>"#;
+
+fn extension(path: &Path) -> String {
+    path.extension()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_ascii_lowercase()
+}
+
+// Rebuild a restricted Writer input. The WebView must not pass CSS, URLs or scripts to soffice.
+fn writer_html(html: &str) -> String {
+    let tags = "p h1 h2 h3 h4 h5 h6 div strong b i em u s sub sup pre code br hr blockquote ol ul li table thead tbody tr th td";
+    let safe = ammonia::Builder::default()
+        .tags(tags.split_ascii_whitespace().collect())
+        .generic_attributes(HashSet::new())
+        .tag_attributes(HashMap::new())
+        .clean_content_tags(
+            [
+                "head", "title", "script", "style", "object", "svg", "iframe",
+            ]
+            .into(),
+        )
+        .link_rel(None)
+        .clean(html);
+    format!(r#"<!doctype html><html><head><meta charset="utf-8"></head><body>{safe}</body></html>"#)
+}
+
+// Each conversion uses a separate profile to avoid forwarding jobs to a user's open session.
+fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
+    let profile = dir.join("profile");
+    fs::create_dir_all(profile.join("user"))?;
+    fs::write(profile.join("user/registrymodifications.xcu"), PROFILE)?;
+    let uri =
+        Url::from_directory_path(&profile).map_err(|_| io::Error::other("Profil non valide."))?;
+    let mut command = Command::new(SOFFICE);
+    command
+        .current_dir(dir)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .env_clear()
+        .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+        .env("HOME", dir)
+        .env("TMPDIR", dir)
+        .env("LANG", "fr_FR.UTF-8")
+        .arg(format!("-env:UserInstallation={uri}"))
+        .args(["--headless", "--norestore"]);
+    if extension(file) == "html" {
+        command.arg("--infilter=HTML (StarWriter)");
+    }
+    let mut child = command
+        .args(["--convert-to", format, "--outdir"])
+        .arg(dir)
+        .arg(file)
+        .spawn()
+        .map_err(|_| io::Error::other("Installez LibreOffice pour effectuer cette conversion."))?;
+    match child.wait_timeout(Duration::from_secs(60)) {
+        Ok(Some(status)) if status.success() => (),
+        Ok(Some(_)) => return Err(io::Error::other("Échec de la conversion LibreOffice.")),
+        _ => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(io::Error::other("LibreOffice interrompu (limite de 60 s)."));
+        }
+    }
+    // soffice can exit successfully without creating a valid file.
+    let output = dir
+        .join(file.file_name().unwrap_or_default())
+        .with_extension(format);
+    let expected: &[u8] = if format == "pdf" {
+        b"%PDF-"
+    } else {
+        b"PK\x03\x04"
+    };
+    let mut bytes = vec![0; expected.len()];
+    if !output.symlink_metadata().is_ok_and(|s| s.is_file())
+        || File::open(&output)?.read_exact(&mut bytes).is_err()
+        || bytes != expected
+    {
+        return Err(io::Error::other(
+            "LibreOffice n’a pas produit le document attendu.",
+        ));
+    }
+    Ok(output)
+}
+
+pub fn export_office(html: &str, dest: &Path) -> Result<(), String> {
+    fn export(html: &str, dest: &Path) -> io::Result<()> {
+        let format = extension(dest);
+        if !dest.is_absolute() || !matches!(format.as_str(), "docx" | "odt" | "pdf") {
+            return Err(io::Error::other(
+                "Choisissez une extension PDF, DOCX ou ODT.",
+            ));
+        }
+        if html.len() > 32_000_000 {
+            return Err(io::Error::other("Export trop volumineux."));
+        }
+        let dir = TempDir::new()?;
+        let file = dir.path().join("document.html");
+        fs::write(&file, writer_html(html))?;
+        let output = convert(dir.path(), &file, &format)?;
+        let mut stage = NamedTempFile::new_in(
+            dest.parent()
+                .ok_or_else(|| io::Error::other("Dossier inconnu."))?,
+        )?;
+        io::copy(&mut File::open(output)?, stage.as_file_mut())?;
+        stage.as_file().sync_all()?;
+        stage.persist(dest)?;
+        Ok(())
+    }
+    export(html, dest).map_err(|e| e.to_string())
+}
+
+// Stream manuals in chunks; publish the complete file under the hash without clobbering.
+fn archive(source: &Path, assets: &Path) -> io::Result<(String, String, u64)> {
+    let mut file = File::open(source)?;
+    let mut stage = NamedTempFile::new_in(assets)?;
+    let mut hash = Sha256::new();
+    let mut buffer = vec![0; 128 * 1024];
+    loop {
+        let n = file.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        hash.update(&buffer[..n]);
+        stage.write_all(&buffer[..n])?;
+    }
+    stage.as_file().sync_all()?;
+    let size = stage.as_file().metadata()?.len();
+    let sha256 = format!("{:x}", hash.finalize());
+    let asset = format!("{sha256}.{}", extension(source));
+    let dest = assets.join(&asset);
+    if let Err(e) = stage.persist_noclobber(&dest) {
+        if e.error.kind() != io::ErrorKind::AlreadyExists || !dest.symlink_metadata()?.is_file() {
+            return Err(e.error);
+        }
+        let mut previous = Sha256::new();
+        io::copy(&mut File::open(dest)?, &mut previous)?;
+        if format!("{:x}", previous.finalize()) != sha256 {
+            return Err(io::Error::other("Ressource locale altérée."));
+        }
+    }
+    Ok((asset, sha256, size))
+}
+
+fn import(source: &Path, assets: &Path) -> io::Result<Value> {
+    let ext = extension(source);
+    if !source.is_absolute()
+        || !EXTENSIONS.contains(&ext.as_str())
+        || !source.symlink_metadata()?.is_file()
+    {
+        return Err(io::Error::other(
+            "Sélectionnez un fichier local pris en charge.",
+        ));
+    }
+    fs::create_dir_all(assets)?;
+    let filename = source.file_name().unwrap_or_default().to_string_lossy();
+    let title = source.file_stem().unwrap_or_default().to_string_lossy();
+    let (asset, sha256, size) = archive(source, assets)?;
+    let file = assets.join(&asset);
+    let mut meta = json!({"filename":filename,"asset":asset,"sha256":sha256,"size":size});
+    let mut content = String::new();
+    match ext.as_str() {
+        "pdf" => meta["pdf"] = json!(asset),
+        "txt" | "md" | "markdown" | "csv" => {
+            const LIMIT: u64 = 1024 * 1024;
+            let mut prefix = Vec::new();
+            File::open(file)?.take(LIMIT).read_to_end(&mut prefix)?;
+            let text = String::from_utf8_lossy(&prefix).replace('\0', "�");
+            content = format!("<pre>{}</pre>", ammonia::clean_text(&text));
+            if size > LIMIT {
+                meta["warning"] = json!("Aperçu limité au premier Mio du fichier UTF-8.");
+            }
+        }
+        "png" | "jpeg" | "jpg" => (),
+        "svg" | "heic" => {
+            meta["warning"] = json!("Original conservé. Aperçu indisponible pour ce format.")
+        }
+        _ => {
+            let result = TempDir::new().and_then(|dir| {
+                let output = convert(dir.path(), &file, "pdf")?;
+                archive(&output, assets)
+            });
+            match result {
+                Ok((pdf, _, _)) => meta["pdf"] = json!(pdf),
+                Err(e) => {
+                    meta["warning"] = json!(format!("Original conservé. Aperçu indisponible. {e}"))
+                }
+            }
+        }
+    }
+    let title = if title.trim().is_empty() {
+        filename
+    } else {
+        title
+    };
+    Ok(json!({"title":title,"content":content,"meta":meta}))
+}
+
+pub fn import_file(source: &Path, assets: &Path) -> Result<Value, String> {
+    import(source, assets).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_import_is_safe_deduplicated_and_checked() {
+        let dir = TempDir::new().unwrap();
+        let assets = dir.path().join("assets");
+        let file = dir.path().join("Leçon.TXT");
+        fs::write(&file, "café <script>1</script>\0").unwrap();
+        let first = import_file(&file, &assets).unwrap();
+        assert_eq!(first["title"], "Leçon");
+        assert!(!first["content"].as_str().unwrap().contains("<script>"));
+        assert!(!first["content"].as_str().unwrap().contains('\0'));
+        assert_eq!(first, import_file(&file, &assets).unwrap());
+        assert_eq!(fs::read_dir(&assets).unwrap().count(), 1);
+        let saved = assets.join(first["meta"]["asset"].as_str().unwrap());
+        assert_eq!(fs::read(&file).unwrap(), fs::read(&saved).unwrap());
+        fs::write(saved, "altéré").unwrap();
+        assert!(import_file(&file, &assets).is_err());
+    }
+
+    #[test]
+    fn reject_unsupported_sources_and_targets() {
+        let dir = TempDir::new().unwrap();
+        let file = dir.path().join("script.sh");
+        fs::write(&file, "original").unwrap();
+        assert!(import_file(&file, dir.path()).is_err());
+        assert!(export_office("<p>Test</p>", &file).is_err());
+        assert_eq!(fs::read_to_string(file).unwrap(), "original");
+    }
+
+    #[test]
+    fn writer_receives_no_external_resources() {
+        let html = writer_html(
+            r#"<style>@import 'evil';</style><script>evil()</script>
+            <img src="file:///secret"><p style="background:url(https://evil)"><b>Résumé</b></p>
+            <a href="https://evil">Texte</a>"#,
+        );
+        assert!(html.contains("<b>Résumé</b>"));
+        assert!(!html.contains("evil"));
+        assert!(!html.contains("secret"));
+    }
+
+    #[test]
+    #[ignore = "Nécessite LibreOffice Writer et pdftotext"]
+    fn libreoffice_round_trip() {
+        let dir = TempDir::new().unwrap();
+        let assets = dir.path().join("assets");
+        for extension in ["pdf", "docx", "odt"] {
+            let path = dir.path().join(format!("Leçon numéro 1.{extension}"));
+            export_office(
+                "<h1>Équations</h1><p>Bonjour <strong>StudyDesk</strong>.</p>",
+                &path,
+            )
+            .unwrap();
+            let imported = import_file(&path, &assets).unwrap();
+            let meta = &imported["meta"];
+            assert!(meta["warning"].is_null(), "{meta}");
+            let saved = assets.join(meta["asset"].as_str().unwrap());
+            assert_eq!(fs::read(&path).unwrap(), fs::read(saved).unwrap());
+            let pdf = assets.join(meta["pdf"].as_str().unwrap());
+            let out = Command::new("pdftotext")
+                .arg(pdf)
+                .arg("-")
+                .output()
+                .unwrap();
+            assert!(out.status.success());
+            let text = String::from_utf8(out.stdout).unwrap();
+            assert!(
+                text.contains("Équations") && text.contains("Bonjour StudyDesk."),
+                "{text}"
+            );
+        }
+    }
+}
