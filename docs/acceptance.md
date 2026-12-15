@@ -56,3 +56,34 @@ Un test unitaire seul ne vaut pas « Vérifié ».
 | 42 | Fonctionnement hors connexion | Non vérifié | Voir 16 | Essai réseau coupé |
 | 43 | Performances Apple Silicon | Non mesuré | `.app` de 16,5 Mo, compilation release en 54 s ; aucune mesure d’exécution | Mesures de démarrage, de mémoire et d’un gros PDF |
 | 44 | Isolation et permissions des agents | Partiel | Serveur MCP en lecture seule avec accord par UUID (tests Node) ; aucun agent opérationnel | Audit des capacités Tauri et des permissions des CLI |
+
+## Scénarios 45 à 80 (directives V7 et V7.1)
+
+La directive V7.2 cite les versions V7 et V7.1, et sa numérotation reprend à 81. Les scénarios 45 à 80 viennent donc de ces deux directives, qui n’ont pas été transmises. Ils restent à reporter dans cette matrice dès réception.
+
+## Profil étudiant (directive V7.2, scénarios 81 à 98)
+
+Interface essayée le 15/12/2026 avec le build de production (`dist/`), dans le navigateur intégré, relié au vrai moteur Rust par un banc d’essai local, sur une bibliothèque de test. La capture de la fenêtre native a été refusée par macOS pendant la session. Le parcours dans le `.app` reste donc à refaire. Tests automatiques : `src-tauri/src/profile_tests.rs` (6 tests) et `test/profile.test.cjs` (2 tests, vrais serveurs MCP et vrai moteur). Détails dans [profile.md](profile.md).
+
+Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une bibliothèque de test a affiché le profil ; la présentation libre, le questionnaire, l’enregistrement et le rendu de `STUDENT_PROFILE.md` y ont été vérifiés. Les autres actions n’y ont pas été refaites (pointeur repris par l’utilisateur) : selon la légende, elles restent « Partiel » tant que le parcours natif n’est pas complet.
+
+| # | Scénario | État | Preuve ou constat | Prochaine action |
+|---|---|---|---|---|
+| 81 | Profil depuis une présentation libre | Partiel | Texte libre et questionnaire facultatif enregistrés comme informations déclarées et affichés dans l’interface. Aucune structuration par l’IA | Structuration par un agent connecté, avec accord |
+| 82 | Modifier manuellement le profil | Partiel | Ajout, modification, archivage, verrou et réglages dans l’interface, contrôlés en base | Refaire dans le `.app` |
+| 83 | Modifier le profil par conversation avec Claude | Partiel | Les outils MCP fonctionnent avec un client MCP réel identifié « claude » (test d’intégration). Aucune conversation avec Claude Code n’a été menée | Brancher Claude Code sur le serveur MCP et faire l’essai réel |
+| 84 | Modifier le profil par conversation avec Codex | Partiel | Même situation, avec un client identifié « codex » | Même action avec Codex |
+| 85 | Enrichir le profil à partir d’exercices | Non implémenté | Un agent peut ajouter une observation avec la source « exercice », mais rien ne relie automatiquement les exercices | Analyse des exercices par un agent |
+| 86 | Enrichir le profil à partir d’évaluations | Non implémenté | — | Après le connecteur et l’analyse des évaluations |
+| 87 | Objectifs personnels dans les recommandations | Non implémenté | `student_profile_get_context` remonte les objectifs, mais aucune recommandation n’est encore produite | Recommandations et Studio |
+| 88 | Observations partagées entre les deux agents | Partiel | Une observation écrite par la session « claude » est lue immédiatement par la session « codex », et inversement (test MCP). Aucun vrai modèle n’a été utilisé | Essai avec les deux CLI |
+| 89 | Corriger une observation erronée | Partiel | Une correction dans l’interface rend l’observation déclarée et active. Outil `student_profile_correct_observation` testé | — |
+| 90 | Supprimer définitivement une observation | Partiel | Oubli dans l’interface : 0 ligne d’historique, texte absent du Markdown et des octets de la base, réintroduction par un agent refusée | Les anciennes sauvegardes gardent le texte (documenté) |
+| 91 | Verrouiller une information | Partiel | Correction et oubli par un agent refusés sur une information verrouillée (tests Rust et MCP). Verrou posé et retiré dans l’interface | — |
+| 92 | Consulter l’origine d’une observation | Partiel | Fenêtre « Origine » : catégorie, confiance, source, preuves, auteurs | — |
+| 93 | Restaurer une ancienne version | Partiel | Restauration de la version 1 depuis l’historique dans l’interface | — |
+| 94 | Exporter le profil | Partiel | Export JSON du moteur testé, avec informations, historique, réglages et empreintes. Le dialogue natif « Exporter » n’a pas été essayé dans le `.app` | Essai dans le `.app` |
+| 95 | Importer le profil sur une nouvelle instance | Partiel | Import dans une base neuve : verrou, historique, réglages et oublis conservés, second import sans effet (test Rust). Le dialogue natif n’a pas été essayé | Essai dans le `.app` |
+| 96 | Persistance après redémarrage | Partiel | Après redémarrage du moteur, le profil et le fichier Markdown sont retrouvés à l’identique. La migration v1 vers v2 est testée | Refaire dans le `.app` |
+| 97 | Un agent adapte son assistance au profil | Non vérifié | Le contexte est fourni aux agents, mais aucune session de tutorat n’existe | Après le connecteur CLI |
+| 98 | Désactiver l’apprentissage automatique | Partiel | Interrupteur dans l’onglet Confidentialité, réglage enregistré. Ajout d’observation par un agent refusé ensuite (test MCP) | — |

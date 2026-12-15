@@ -1586,3 +1586,305 @@ Le projet doit être développé comme un produit destiné à un usage scolaire 
 L'objectif final est de disposer d'un environnement scolaire complet possédant sa propre mémoire cognitive, dans lequel Claude Code et Codex sont deux agents complémentaires, interchangeables et synchronisés, capables de comprendre mes cours et d'apprendre progressivement comment mieux m'accompagner.
 
 Commence maintenant par analyser l'environnement, établir l'architecture, vérifier les principaux risques techniques, créer la documentation du projet et engager le développement effectif.
+---
+
+# ADDENDUM — DIRECTIVE COMPLÉMENTAIRE V7.2
+
+Directive transmise par l’utilisateur le 15/12/2026, reproduite telle quelle. Les directives V7 et V7.1 qu’elle cite n’ont pas été transmises à l’équipe de développement à cette date.
+
+STUDYDESK AI — DIRECTIVE COMPLÉMENTAIRE V7.2
+Profil étudiant intelligent et mémoire personnelle évolutive
+Les exigences des versions V6, V7 et V7.1 restent applicables.
+Ajouter un nouveau module fondamental permettant à StudyDesk de connaître personnellement l'utilisateur, son parcours, ses objectifs et sa manière de travailler.
+
+## 1. Profil étudiant
+Créer un espace « Mon profil étudiant », accessible depuis l'accueil, la barre latérale et les paramètres.
+Lors du premier lancement, proposer à l'utilisateur de se présenter librement à l'intelligence artificielle.
+L'utilisateur doit pouvoir expliquer :
+
+* Qui il est.
+* Son âge, s'il souhaite le renseigner.
+* Son niveau scolaire.
+* Son établissement.
+* Sa filière.
+* Les études qu'il suit.
+* Les matières qu'il étudie.
+* Ses spécialités.
+* Son parcours scolaire.
+* Ses projets d'orientation.
+* Les études qu'il souhaite poursuivre.
+* Le métier qu'il envisage.
+* Ses objectifs scolaires.
+* Ses centres d'intérêt.
+* Ses motivations.
+* Ses difficultés.
+* Ses méthodes de travail.
+* Ses préférences pédagogiques.
+* Ses disponibilités.
+* Ses échéances importantes.
+
+Aucune information facultative ne doit être imposée.
+L'utilisateur doit pouvoir se présenter sous la forme d'un texte libre, d'un questionnaire facultatif ou d'une conversation avec Claude Code ou Codex.
+L'IA doit ensuite structurer les informations recueillies.
+
+## 2. Fichier de mémoire personnelle
+Créer un fichier de référence permanent nommé STUDENT_PROFILE.md ou équivalent.
+Ce fichier doit être lisible par l'utilisateur, Claude Code et Codex.
+Il doit contenir une représentation structurée du profil étudiant :
+
+* Présentation personnelle.
+* Parcours scolaire.
+* Objectifs actuels.
+* Projets futurs.
+* Matières et programmes.
+* Préférences pédagogiques.
+* Méthodes de travail.
+* Connaissances maîtrisées.
+* Difficultés rencontrées.
+* Habitudes observées.
+* Recommandations pédagogiques.
+* Instructions personnelles pour les agents.
+
+Le fichier doit être persistant et modifiable.
+Prévoir une base de données structurée associée au document afin de conserver les métadonnées, les sources, les dates, les niveaux de confiance et l'historique.
+Éviter de créer deux sources de vérité contradictoires. Le fichier et la base structurée doivent rester synchronisés par le moteur de mémoire.
+
+## 3. Séparation des informations
+Distinguer clairement trois catégories de données :
+
+Informations déclarées
+Informations directement communiquées par l'utilisateur.
+Exemples : niveau scolaire, projet professionnel, objectifs et préférences.
+
+Informations scolaires vérifiées
+Informations provenant des documents, évaluations et plateformes scolaires connectées.
+Exemples : résultats, devoirs, matières et échéances.
+
+Observations de l'intelligence artificielle
+Informations déduites progressivement à partir des activités de l'utilisateur.
+Exemples : difficultés récurrentes, méthodes efficaces et préférences d'explication.
+
+Les observations de l'IA ne doivent pas être présentées comme des faits certains sans preuves suffisantes.
+Les informations explicitement corrigées par l'utilisateur doivent être prioritaires sur les déductions de l'IA.
+
+## 4. Enrichissement automatique du profil
+Claude Code et Codex doivent pouvoir enrichir progressivement le profil étudiant.
+Le moteur cognitif doit exploiter, lorsque l'utilisateur l'autorise :
+
+* Les conversations.
+* Les leçons.
+* Les exercices réalisés.
+* Les résultats aux quiz.
+* Les évaluations corrigées.
+* Les informations PRONOTE.
+* Les informations ÉcoleDirecte.
+* Les erreurs récurrentes.
+* Les réussites.
+* Les demandes d'explications.
+* Les méthodes utilisées.
+* Les préférences de présentation.
+* Les habitudes de révision.
+* L'évolution de l'autonomie.
+
+L'IA doit apprendre progressivement ce qui aide réellement l'utilisateur à comprendre.
+Elle doit également pouvoir remettre en question ses anciennes observations lorsque de nouvelles informations apparaissent.
+Ne pas enfermer l'utilisateur dans un profil d'apprentissage figé.
+
+## 5. Mise à jour intelligente de la mémoire
+Créer un service interne de consolidation de la mémoire personnelle.
+Son rôle est de :
+
+* Identifier les nouvelles informations utiles.
+* Regrouper les observations similaires.
+* Éviter les doublons.
+* Détecter les contradictions.
+* Mettre à jour les informations anciennes.
+* Identifier les changements de préférences.
+* Réévaluer les difficultés.
+* Conserver les progrès observés.
+* Distinguer les objectifs actuels des anciens objectifs.
+* Archiver les informations devenues obsolètes.
+
+Chaque observation doit posséder une date, une provenance et un niveau de confiance.
+Ne pas mémoriser automatiquement toutes les conversations sans distinction.
+Privilégier les informations durablement utiles à l'accompagnement scolaire.
+Ne pas modifier automatiquement les projets personnels ou les informations explicitement déclarées par l'utilisateur sans confirmation lorsque la modification est importante.
+
+## 6. Éditeur de mémoire personnelle
+Créer une véritable interface permettant de consulter et modifier l'intégralité du profil.
+Prévoir :
+
+* Une vue structurée par catégories.
+* Une vue du document de mémoire.
+* Un éditeur de texte.
+* La modification individuelle des observations.
+* La suppression des informations.
+* L'ajout manuel de nouvelles informations.
+* La recherche.
+* L'historique des versions.
+* La restauration d'une ancienne version.
+* La consultation des sources.
+* L'identification de l'agent ayant effectué une modification.
+
+L'utilisateur doit pouvoir verrouiller certaines informations afin que les agents ne puissent pas les modifier automatiquement.
+
+## 7. Modification du profil par conversation
+L'utilisateur doit également pouvoir demander directement à Claude Code ou Codex de modifier son profil depuis n'importe quelle conversation.
+Exemples :
+« Ajoute à mon profil que je souhaite intégrer un BTS CIEL. »
+« Retire cette observation, je n'ai plus cette difficulté. »
+« Retenir que je préfère les explications avec des graphiques. »
+« Change mon objectif professionnel. »
+« Analyse ma façon de travailler et mets à jour mon profil. »
+« Montre-moi tout ce que tu as appris sur moi. »
+« Oublie cette information. »
+« Réorganise ma mémoire personnelle. »
+L'agent doit pouvoir effectuer réellement ces actions grâce aux outils MCP internes.
+Les modifications doivent être persistantes et immédiatement accessibles à l'autre agent.
+Une suppression demandée par l'utilisateur doit également être propagée aux index, résumés et mémoires dérivées concernés. Empêcher la réintroduction automatique d'une information volontairement supprimée.
+
+## 8. Exploitation du profil par les agents
+Lorsqu'une nouvelle session Claude Code ou Codex démarre, l'agent doit automatiquement disposer des informations personnelles pertinentes.
+Il doit connaître le niveau scolaire, les objectifs, les préférences et le contexte nécessaires à la tâche actuelle.
+Il ne doit pas obliger l'utilisateur à se présenter à chaque nouvelle conversation.
+Le profil doit notamment influencer :
+
+* Les explications.
+* Le niveau des méthodes proposées.
+* Les exercices générés.
+* Les exemples utilisés.
+* Les recommandations.
+* Les fiches de révision.
+* Les programmes de travail.
+* Les conseils d'orientation.
+* L'analyse des évaluations.
+* Le degré d'assistance.
+* La présentation des documents.
+
+Exemple : si l'utilisateur souhaite poursuivre ses études dans un domaine technique, l'IA peut proposer des exemples scientifiques ou informatiques pertinents lorsque cela facilite réellement la compréhension.
+
+## 9. Intégration à l'intelligence cognitive
+Le profil étudiant constitue un composant central du moteur cognitif StudyDesk.
+Il doit être relié :
+
+* Au graphe de connaissances.
+* À la mémoire vectorielle.
+* Aux résultats scolaires.
+* Aux évaluations analysées.
+* À l'historique des exercices.
+* Aux recommandations.
+* Au planning.
+* Aux objectifs personnels.
+* Aux transmissions entre agents.
+
+Le moteur doit pouvoir sélectionner automatiquement les informations du profil pertinentes pour chaque tâche.
+Ne pas transmettre systématiquement l'intégralité des informations personnelles aux fournisseurs d'IA distants.
+
+## 10. Synchronisation Claude Code et Codex
+Le profil doit être intégralement partagé entre les deux agents.
+Si Claude découvre une méthode pédagogique particulièrement efficace, Codex doit pouvoir exploiter cette information.
+Si Codex constate une progression, Claude doit pouvoir en tenir compte.
+Les deux agents doivent pouvoir proposer des modifications sans créer de profils indépendants.
+Prévoir un système de gestion des conflits, de versionnage et de journalisation.
+Le profil StudyDesk constitue la mémoire personnelle de référence, indépendamment des mémoires natives des fournisseurs.
+
+## 11. Nouveaux outils MCP
+Ajouter notamment les outils suivants :
+
+* student_profile_read
+* student_profile_search
+* student_profile_get_context
+* student_profile_update
+* student_profile_add_fact
+* student_profile_add_observation
+* student_profile_remove_fact
+* student_profile_remove_observation
+* student_profile_correct_observation
+* student_profile_lock_field
+* student_profile_get_history
+* student_profile_get_evidence
+* student_profile_consolidate
+* student_profile_get_goals
+* student_profile_update_goals
+* student_profile_get_preferences
+* student_profile_update_preferences
+* student_profile_export
+
+Les outils doivent respecter les permissions et distinguer les observations proposées des informations confirmées.
+
+## 12. Confidentialité et contrôle utilisateur
+L'utilisateur doit pouvoir :
+
+* Consulter l'intégralité de sa mémoire personnelle.
+* Corriger les informations.
+* Supprimer les observations.
+* Désactiver l'apprentissage automatique.
+* Exclure certaines sources.
+* Verrouiller certaines données.
+* Réinitialiser son profil.
+* Exporter son profil.
+* Autoriser ou refuser la transmission de certaines catégories d'informations aux agents.
+
+Ne pas réaliser de surveillance extérieure à StudyDesk.
+Ne pas collecter inutilement d'informations sensibles.
+Ne pas établir de diagnostics psychologiques ou médicaux.
+
+## 13. Portabilité
+Le profil étudiant doit être inclus dans l'archive complète de transfert StudyDesk.
+Prévoir également son exportation indépendante.
+Lors d'un changement d'ordinateur, l'utilisateur doit pouvoir retrouver :
+
+* Sa présentation.
+* Ses objectifs.
+* Ses projets.
+* Ses préférences.
+* Ses observations pédagogiques.
+* Sa progression.
+* Son historique de mémoire.
+* Les informations apprises par Claude et Codex.
+
+La mémoire doit rester exploitable même si l'utilisateur change de fournisseur d'intelligence artificielle.
+
+## 14. Design
+Créer une interface moderne et native dans son apparence.
+Utiliser uniquement des pictogrammes vectoriels, sans emoji.
+Présenter distinctement :
+
+* Mon identité et mon parcours.
+* Mes études.
+* Mes objectifs.
+* Mon orientation.
+* Mes méthodes de travail.
+* Mes préférences.
+* Mes connaissances.
+* Mes difficultés.
+* Ce que l'IA a appris sur moi.
+* Mes instructions personnelles.
+* L'historique de ma mémoire.
+
+Prévoir une action « Modifier avec l'IA ».
+Respecter l'architecture Rust, Tauri 2, React et TypeScript déjà utilisée.
+
+## 15. Critères d'acceptation supplémentaires
+
+81. Créer un profil à partir d'une présentation libre.
+82. Modifier manuellement le profil.
+83. Modifier le profil par conversation avec Claude.
+84. Modifier le profil par conversation avec Codex.
+85. Enrichir le profil à partir d'exercices.
+86. Enrichir le profil à partir d'évaluations.
+87. Exploiter les objectifs personnels dans les recommandations.
+88. Partager les observations entre les deux agents.
+89. Corriger une observation erronée.
+90. Supprimer définitivement une observation des mémoires actives.
+91. Verrouiller une information.
+92. Consulter l'origine d'une observation.
+93. Restaurer une ancienne version.
+94. Exporter le profil.
+95. Importer le profil sur une nouvelle instance.
+96. Vérifier la persistance après redémarrage.
+97. Vérifier qu'un agent adapte effectivement son assistance au profil.
+98. Désactiver l'apprentissage automatique.
+
+Mettre à jour le cahier des charges, la documentation technique, le modèle de données et la matrice des scénarios d'acceptation.
+Intégrer ce module aux fondations du moteur cognitif, et non comme une fonctionnalité secondaire développée à la fin du projet.

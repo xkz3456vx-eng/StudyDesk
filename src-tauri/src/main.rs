@@ -2,10 +2,45 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod library;
 mod office;
+mod profile;
 mod providers;
 mod store;
 use library::Library;
 use serde_json::{Value, json};
+
+/// Line protocol shared by the MCP server and the tests: one `{"op","args"}`
+/// JSON request per line on stdin, one `{"Ok":…}` or `{"Err":…}` per line on stdout.
+/// `--library` is the application data folder, `--author` who acts (user, claude, codex).
+fn engine(args: &[String]) -> Result<(), String> {
+    let flag = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
+    let mut scratch = None;
+    let root = match flag("--library") {
+        Some(path) if std::path::Path::new(&path).is_absolute() => std::path::PathBuf::from(path),
+        Some(_) => return Err("--library exige un chemin absolu.".into()),
+        // Without a library the test adapter works on a temporary one, deleted on exit.
+        None if cfg!(not(feature = "desktop")) => {
+            let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+            let path = dir.path().to_owned();
+            scratch = Some(dir);
+            path
+        }
+        None => return Err("--library est requis.".into()),
+    };
+    let mut lib = Library::open(&root)?;
+    lib.author = flag("--author").unwrap_or_else(|| "user".into());
+    if !matches!(lib.author.as_str(), "user" | "claude" | "codex") {
+        return Err("--author vaut user, claude ou codex.".into());
+    }
+    for line in std::io::stdin().lines() {
+        let line = line.map_err(|e| e.to_string())?;
+        let reply = serde_json::from_str::<Value>(&line)
+            .map_err(|_| "Requête JSON invalide.".to_owned())
+            .and_then(|v| lib.call(v["op"].as_str().unwrap_or_default(), v["args"].clone()));
+        println!("{}", json!(reply));
+    }
+    drop(scratch);
+    Ok(())
+}
 
 #[cfg(feature = "desktop")]
 mod ui {
@@ -60,6 +95,30 @@ mod ui {
                         saved.push(lib.call("save", item)?)
                     }
                     Ok(json!(saved))
+                }
+                "profileExport" => {
+                    let data = locked()?.call("profile.export", json!({}))?;
+                    let Some(file) = dialog
+                        .add_filter("Profil StudyDesk", &["json"])
+                        .set_file_name("Profil StudyDesk.json")
+                        .save_file()
+                    else {
+                        return Ok(json!(false));
+                    };
+                    let text = serde_json::to_string_pretty(&data).map_err(|e| e.to_string())?;
+                    std::fs::write(file, text).map_err(|e| e.to_string())?;
+                    Ok(json!(true))
+                }
+                "profileImport" => {
+                    let Some(file) = dialog.add_filter("Profil StudyDesk", &["json"]).pick_file() else {
+                        return Ok(json!(false));
+                    };
+                    if std::fs::metadata(&file).map_err(|e| e.to_string())?.len() > 20_000_000 {
+                        return Err("Fichier de profil trop volumineux.".into());
+                    }
+                    let data: Value = serde_json::from_slice(&std::fs::read(file).map_err(|e| e.to_string())?)
+                        .map_err(|_| "Fichier de profil illisible.")?;
+                    locked()?.call("profile.import", json!({ "data": data }))
                 }
                 "exportHtml" | "exportSvg" => {
                     let svg = op == "exportSvg";
@@ -182,8 +241,13 @@ mod ui {
                 }
             })
             .setup(|app| {
-                let lib =
-                    Library::open(&app.path().app_data_dir()?).map_err(std::io::Error::other)?;
+                // STUDYDESK_LIBRARY points the app at a separate test library.
+                // The PDF viewer only reads assets under the application data folder.
+                let root = match std::env::var_os("STUDYDESK_LIBRARY") {
+                    Some(path) => std::path::PathBuf::from(path),
+                    None => app.path().app_data_dir()?,
+                };
+                let lib = Library::open(&root).map_err(std::io::Error::other)?;
                 app.manage(Arc::new(Mutex::new(lib)));
                 Ok(())
             })
@@ -203,19 +267,25 @@ mod ui {
             });
     }
 }
-#[cfg(feature = "desktop")]
-fn main() {
-    ui::run()
+fn run_engine(args: &[String]) {
+    if let Err(e) = engine(args) {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
 }
 
-// Isolated test adapter. No server, no user library, never included in the desktop app.
+#[cfg(feature = "desktop")]
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|a| a == "--engine") {
+        run_engine(&args)
+    } else {
+        ui::run()
+    }
+}
+
+// Test build without the window: the same engine, on a temporary library by default.
 #[cfg(not(feature = "desktop"))]
 fn main() {
-    let tmp = tempfile::tempdir().unwrap();
-    let lib = Library::open(tmp.path()).unwrap();
-    for line in std::io::stdin().lines() {
-        let v: Value = serde_json::from_str(&line.unwrap()).unwrap();
-        let result = lib.call(v["op"].as_str().unwrap(), v["args"].clone());
-        println!("{}", json!(result));
-    }
+    run_engine(&std::env::args().collect::<Vec<_>>())
 }

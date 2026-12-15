@@ -32,4 +32,34 @@ Entrées strictes et sorties structurées validées avec Zod. En cas d’erreur 
 
 Le client et la personne qui lance le processus contrôlent ses arguments. Ces permissions protègent l’interface MCP. Elles ne restreignent pas les autres outils d’un agent qui posséderait déjà un accès au système de fichiers. Ne pas confier l’exécution du lanceur à un modèle. Le serveur ne transmet rien au réseau. Un client connecté à un fournisseur distant peut transmettre des extraits. Vérifier le destinataire, le périmètre et le consentement avant tout partage. Les données déjà lues ne peuvent pas être révoquées chez le destinataire.
 
-L’écriture, la lecture de pièces jointes, le profil, les graphiques structurés, la mémoire partagée et les transmissions automatiques restent à implémenter. Voir [le protocole de session](agents.md).
+L’écriture de documents, la lecture de pièces jointes, les graphiques structurés, la mémoire partagée et les transmissions automatiques restent à implémenter. Voir [le protocole de session](agents.md).
+
+## Profil étudiant
+
+Le profil a son propre accès, distinct de l’accès aux documents. Il n’est accordé que si `--profile` est fourni :
+
+```sh
+node desktop/mcp.cjs --profile write --agent claude \
+  --engine "/Applications/StudyDesk AI.app/Contents/MacOS/studydesk" \
+  --library "$HOME/Library/Application Support/fr.studydesk.app"
+```
+
+- `--profile read` expose seulement les outils de lecture. `write` ajoute les outils d’écriture, annotés `readOnlyHint: false`.
+- `--agent` (`claude` ou `codex`) identifie l’auteur dans l’historique.
+- Le serveur lance le moteur Rust (`--engine`), qui applique toutes les règles : sections partagées, verrous, précédence de l’élève, observations proposées, oubli définitif. Voir [profile.md](profile.md).
+- `--allow` peut être omis quand seul le profil est autorisé.
+
+| Outil | Effet |
+| --- | --- |
+| `student_profile_read`, `student_profile_search` | Informations des sections partagées |
+| `student_profile_get_context` | Sélection déterministe pour une tâche. À appeler en début de session |
+| `student_profile_get_goals`, `student_profile_get_preferences` | Objectifs et orientation ; préférences et méthodes |
+| `student_profile_get_history`, `student_profile_get_evidence` | Versions, auteurs, source et preuves |
+| `student_profile_export` | Export des sections partagées, sans les empreintes d’oubli |
+| `student_profile_add_fact`, `student_profile_update_goals`, `student_profile_update_preferences` | Information déclarée par l’élève dans la conversation |
+| `student_profile_add_observation` | Hypothèse avec confiance et source, au statut `proposed` |
+| `student_profile_update`, `student_profile_correct_observation` | Modification ou correction. Refusée sur une information verrouillée ou saisie par l’élève |
+| `student_profile_remove_fact`, `student_profile_remove_observation` | Oubli définitif. Réintroduction refusée |
+| `student_profile_lock_field`, `student_profile_consolidate` | Verrou ; archivage des doublons et signalement des contradictions |
+
+En cas de refus, le moteur renvoie la règle appliquée, en français, dans `isError`.

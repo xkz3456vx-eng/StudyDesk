@@ -9,7 +9,7 @@ function openStore(path) {
   try {
     db.exec('PRAGMA trusted_schema = OFF; PRAGMA query_only = ON');
     if (db.prepare('PRAGMA application_id').get().application_id !== 0x53444149 ||
-        db.prepare('PRAGMA user_version').get().user_version !== 1) {
+        ![1, 2].includes(db.prepare('PRAGMA user_version').get().user_version)) {
       throw new Error('Bibliothèque StudyDesk inconnue ou version incompatible.');
     }
     const select = db.prepare(`

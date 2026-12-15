@@ -34,7 +34,7 @@ Le contrat de l’interface est décrit par `Item` dans `src/types.ts`. Un résu
 
 ## Cohérence et sauvegardes
 
-Le schéma v1 porte `application_id = 0x53444149` et `user_version = 1`. Une nouvelle base vide est initialisée dans une transaction. Une version inconnue est refusée. Les futures migrations devront conserver les révisions et reconstruire la vue `snapshots` ainsi que le déclencheur d’archivage en cas de changement de colonnes.
+Le schéma v1 porte `application_id = 0x53444149` et `user_version = 1`. La version 2 ajoute les tables du profil étudiant (`src-tauri/src/profile_v2.sql`, voir [profile.md](profile.md)) dans une migration automatique faite d’une seule transaction et limitée à des ajouts. Une base v1 reste lisible en lecture seule, pour vérifier une ancienne sauvegarde avant de la restaurer. Les connexions en écriture activent `secure_delete`. Une nouvelle base vide est initialisée dans une transaction. Une version inconnue est refusée. Les futures migrations devront conserver les révisions et reconstruire la vue `snapshots` ainsi que le déclencheur d’archivage en cas de changement de colonnes.
 
 La journalisation WAL autorise des lecteurs simultanés. Chaque écriture prend le verrou via `BEGIN IMMEDIATE` avant la comparaison de version. Les modifications, la conservation de la version précédente et l’indexation sont atomiques. L’historique conserve le contenu intégral de chaque révision. Prévoir un suivi de l’espace utilisé avant les imports volumineux.
 

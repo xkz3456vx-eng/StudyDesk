@@ -12,6 +12,8 @@ pub struct Library {
     pub store: Store,
     pub root: PathBuf,
     pub dir: PathBuf,
+    /// Who acts through this handle: "user" in the app, "claude" or "codex" for MCP.
+    pub author: String,
 }
 fn err(e: impl ToString) -> String {
     e.to_string()
@@ -50,11 +52,21 @@ impl Library {
             Err(e) => return Err(err(e)),
         };
         fs::create_dir_all(dir.join("assets")).map_err(err)?;
-        Ok(Self {
+        let lib = Self {
             store: Store::open(&dir.join("library.sqlite"))?,
             root: root.to_owned(),
             dir,
-        })
+            author: "user".into(),
+        };
+        lib.write_profile()?;
+        Ok(lib)
+    }
+    /// STUDENT_PROFILE.md is a render of the database, replaced atomically.
+    pub fn write_profile(&self) -> Result<()> {
+        // Unique name: the app and MCP engines may render at the same time.
+        let tmp = self.dir.join(format!(".STUDENT_PROFILE.{}.tmp", Uuid::new_v4()));
+        fs::write(&tmp, self.store.profile_markdown()?).map_err(err)?;
+        fs::rename(tmp, self.dir.join("STUDENT_PROFILE.md")).map_err(err)
     }
     pub fn backup(&self, parent: &Path) -> Result<Value> {
         let temp = tempfile::Builder::new()
@@ -111,9 +123,22 @@ impl Library {
         fs::rename(switch, self.root.join("current")).map_err(err)?;
         self.store = store;
         self.dir = next;
+        self.write_profile()?;
         Ok(json!(true))
     }
     pub fn call(&self, op: &str, a: Value) -> Result<Value> {
+        if let Some(op) = op.strip_prefix("profile.") {
+            if op == "file" {
+                return Ok(json!(self.dir.join("STUDENT_PROFILE.md")));
+            }
+            let result = self.store.profile(op, a, &self.author)?;
+            if !crate::profile::READS.contains(&op) {
+                // The write is committed; a failed render must not report it as lost.
+                // The file is rendered again at the next write and at every opening.
+                let _ = self.write_profile();
+            }
+            return Ok(result);
+        }
         match op {
             "asset" => {
                 let name = a["name"].as_str().ok_or("Fichier absent")?;
@@ -155,6 +180,9 @@ mod tests {
                 json!({"kind":"resource","title":"Manuel","meta":{"asset":file}}),
             )
             .unwrap();
+        // The student profile travels with the full backup.
+        lib.call("profile.add", json!({"section":"goals","text":"Objectif sauvegardé"}))
+            .unwrap();
         let backup = lib.backup(root.path()).unwrap();
         let path = Path::new(backup.as_str().unwrap());
         lib.call("trash", item.clone()).unwrap();
@@ -162,6 +190,9 @@ mod tests {
         drop(lib);
         let mut lib = Library::open(root.path()).unwrap();
         assert_eq!(lib.call("read", item.clone()).unwrap(), item);
+        let profile = lib.call("profile.list", json!({})).unwrap();
+        assert_eq!(profile["entries"][0]["text"], "Objectif sauvegardé");
+        assert!(fs::read_to_string(lib.dir.join("STUDENT_PROFILE.md")).unwrap().contains("Objectif sauvegardé"));
         fs::write(path.join("assets").join(&file), b"oops").unwrap();
         assert!(lib.recover(path).is_err());
         assert_eq!(lib.call("read", item.clone()).unwrap(), item);

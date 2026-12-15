@@ -2,6 +2,44 @@
 
 Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est local, sans commit ni push. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
 
+## Reprise du 16/12/2026
+
+- Revue du profil appliquée :
+  - tout ce qu’un agent écrit attend la confirmation de l’élève ;
+  - l’oubli vide aussitôt le journal WAL et bloque toutes les formulations passées ;
+  - un test qui passait pour une mauvaise raison est corrigé ;
+  - la sauvegarde complète inclut le profil, et c’est testé ;
+  - le rendu du Markdown utilise un fichier temporaire unique.
+- Le binaire du `.app` en mode moteur (`--engine`), celui indiqué dans `docs/mcp.md`, est vérifié.
+- **OneDrive** avait rendu 12 127 fichiers de `node_modules`, ainsi que `dist/index.html`, disponibles « en ligne uniquement ». Vite bloquait alors indéfiniment. Ces dossiers ont été régénérés (`npm ci` et `npm run build`). Pour que cela ne se reproduise pas, il faut garder le dossier du projet « toujours disponible sur cet appareil » ou le placer hors de OneDrive. C’est une décision de l’utilisateur.
+- La vraie bibliothèque de l’utilisateur est encore en v1 et n’a pas de `STUDENT_PROFILE.md`. Elle sera migrée au prochain lancement normal.
+- Fenêtre native : le profil s’affiche, la présentation est enregistrée et le questionnaire fonctionne. Les dialogues d’export et d’import restent à essayer.
+
+## Profil étudiant, directive V7.2 (15/12/2026)
+
+- La directive est ajoutée telle quelle en annexe de SPECIFICATIONS.md. Les directives V7 et V7.1 qu’elle cite n’ont pas été transmises : il faut les demander à l’utilisateur.
+- **Moteur Rust** (`src-tauri/src/profile.rs`, schéma v2 avec migration automatique depuis v1).
+  - Trois catégories : déclarée, vérifiée, observée. L’élève prime.
+  - Observations proposées, verrous, historique avec acteur, restauration.
+  - Oubli définitif avec effacement physique (`secure_delete`) et blocage de la réintroduction.
+  - Sections transmises aux agents, apprentissage automatique désactivable.
+  - Consolidation déterministe, export et import JSON, réinitialisation.
+  - `STUDENT_PROFILE.md` est rendu depuis la base, qui reste la seule source de vérité. Voir [docs/profile.md](docs/profile.md).
+- **Mode moteur** : `studydesk --engine --library … --author claude|codex`. **Bibliothèque de test** : variable `STUDYDESK_LIBRARY`.
+- **Serveur MCP** : 18 outils `student_profile_*`, avec un accès au profil distinct de l’accès aux documents, en lecture ou en écriture. Le serveur passe par le moteur Rust.
+- **Interface « Mon profil étudiant »**, accessible depuis la barre latérale, l’accueil (invitation tant que le profil est vide) et les paramètres :
+  - présentation libre et questionnaire facultatif ;
+  - catégories, « Ce que l’IA a appris sur moi », édition ;
+  - historique, origine, verrou, archivage, oubli ;
+  - recherche, document de mémoire, confidentialité, export et import.
+- **Non fait, faute de connecteur IA** :
+  - structuration automatique de la présentation ;
+  - bouton « Modifier avec l’IA » (volontairement absent) ;
+  - enrichissement à partir des exercices et des évaluations ;
+  - vérification qu’un agent adapte son aide.
+  
+  Matrice : [docs/acceptance.md](docs/acceptance.md), scénarios 81 à 98.
+
 ## Session Claude Code du 15/12/2026 (Mac Apple Silicon)
 
 - Première compilation macOS : `cargo check` de la partie bureau, `tauri dev`, puis `npm run mac`, qui produit `StudyDesk AI.app` (16,5 Mo, arm64, non signé).

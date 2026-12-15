@@ -1,12 +1,38 @@
 # Vérifications
 
+## Profil étudiant, 16/12/2026
+
+- Pour lancer le `.app` sur une bibliothèque de test, passer par LaunchServices, sans quoi macOS ne fournit pas de capture de la fenêtre :
+
+  ```sh
+  open -n --env STUDYDESK_LIBRARY=/chemin/absolu "…/StudyDesk AI.app"
+  ```
+
+- Si `vite build` ou `npm test` bloque, chercher les fichiers déchargés par OneDrive avec `ls -lOR node_modules | grep -c dataless`, puis lancer `npm ci`.
+- `npm test` réussit : 18 tests Node et 19 tests Rust.
+
+## Profil étudiant (V7.2), 15/12/2026
+
+- `npm test` réussit :
+  - 18 tests Node, dont `test/profile.test.cjs`, qui lance deux sessions MCP réelles (« claude » et « codex ») sur le vrai moteur ;
+  - 19 tests Rust, dont 6 dans `profile_tests.rs` : migration v1 vers v2, règles des agents, oubli vérifié dans les octets du fichier, historique et restauration, sections partagées, export et import.
+  - Le test MCP compile le moteur avec `cargo build --no-default-features`.
+- **Interface** : build de production essayé dans le navigateur intégré, relié au vrai moteur par un banc d’essai local placé hors du dépôt, sur une bibliothèque de test, avec des données fictives. Parcours effectué :
+  - présentation et questionnaire ;
+  - observation ajoutée par MCP ;
+  - origine, correction, historique et restauration ;
+  - oubli, contrôlé en base et dans le Markdown ;
+  - désactivation de l’apprentissage, contrôlée en base.
+- **Hors parcours** : la capture de la fenêtre native a été refusée par macOS (aucune image fournie). Le parcours dans le `.app` et les dialogues d’export et d’import restent à essayer.
+- **Bibliothèque de test du `.app`** : `STUDYDESK_LIBRARY=/chemin/absolu "…/StudyDesk AI.app/Contents/MacOS/studydesk"`. Le lecteur PDF ne lit les fichiers que sous le dossier de données de l’application.
+
 ## Mac Apple Silicon, 15/12/2026
 
 Environnement : macOS 27.2.1 arm64, Command Line Tools, rustc et cargo 1.100.1, Node 26.10.0, npm 11.19.1. LibreOffice est absent.
 
 - `npm ci` et `npm run build` réussissent. Vite signale des modules de plus de 500 ko.
 - `npm test` réussit :
-  - 16 tests Node : 12 tests d’origine et 4 nouveaux dans `test/desktop.test.cjs` ;
+  - 16 tests Node à cette étape : 12 d’origine et 4 dans `test/desktop.test.cjs` ;
   - 13 tests Rust ;
   - 1 test ignoré, la conversion LibreOffice (non exécutable ici).
 - Les nouveaux tests échouent bien si l’on retire un correctif. L’essai a été fait en supprimant le `z-index` du calque de texte PDF.

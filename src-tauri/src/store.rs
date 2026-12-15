@@ -12,7 +12,7 @@ const APP_ID: i64 = 0x53444149;
 const META: &str = "id, kind, parentId, title, color, icon, year, due, done, meta,
     version, createdAt, updatedAt, trashGroup IS NOT NULL AS deleted";
 
-pub struct Store(Connection);
+pub struct Store(pub(crate) Connection);
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -97,22 +97,31 @@ impl Store {
             db.query_row(sql, [], |row| row.get::<_, i64>(0))
                 .map_err(error)
         };
-        match (
+        let version = match (
             scalar("PRAGMA application_id")?,
             scalar("PRAGMA user_version")?,
         ) {
-            (APP_ID, 1) => (),
-            (0, 0) if !readonly && scalar("SELECT COUNT(*) FROM sqlite_schema")? == 0 => {
-                let tx = db.unchecked_transaction().map_err(error)?;
-                tx.execute_batch(include_str!("schema.sql"))
-                    .map_err(error)?;
-                tx.commit().map_err(error)?;
-            }
+            // A read-only v1 file is an older backup being checked before restore.
+            (APP_ID, v @ (1 | 2)) => v,
+            (0, 0) if !readonly && scalar("SELECT COUNT(*) FROM sqlite_schema")? == 0 => 0,
             _ => return Err("Bibliothèque StudyDesk inconnue ou version incompatible.".into()),
+        };
+        if !readonly && version < 2 {
+            // One transaction per database: a failed migration leaves v1 intact.
+            let tx = db.unchecked_transaction().map_err(error)?;
+            if version == 0 {
+                tx.execute_batch(include_str!("schema.sql")).map_err(error)?;
+            }
+            tx.execute_batch(include_str!("profile_v2.sql"))
+                .map_err(error)?;
+            tx.commit().map_err(error)?;
         }
         if !readonly {
-            db.execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;")
-                .map_err(error)?;
+            // secure_delete overwrites freed pages, so forgotten profile text leaves the file.
+            db.execute_batch(
+                "PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA secure_delete = ON;",
+            )
+            .map_err(error)?;
         }
         Ok(Self(db))
     }
@@ -404,6 +413,19 @@ impl Store {
             .map_err(error)?
             .exists([])
             .map_err(error)?;
+        let version: i64 = self
+            .0
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .map_err(error)?;
+        if version >= 2 {
+            for table in ["profile_entries", "profile_history", "profile_forgotten", "profile_settings"] {
+                self.0
+                    .prepare(&format!("SELECT 1 FROM {table} LIMIT 1"))
+                    .map_err(error)?
+                    .exists([])
+                    .map_err(error)?;
+            }
+        }
         Ok(())
     }
 

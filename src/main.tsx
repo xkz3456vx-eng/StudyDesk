@@ -2,7 +2,7 @@ import './bridge'
 import './app.css'
 import {createRoot} from 'react-dom/client'
 import {lazy,Suspense,useState,useEffect,useRef,type ReactNode} from 'react'
-import {ArrowRight,Plus,ChevronRight,ChevronLeft,Search,PanelLeft,FilePlus2,Upload,PenLine,Trash2,Undo2,Ellipsis,Check,CalendarDays,HardDrive,Clock,BookOpen,Layers3,Link2,ArrowUpRight,CalendarCheck2,NotebookPen,Copy,AlertCircle} from 'lucide-react'
+import {UserRound,ArrowRight,Plus,ChevronRight,ChevronLeft,Search,PanelLeft,FilePlus2,Upload,PenLine,Trash2,Undo2,Ellipsis,Check,CalendarDays,HardDrive,Clock,BookOpen,Layers3,Link2,ArrowUpRight,CalendarCheck2,NotebookPen,Copy,AlertCircle} from 'lucide-react'
 import type {Item,Kind} from './types'
 import {kinds,pictos,colors,views,type View} from './catalog'
 import {Modal,EditForm,type FormSpec} from './Modal'
@@ -13,11 +13,12 @@ import logo from './logo.svg'
 const Editor=lazy(()=>import('./Editor'))
 const Resource=lazy(()=>import('./Resource'))
 const MathLab=lazy(()=>import('./MathLab'))
+const Profile=lazy(()=>import('./Profile'))
 const {call}=window.desk
 const flush=async()=>!window.flushDocument||await window.flushDocument()
 const date=(s:string)=>new Date(s.length===10?s+'T12:00':s).toLocaleDateString('fr-FR',{month:'short',day:'numeric'})
 const today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
-const group:View[][]=[['home','books','notes','exercises','resources'],['studio','math','network','planning','progress'],['agents','trash','settings']]
+const group:View[][]=[['home','profile','books','notes','exercises','resources'],['studio','math','network','planning','progress'],['agents','trash','settings']]
 type Route={view:View,id?:string,page?:number}
 type Popup='menu'|'search'|'more'|'trash'|'access'|'recover'
 function App(){
@@ -40,6 +41,7 @@ function App(){
  const [providers,setProviders]=useState<{name:string,status:string,version:string}[]>()
  const [busy,setBusy]=useState('')
  const [recent,setRecent]=useState<string[]>(JSON.parse(localStorage.getItem('recent')||'[]'))
+ const [introduced,setIntroduced]=useState(true)
  const pane=useRef<HTMLElement>(null)
  const lookup=(id?:string|null)=>items.find(i=>i.id===id)
  const subjects=items.filter(i=>i.kind==='subject')
@@ -99,6 +101,8 @@ function App(){
   const off=window.desk.beforeClose(flush)
   return ()=>{off();window.removeEventListener('unhandledrejection',error)}
  },[])
+ // Premier lancement : inviter l’élève à se présenter tant que son profil est vide.
+ useEffect(()=>{if(view==='home')call('profile.list').then(r=>setIntroduced(r.entries.length>0)).catch(()=>{})},[view])
  useEffect(()=>{
   localStorage.setItem('recent',JSON.stringify(recent))
   localStorage.setItem('theme',theme);localStorage.setItem('accent',accent)
@@ -157,6 +161,7 @@ function App(){
  {subject&&section('Autres documents',rows(children.filter(i=>!['chapter','resource'].includes(i.kind))))}
  {section('Manuels et ressources',rows(resources,'Importez un manuel ou un autre document.'))}</div>
  }
+ if(view==='profile')return <Profile/>
  if(view==='planning'||view==='progress'||view==='studio')return <Study key={view+route.id} view={view} items={items} cardId={route.id} onOpen={id=>open(id)} onCreate={create} onSave={save}/>
  const filter=(kind:Kind)=>items.filter(i=>i.kind===kind)
  const list=(kind:Kind)=><><div className="buttons">{kind==='resource'?upload:add(kind,'Créer · '+kinds[kind][0])}</div>{rows(filter(kind))}</>
@@ -164,10 +169,12 @@ function App(){
  {view==='home'?<>
  <div className="hero"><Landscape/><div className="heroText"><div><CalendarDays size={16}/>{today}</div><h1>Mon espace</h1><p>{due.length?due.length+' travail'+(due.length>1?'x':'')+' en attente':"Aucun devoir en attente"}{review?' · '+review+' cartes à revoir':''}</p></div></div>
  {section('Mes cahiers',subjects.length?books:<div className="welcome"><div className="stack">{[0,1,2].map(n=><span key={n}/>)}</div><div className="grow"><strong>Créez votre premier cahier</strong><p>Regroupez leçons, exercices et manuels par matière.</p></div><button className="btn primary" onClick={()=>create('subject')}><Plus/>Nouveau cahier</button></div>,subjects.length?'books':undefined)}
+ {!introduced&&<div className="welcome"><span className="mark"><UserRound/></span><div className="grow"><strong>Présentez-vous à StudyDesk</strong><p>Votre niveau, vos objectifs et votre façon de travailler aideront à adapter l’accompagnement. Tout est facultatif.</p></div><button className="btn primary" onClick={()=>show('profile')}>Me présenter</button></div>}
  {section('Accès rapide',<div className="quick">
  <button onClick={()=>create('note')}><span className="mark note"><NotebookPen/></span>Note rapide<ArrowUpRight/></button>
  <button onClick={files}><span className="mark resource"><Upload/></span>Importer un fichier<ArrowUpRight/></button>
  <button onClick={()=>show('studio')}><span className="mark card"><Layers3/></span>Réviser mes cartes<ArrowUpRight/></button>
+ <button onClick={()=>show('profile')}><span className="mark"><UserRound/></span>Mon profil étudiant<ArrowUpRight/></button>
  </div>)}
  <div className="split">{section('Récemment ouverts',rows(history,'Vos derniers documents apparaîtront ici.'),undefined,Clock)}
  {section('À venir',rows(due.slice(0,5),'Aucune échéance prévue.',true),'planning',CalendarCheck2)}</div>
@@ -182,6 +189,7 @@ function App(){
  return <div className="edges" key={i.id}><button className="link" onClick={()=>open(i.id)}>{i.title}</button><ArrowRight size={15}/>{Array.from(links).map(id=>lookup(id)&&<button className="btn" key={id} onClick={()=>open(id)}>{lookup(id)?.title}</button>)}</div>})}</>:
  <>{section('Apparence',<div className="buttons">{['auto','light','dark'].map((t,i)=><button key={t} aria-pressed={t===theme} className="btn" onClick={()=>setTheme(t)}>{['Système','Clair','Sombre'][i]}</button>)}</div>)}
  {section('Couleur d’accent',<div className="buttons">{colors.map(c=><button className="swatch" key={c} aria-label={c} style={{background:c}} onClick={()=>setAccent(c)}>{c===accent&&<Check size={18}/>}</button>)}</div>)}
+ {section('Profil étudiant',<><p>Vos informations, vos objectifs et ce que les agents ont appris sur vous, avec leur origine et leur historique.</p><div className="buttons"><button className="btn" onClick={()=>show('profile')}><UserRound/>Ouvrir mon profil étudiant</button></div></>)}
  {section('Bibliothèque locale',<><p>La sauvegarde comprend les documents, les versions et les fichiers originaux. Conservez-la dans un emplacement privé.</p><div className="buttons"><button className="btn" onClick={()=>job('Sauvegarde…',async()=>{const path=await call('backup');if(path)setNotice('Sauvegarde créée dans '+path)})}>Sauvegarder</button><button className="btn" onClick={()=>setPopup('recover')}>Restaurer une sauvegarde</button></div></>)}</>}
  </div>
  }
