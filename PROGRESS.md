@@ -100,15 +100,15 @@ Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est p
   5. **Bibliothèque bloquée pendant les conversions.** L’import gardait le verrou pendant la conversion LibreOffice, jusqu’à 60 s par fichier, ce qui bloquait la sauvegarde automatique. La conversion se fait désormais hors verrou. L’enregistrement est refusé si une restauration a changé de bibliothèque entre-temps. Cette partie n’a pas été essayée avec LibreOffice, qui est absent.
 - Vérifié sans changement : persistance après redémarrage, worker PDF.js et protocole `asset:` dans le `.app`, dialogues natifs appelés depuis un fil secondaire, confirmation avant mise à la corbeille, intégrité de la sauvegarde.
 
-## Limites connues
+## Limites connues lors de la session Mac du 15/12/2026
 
 - « Quitter » depuis le Dock (événement Apple `quit`) et la fermeture de session ne passent probablement pas par la sauvegarde finale. C’est une déduction : tao n’implémente pas `applicationShouldTerminate`. L’essai avec `osascript` n’a pas été concluant, car la saisie de test n’a peut-être pas atteint le champ. À refaire à la main. Le risque porte sur les 650 dernières millisecondes de saisie.
-- La bibliothèque utilisée pour les essais est la vraie bibliothèque de l’application, `~/Library/Application Support/fr.studydesk.app`. Elle contient des données fictives : un cahier « Mathématiques » et des exercices « 24 bis » et « 24 ter ». Elle sera ouverte au premier vrai lancement. Il faut la supprimer avant un usage réel.
+- La bibliothèque utilisée pour les essais est la vraie bibliothèque de l’application, `~/Library/Application Support/fr.studydesk.app`. Elle contient des données fictives : un cahier « Mathématiques » et des exercices « 24 bis » et « 24 ter ». Elle sera ouverte au premier vrai lancement. Toute suppression dépend d’une décision de l’élève et reste en attente.
 - LibreOffice n’est pas installé sur ce Mac. Le test de conversion et les exports DOCX, ODT et PDF n’ont pas été exécutés.
 - L’essai hors connexion avec le réseau coupé reste à faire. Aucune mesure de performance n’a été prise.
 - Aucun connecteur Claude Code ou Codex n’est opérationnel : il n’existe que des diagnostics. Aucune génération par IA n’existe.
 
-## Défauts relevés, non corrigés
+## Défauts relevés lors de la session Mac du 15/12/2026
 
 - **Accessibilité.** Les pastilles de couleur du dialogue « Nouveau cahier » n’ont pas de nom accessible. Les pictogrammes sont annoncés avec leur nom anglais (« Notebook », « Atom »).
 - **Recherche.** La correction orthographique de macOS s’affiche sur le champ de recherche. Il faudrait `spellcheck="false"` et `autocorrect="off"`.
@@ -123,7 +123,7 @@ Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est p
 - **Conversions et laboratoire.** Les conversions passent par LibreOffice installé séparément. Le laboratoire propose tracés, calculs et constructions. Le Studio propose cartes, QCM manuels et planification.
 - **Agents.** Diagnostics de Claude Code et de Codex, et serveur MCP Node 24 en lecture seule (docs/mcp.md).
 
-## Prochaines étapes (ROADMAP.md)
+## Prochaines étapes identifiées avant la reprise Linux (ROADMAP.md)
 
 1. Corriger les défauts relevés ci-dessus. Faire l’essai hors connexion, l’essai d’export et une restauration à partir d’une sauvegarde altérée dans le `.app`.
 2. Rédiger les documents manquants du §37 : ARCHITECTURE.md, DECISIONS.md, licences, guide utilisateur.
@@ -185,3 +185,11 @@ Un fichier illisible ne bloque plus les suivants. Le bilan distingue les échecs
 **Linux** — `npm run build`, `npm test` (21 Node, 42 Rust), `cargo check --manifest-path src-tauri/Cargo.toml --locked` avec WebKitGTK et trois passages de `node --test test/*.browser.cjs` réussis. Lot de 300 TXT, un SVG et un PDF absent, plus une restauration entre fichiers. Dialogue natif non testé.
 
 **Sur Mac** — Sélectionner plusieurs fichiers sur une bibliothèque temporaire, vérifier le bilan et le premier document ouvert, mesurer durée et mémoire avec de gros PDF et des documents Office.
+
+## Guide de prise en main et documentation de reprise
+
+Architecture, décisions, guide utilisateur et licences directes documentés. Carte du code et état des vérifications mis à jour. Inventaire transitif et notices de distribution à compléter avant diffusion.
+
+**Linux** — Liens locaux vérifiés. `npm run build`, `npm test` (21 Node, 42 Rust), les deux parcours Chromium et `libreoffice_round_trip` réussis. La démonstration Pronote reste bloquée par le proxy.
+
+**Sur Mac** — Reprendre le guide dans une bibliothèque temporaire, vérifier installation, Trousseau, rendu et parcours réels. Décisions ouvertes dans `DECISIONS.md`.

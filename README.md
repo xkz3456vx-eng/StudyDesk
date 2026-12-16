@@ -1,6 +1,8 @@
 # StudyDesk AI
 Version de développement. Lire PROMPT_CLAUDE.md et PROGRESS.md. Le cahier des charges original se trouve dans SPECIFICATIONS.md. La décision ultérieure de l’utilisateur impose Rust avec Tauri 2, sans Electron.
 
+Pour commencer, consulter le [guide utilisateur](docs/guide.md). Pour reprendre le développement, lire [AGENTS.md](AGENTS.md), [l’architecture](ARCHITECTURE.md), [les décisions](DECISIONS.md), [les licences](docs/licences.md) et [les vérifications](TESTING.md).
+
 ## Sur un Mac Apple Silicon
 Utiliser macOS 14 ou ultérieur, les outils de développement Xcode, Rust stable avec Cargo et Node.js 24 avec npm. Depuis la racine du dossier extrait, exécuter les commandes suivantes.
 

@@ -31,6 +31,8 @@ StudyDesk AI est un espace de travail scolaire pour macOS, en français, destin�
 | `library.rs`, `store.rs`, `schema.sql`, `profile_v2.sql` | Bibliothèque SQLite (FTS5, versions, conflits, corbeille, sauvegardes), schéma v2 avec le profil |
 | `profile.rs` | Profil étudiant et mémoire personnelle (V7.2), rendu `STUDENT_PROFILE.md` |
 | `connect.rs` | Connexions IA : CLI Claude Code/Codex, clés API (Anthropic, compatibles OpenAI), modèles locaux, choix de l’agent (`routing.json`) |
+| `tutor.rs`, `src/Tutor.tsx` | Aperçu, consentement, aide guidée, observations et recommandations |
+| `imports.rs`, `src/officeMath.ts` | Import par lot et représentation statique des formules |
 | `ecoledirecte.rs`, `pronote.rs`, `school.rs` | Vie scolaire, lecture seule (protocole dans [docs/ecole.md](docs/ecole.md)) |
 | `office.rs`, `providers.rs` | Conversions LibreOffice ; diagnostic des CLI |
 | `desktop/mcp.cjs`, `desktop/store.cjs` | Serveur MCP local en lecture seule (Node 24) pour les agents, outils `student_profile_*` |
@@ -54,16 +56,16 @@ Pièges connus :
 - **OneDrive** : le dossier local de l’utilisateur est dans OneDrive, qui rend des fichiers de `node_modules` « cloud seulement ». Le build reste alors bloqué à 0 % de processeur. Remède : `npm ci` (ou garder le dossier « toujours sur cet appareil »). Toujours mettre `CARGO_TARGET_DIR` hors du dossier synchronisé.
 - **Bibliothèque de test** : ne jamais tester sur la vraie bibliothèque de l’élève (`~/Library/Application Support/fr.studydesk.app`). Lancer le `.app` avec `open -n --env STUDYDESK_LIBRARY=<dossier temporaire> ".../StudyDesk AI.app"` (lancer le binaire directement empêche les captures d’écran).
 - **Clavier AZERTY** : les outils d’automatisation envoient des caractères, pas de vraies touches. La touche morte `^` n’a jamais été vérifiée sur un vrai clavier.
-- **LibreOffice** n’est pas installé sur la machine de l’utilisateur : le test `libreoffice_round_trip` est ignoré, les exports Word/ODT/PDF ne sont pas vérifiés.
+- **LibreOffice** n’est pas installé sur la machine de l’utilisateur : le test `libreoffice_round_trip` est ignoré, la mise en page reste à contrôler sur Mac. Le test de conversion a réussi sous Linux.
 
 ## État et prochaines étapes
 
 Fait et testé (voir PROGRESS.md pour les preuves) : bibliothèque et parcours natif de base, profil étudiant V7.2, connexions IA (CLI, clés, modèles locaux, choix de l’agent), installateur `.pkg` non signé, éditeur d’équations visuel, connecteurs École Directe et Pronote.
 
 À faire, par priorité :
-1. **Essais réels École Directe et Pronote.** Jamais faits : seulement des faux serveurs et pronotepy comme référence. Pronote peut être testé sans compte : `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` (serveur de démonstration public). École Directe se teste uniquement avec le compte de l’élève, par l’élève lui-même.
-2. **Fonctions d’IA réelles** qui utilisent les connexions et le routage (aide aux exercices, discussion, Studio), « Modifier avec l’IA » du profil, scénarios 85, 86, 87 et 97.
-3. **Export Word/ODT/PDF** : les formules y sortent encore en code LaTeX (à corriger avec LibreOffice installé).
+1. **Essais réels École Directe et Pronote.** Jamais validés. Le proxy Linux a refusé la page de démonstration (HTTP 403). L’accès à École Directe a été testé uniquement en boucle locale. Pronote peut être testé sans compte : `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` (serveur de démonstration public). École Directe se teste uniquement avec le compte de l’élève, par l’élève lui-même.
+2. **Essais IA sur Mac**. Aide guidée et « Modifier avec l’IA » reliés aux connexions. Scénarios 85, 86, 87 et 97 exercés avec un fournisseur de test dans Chromium. Vérifier la qualité sur modèle réel. Discussion et Studio génératif restent à développer.
+3. **Export Word/ODT/PDF**. Rendu statique depuis le MathML testé sous Linux. Vérifier sur Mac avec LibreOffice ARM64.
 4. **Scénarios 45 à 80** : les directives V7 et V7.1 n’ont pas encore été fournies par l’utilisateur.
 5. Signature et notarisation Apple (compte développeur nécessaire), OCR, édition avancée, navigateur isolé, Studio (voir ROADMAP.md).
 
