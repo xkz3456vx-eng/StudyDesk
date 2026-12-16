@@ -10,6 +10,7 @@ import './resource.css'
 
 type Props = {
   item: Item
+  onCopy: (version: number) => Promise<void>
   onExercise: (page: number, selection?: string) => void
   onSave: (patch: Partial<Item>) => Promise<Item>
   initialPage?: number
@@ -102,8 +103,8 @@ function PdfPage({
   )
 }
 
-export default function Resource({ item, onExercise, onSave, initialPage = 1 }: Props) {
-  const { draft, edit, flush, failure, status } = useDraft(item, onSave)
+export default function Resource({ item, onCopy, onExercise, onSave, initialPage = 1 }: Props) {
+  const { draft, doc, edit, flush, failure, status } = useDraft(item, onSave)
   const name = item.meta.pdf || item.meta.asset || ''
   const isPdf = /\.pdf$/i.test(name)
   const isImage = /\.(png|jpe?g)$/i.test(name)
@@ -239,6 +240,17 @@ export default function Resource({ item, onExercise, onSave, initialPage = 1 }: 
   return (
     <section className="sd-reader">
       {typeof item.meta.warning === 'string' && <p role="status">{item.meta.warning}</p>}
+      {/\.(docx|odt|rtf)$/i.test(item.meta.asset ?? '') && (
+        <div className="sd-reader-tools">
+          <button onClick={async () => { if (await flush()) await onCopy(doc.current.version) }}>
+            <SquarePen size={16} /> Modifier une copie
+          </button>
+          <small>
+            L’original reste intact. La copie reprend le texte et les tableaux simples.
+            Les images, révisions et styles complexes ne sont pas repris fidèlement.
+          </small>
+        </div>
+      )}
       <div className="sd-reader-tools">
         {pdf && (
           <>

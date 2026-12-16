@@ -2,7 +2,7 @@ import { RequestForm, Tutor } from './Tutor'
 import { officeMath } from './officeMath'
 import { useDraft } from './useDraft'
 import { lazy, Suspense, useState } from 'react'
-import { EditorContent, useEditor, type Editor as TipTap } from '@tiptap/react'
+import { Mark, EditorContent, useEditor, type Editor as TipTap } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { TextStyleKit } from '@tiptap/extension-text-style'
 import { TextAlign } from '@tiptap/extension-text-align'
@@ -64,6 +64,8 @@ function clean(html: string) {
       'p',
       'div',
       'span',
+      'sup',
+      'sub',
       'strong',
       'b',
       'em',
@@ -415,6 +417,14 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
   }
 
   const [extensions] = useState(() => [
+    ...['sup', 'sub'].map((tag) =>
+      Mark.create({
+        name: tag,
+        excludes: tag === 'sup' ? 'sub' : 'sup',
+        parseHTML: () => [{ tag }],
+        renderHTML: () => [tag, 0],
+      }),
+    ),
     StarterKit.configure({
       heading: { levels: [1, 2, 3] },
       link: {
@@ -655,6 +665,9 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
           {notice}
           <Tool icon={X} label="Compris" run={() => setNotice('')} />
         </div>
+      )}
+      {items.some((i) => i.id === draft.meta.originalId && i.kind === 'resource' && !i.deleted) && (
+        <button className="btn" onClick={() => onOpen(draft.meta.originalId)}>Consulter l’original</button>
       )}
       <div className="sd-sheet">
         <input

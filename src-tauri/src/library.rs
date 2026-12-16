@@ -18,12 +18,12 @@ pub struct Library {
 fn err(e: impl ToString) -> String {
     e.to_string()
 }
-fn digest(path: &Path) -> Result<String> {
+pub(crate) fn digest(path: &Path) -> Result<String> {
     let mut hash = Sha256::new();
     io::copy(&mut fs::File::open(path).map_err(err)?, &mut hash).map_err(err)?;
     Ok(format!("{:x}", hash.finalize()))
 }
-fn valid_asset(name: &str) -> bool {
+pub(crate) fn valid_asset(name: &str) -> bool {
     name.split_once('.').is_some_and(|(key, ext)| {
         key.len() == 64
             && key.bytes().all(|c| c.is_ascii_hexdigit())

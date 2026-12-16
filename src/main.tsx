@@ -157,7 +157,11 @@ function App(){
  if(current&&current.kind!=='card'){
  const props={item:current,onSave:save}
  if(current.kind==='graph')return <MathLab key={current.id} {...props}/>
- if(current.kind==='resource')return <Resource key={current.id} {...props} initialPage={route.page} onExercise={(page,statement)=>create('exercise',{meta:{page,statement:statement||'',sourceId:current.id}})}/>
+ if(current.kind==='resource')return <Resource key={current.id} {...props} initialPage={route.page}
+  onCopy={version=>job('Ouverture dans l’éditeur…',async()=>{
+   const id=await call('officeCopy',{id:current.id,version})
+   await open(id)
+  })} onExercise={(page,statement)=>create('exercise',{meta:{page,statement:statement||'',sourceId:current.id}})}/>
  if(!['subject','chapter'].includes(current.kind))return <div className="paper">
  {current.meta.sourceId&&lookup(current.meta.sourceId)&&<button className="link" onClick={()=>open(current.meta.sourceId,current.meta.page)}><Link2 size={16}/>{lookup(current.meta.sourceId)?.title} · p. {current.meta.page}</button>}
  <Editor key={current.id} {...props} items={items} onOpen={id=>open(id)}/>
