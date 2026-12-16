@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client'
 import {lazy,Suspense,useState,useEffect,useRef,type ReactNode} from 'react'
 import {UserRound,ArrowRight,Plus,ChevronRight,ChevronLeft,Search,PanelLeft,FilePlus2,Upload,PenLine,Trash2,Undo2,Ellipsis,Check,CalendarDays,HardDrive,Clock,BookOpen,Layers3,Link2,ArrowUpRight,CalendarCheck2,NotebookPen,Copy,AlertCircle} from 'lucide-react'
 import type {Item,Kind} from './types'
-import {kinds,pictos,colors,views,type View} from './catalog'
+import {kinds,pictos,colors,colorNames,views,type View} from './catalog'
 import {Modal,EditForm,type FormSpec} from './Modal'
 import Landscape from './Landscape'
 import Study from './Study'
@@ -187,7 +187,7 @@ function App(){
  const links=new Set([i.parentId,i.meta.sourceId,...(Array.isArray(i.meta.links)?i.meta.links:[])])
  return <div className="edges" key={i.id}><button className="link" onClick={()=>open(i.id)}>{i.title}</button><ArrowRight size={15}/>{Array.from(links).map(id=>lookup(id)&&<button className="btn" key={id} onClick={()=>open(id)}>{lookup(id)?.title}</button>)}</div>})}</>:
  <>{section('Apparence',<div className="buttons">{['auto','light','dark'].map((t,i)=><button key={t} aria-pressed={t===theme} className="btn" onClick={()=>setTheme(t)}>{['Système','Clair','Sombre'][i]}</button>)}</div>)}
- {section('Couleur d’accent',<div className="buttons">{colors.map(c=><button className="swatch" key={c} aria-label={c} style={{background:c}} onClick={()=>setAccent(c)}>{c===accent&&<Check size={18}/>}</button>)}</div>)}
+ {section('Couleur d’accent',<div className="buttons">{colors.map(c=><button className="swatch" key={c} aria-label={colorNames[c]} aria-pressed={c===accent} style={{background:c}} onClick={()=>setAccent(c)}>{c===accent&&<Check size={18}/>}</button>)}</div>)}
  {section('Profil étudiant',<><p>Vos informations, vos objectifs et ce que les agents ont appris sur vous, avec leur origine et leur historique.</p><div className="buttons"><button className="btn" onClick={()=>show('profile')}><UserRound/>Ouvrir mon profil étudiant</button></div></>)}
  {section('Bibliothèque locale',<><p>La sauvegarde comprend les documents, les versions et les fichiers originaux. Conservez-la dans un emplacement privé.</p><div className="buttons"><button className="btn" onClick={()=>job('Sauvegarde…',async()=>{const path=await call('backup');if(path)setNotice('Sauvegarde créée dans '+path)})}>Sauvegarder</button><button className="btn" onClick={()=>setPopup('recover')}>Restaurer une sauvegarde</button></div></>)}</>}
  </div>
@@ -214,7 +214,7 @@ function App(){
  {form&&<EditForm spec={form} items={items} close={close} submit={async patch=>{const doc=await save(patch);if(form.base){setCurrent(undefined);await open(doc.id)}else await open(doc.id)}}/>}
  {popup&&<Modal close={close} title={{menu:'Nouveau',search:'Rechercher',more:'Options',trash:'Mettre à la corbeille ?',access:'Accès MCP en lecture',recover:'Restaurer la bibliothèque ?'}[popup]}>
  {popup==='menu'?<div className="menu">{(['subject','chapter','lesson','note','exercise','exam','graph'] as Kind[]).filter(k=>k!=='chapter'||subjects.length).map(k=><div key={k}>{add(k)}</div>)}{upload}</div>:
- popup==='search'?<><input aria-label="Recherche" placeholder="Titre ou contenu…" maxLength={512} value={query} onChange={e=>setQuery(e.target.value)}/>{rows(results,'Aucun résultat')}</>:
+ popup==='search'?<><input aria-label="Recherche" spellCheck={false} autoCorrect="off" autoCapitalize="none" placeholder="Titre ou contenu…" maxLength={512} value={query} onChange={e=>setQuery(e.target.value)}/>{rows(results,'Aucun résultat')}</>:
  popup==='more'&&current?<div className="menu">
  <button className="btn" onClick={()=>{close();setForm({kind:current.kind,base:current})}}><PenLine/>Modifier ou déplacer</button>
  {current.kind==='note'&&<button className="btn" onClick={()=>create('lesson',{content:current.content,meta:{...current.meta,sourceId:current.id}})}><FilePlus2/>Copier en leçon</button>}
