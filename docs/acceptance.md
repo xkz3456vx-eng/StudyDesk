@@ -24,7 +24,7 @@ Un test unitaire seul ne vaut pas « Vérifié ».
 | 10 | Graphique manuel | Partiel | Points A(1 ; 2) et B(3 ; 4) placés au clic, mode Construction | Segments, vecteurs, annotations à vérifier |
 | 11 | Graphique automatique | Vérifié | f(x) = x² − 3 tracée ; f(0) = −3, intégrale sur [0 ; 2] = −3,333, zéro 1,732 | Intersections, asymptotes, 3D |
 | 12 | Modifier une figure géométrique | Non vérifié | Construction éditable selon docs/maths.md | Essai dans le `.app` |
-| 13 | Équations complexes | Partiel | Saisie LaTeX avec rendu KaTeX, sans éditeur visuel | Éditeur visuel (MathLive ou équivalent) |
+| 13 | Équations complexes | Partiel | Éditeur visuel MathLive sans LaTeX visible, essayé dans le `.app` (16/12/2026) : `/` fraction, `*` ×, « pi » π, `^` exposant, palette de 100 symboles en 6 catégories, modification d’une formule existante, Entrée pour insérer. Choix de l’utilisateur : pas de saisie LaTeX, contrairement au §13.1 | Touche morte `^` sur un vrai clavier AZERTY non simulable par l’outil ; export Word/ODT/PDF encore en code LaTeX |
 | 14 | Schéma manuel | Non implémenté | Aucun éditeur vectoriel identifié | Éditeur de schémas du §14 |
 | 15 | Schéma modifiable généré par l’IA | Non implémenté | — | Après les connecteurs |
 | 16 | Notes hors connexion | Partiel | Aucune ressource distante (CSP `default-src 'none'`), mais pas d’essai réseau coupé | Essai avec le Wi-Fi coupé |

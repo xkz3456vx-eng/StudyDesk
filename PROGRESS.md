@@ -2,6 +2,15 @@
 
 Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est local, sans commit ni push. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
 
+## Éditeur d’équations visuel, 16/12/2026
+
+- **Décision de l’utilisateur** : « pas de LaTeX ». Le §13.1 prévoyait une saisie visuelle et une saisie LaTeX ; seule la saisie visuelle est gardée. Le LaTeX reste le format interne (`data-latex`, rendu KaTeX), donc les équations existantes, les sauvegardes et les outils MCP ne changent pas.
+- **Saisie** : champ MathLive (`src/MathInput.tsx`), chargé à la demande. `/` crée une fraction, `^` un exposant, `_` un indice, `*` donne ×, « pi », « sqrt », « alpha »… se transforment. Ces trois structures sont déclenchées par le caractère produit, pas par la touche, pour fonctionner en AZERTY. Le mode LaTeX (Échap, `\`) et les copies « LaTeX / ASCIIMath / MathML » du menu sont retirés.
+- **Palette** : `src/mathPalette.ts`, 100 entrées en 6 catégories (structures, opérations, relations, grec, ensembles et logique, flèches et géométrie), libellés français pour VoiceOver. Le test `test/equation.test.cjs` vérifie que chacune s’affiche avec KaTeX.
+- **Hors ligne** : polices de MathLive groupées par Vite, sons désactivés, aucune requête réseau ; la politique de sécurité du `.app` n’a rien bloqué.
+- **Vérifié dans le `.app`** : `/`, `*`, « pi », `^` (caractère direct), Entrée, palette, modification, fermeture sans insertion. **Non vérifié** : la touche morte `^` d’un vrai clavier AZERTY (l’outil de test envoie des caractères, pas des touches), VoiceOver.
+- **Reste** : l’export Word, ODT et PDF écrit toujours les formules en code LaTeX (`docs/office.md`). À corriger avec LibreOffice installé pour pouvoir tester.
+
 ## Installateur et choix de l’agent, 16/12/2026
 
 - **Installateur** : `npm run installer` produit `release/StudyDesk-AI-0.1.0.pkg` (7,9 Mo). Le paquet installe l’application dans `/Applications`, et il est non relogeable : il ne « met pas à jour » une copie trouvée ailleurs sur le disque. Il n’est ni signé ni notarisé, et il n’a pas été installé pendant la session, car l’installation demande le mot de passe administrateur.

@@ -1,5 +1,5 @@
 import { useDraft } from './useDraft'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { EditorContent, useEditor, type Editor as TipTap } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { TextStyleKit } from '@tiptap/extension-text-style'
@@ -49,6 +49,8 @@ type Props = {
 }
 
 const mathOptions = { trust: false, maxExpand: 500, maxSize: 20 }
+// Éditeur visuel chargé à la demande : l'utilisateur ne voit jamais de code.
+const MathInput = lazy(() => import('./MathInput'))
 const internal = '#item/'
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e || 'Opération impossible.'))
 
@@ -351,7 +353,7 @@ function Toolbar({ ed, open }: { ed: TipTap; open: (s: Pane) => void }) {
             <option key={label}>{label}</option>
           ))}
         </select>
-        <Tool icon={Sigma} label="Équation LaTeX" run={() => open('math')} />
+        <Tool icon={Sigma} label="Équation" run={() => open('math')} />
         <Tool
           icon={Table2}
           label="Insérer un tableau"
@@ -516,8 +518,17 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
 
   function applyMath() {
     const { latex, pos, block } = formula
+    if (latex.includes('\\placeholder')) {
+      setNotice('Il reste une case vide. Remplissez-la ou effacez-la.')
+      return
+    }
     try {
       katex.renderToString(latex, { ...mathOptions, throwOnError: true, displayMode: block })
+    } catch {
+      setNotice('Cette formule ne peut pas être affichée. Vérifiez-la ou simplifiez-la.')
+      return
+    }
+    try {
       const chain = ed.chain().focus()
       if (pos !== undefined) {
         const node = ed.state.doc.nodeAt(pos)
@@ -531,7 +542,7 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
       else chain.insertInlineMath({ latex }).run()
       open(null)
     } catch (e) {
-      setNotice('Formule incorrecte. ' + message(e))
+      setNotice(message(e))
     }
   }
   function link(target: Item) {
@@ -557,7 +568,7 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
         )
   const linked = items.filter((i) => !i.deleted && i.parentId === item.id)
   const paneTitle = {
-    math: 'Équation LaTeX',
+    math: 'Équation',
     history: 'Historique des versions',
     links: 'Lier un document',
     replace: 'Rechercher et remplacer',
@@ -743,23 +754,13 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
                 applyMath()
               }}
             >
-              <input
-                autoFocus
-                aria-label="Expression LaTeX"
-                placeholder="x^2 + y^2 = z^2"
-                value={formula.latex}
-                maxLength={4096}
-                onChange={(e) => setFormula({ ...formula, latex: e.target.value })}
-              />
-              {['\\frac{a}{b}', '\\sqrt{x}', 'x^{2}', '\\int_0^1', '\\sum_{k=1}^n'].map((sample) => (
-                <button
-                  type="button"
-                  key={sample}
-                  onClick={() => setFormula({ ...formula, latex: formula.latex + sample })}
-                >
-                  {sample}
-                </button>
-              ))}
+              <Suspense fallback={<p>Chargement de l’éditeur…</p>}>
+                <MathInput
+                  key={formula.pos ?? 'new'}
+                  value={formula.latex}
+                  onChange={(latex) => setFormula((f) => ({ ...f, latex }))}
+                />
+              </Suspense>
               <footer>
                 {formula.pos === undefined && (
                   <label>
