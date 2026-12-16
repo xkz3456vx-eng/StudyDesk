@@ -130,6 +130,9 @@ impl Ed {
                 if self.token.is_none() {
                     self.token = body["token"].as_str().filter(|t| !t.is_empty()).map(str::to_owned);
                 }
+                if self.token.is_none() {
+                    return Err("Connexion École Directe incomplète, jeton absent.".into());
+                }
                 account(&body["data"])
             }
             250 if body["data"]["totp"].as_bool() == Some(true) => Ok(Login::Totp),
@@ -167,6 +170,9 @@ impl Ed {
     /// Réponse à la question de sécurité ; ajoute le couple cn/cv obtenu à `fa`.
     pub fn answer(&mut self, identifiant: &str, motdepasse: &str, fa: &mut Vec<Value>, choice: &str) -> Result<Login> {
         let d = self.post("connexion/doubleauth.awp?verbe=post", &json!({"choix": choice}), false)?;
+        if d["code"] != 200 {
+            return Err("Réponse refusée par École Directe. Reconnectez-vous pour obtenir une nouvelle question.".into());
+        }
         let (Some(cn), Some(cv)) = (d["data"]["cn"].as_str(), d["data"]["cv"].as_str()) else {
             return Err("Réponse refusée par École Directe. Reconnectez-vous pour obtenir une nouvelle question.".into());
         };
@@ -241,11 +247,10 @@ impl Ed {
             }
             // Le texte des devoirs n'est donné que jour par jour.
             let mut texts = BTreeMap::new();
-            if let Ok(detail) = self.data(&format!("Eleves/{id}/cahierdetexte/{day}.awp?verbe=get"), json!({})) {
-                for m in detail["matieres"].as_array().into_iter().flatten() {
-                    if let Some(i) = m["aFaire"]["idDevoir"].as_i64().or(m["id"].as_i64()) {
-                        texts.insert(i, crate::pronote::plain(&decode64(&m["aFaire"]["contenu"])));
-                    }
+            let detail = self.data(&format!("Eleves/{id}/cahierdetexte/{day}.awp?verbe=get"), json!({}))?;
+            for m in detail["matieres"].as_array().into_iter().flatten() {
+                if let Some(i) = m["aFaire"]["idDevoir"].as_i64().or(m["id"].as_i64()) {
+                    texts.insert(i, crate::pronote::plain(&decode64(&m["aFaire"]["contenu"])));
                 }
             }
             for a in list.as_array().into_iter().flatten() {

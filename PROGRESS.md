@@ -137,3 +137,11 @@ Comparaison du protocole avec pronotepy 2.15.7 (MIT). Refus des réponses incomp
 **Linux** — `npm run build` et `npm test` réussis, y compris le test de non-divulgation. `pronote_demo` lancé, échec dès l’ouverture de la page, proxy HTTP 403. Connexion réelle non vérifiée.
 
 **Sur Mac** — Relancer `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` avec accès réseau. Vérifier ensuite QR et Trousseau dans le .app sur bibliothèque temporaire.
+
+## École Directe en lecture seule
+
+Une session expirée interrompt aussi la lecture du détail des devoirs. Une réponse de sécurité refusée ou un jeton absent bloque la suite.
+
+**Linux** — `npm run build` et `npm test` réussis (20 Node, 38 Rust). Serveur local uniquement, TOTP, famille avec et sans enfant, expiration 520/521/525, refus sans relance. Aucune connexion réelle.
+
+**Sur Mac** — Seul l’élève peut essayer son compte, vérifier le Trousseau et contrôler le premier enfant affiché pour un compte famille.

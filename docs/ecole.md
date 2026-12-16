@@ -57,3 +57,9 @@ La base est `https://api.ecoledirecte.com/v3`, avec le paramètre `v=` (constant
 ### Contrôle hors ligne de Pronote
 
 Comparaison avec pronotepy 2.15.7 (MIT, fichiers `pronoteAPI.py` et `clients.py`). La préparation de l’IV, l’ordre compression puis chiffrement à l’envoi, le déchiffrement puis la décompression à la réception et le calcul du challenge concordent à la lecture. StudyDesk utilise des messages fixes pour les erreurs de l’API et refuse une réponse sans `dataSec`. La comparaison ne valide pas le protocole actuel du serveur.
+
+### Cas particuliers École Directe
+
+- Au code 250 avec `data.totp` vrai, StudyDesk attend la saisie de l’élève, puis demande un nouveau GTK et envoie le code une fois dans `fa`. Il ne conserve pas le code.
+- Pour un compte famille principal, le premier enfant de `profile.eleves` fournit l’identifiant des requêtes. Le choix d’un autre enfant reste à développer.
+- Les codes 520, 521 et 525 interrompent la synchronisation, y compris pendant le chargement du texte journalier des devoirs. L’élève décide de la prochaine tentative. Le cache précédent est conservé.
