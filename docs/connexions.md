@@ -9,11 +9,11 @@ Tout se passe dans **Agents IA**, dans la barre latérale. Il existe trois faço
 En haut de la page, la section « Choix de l’agent » propose quatre réglages :
 
 - **Agent principal** : celui qui répond par défaut.
-- **Agent de vérification** : facultatif, il relit le travail du principal.
+- **Agent de vérification** : ce choix est enregistré pour une future relecture automatique.
 - **Ordre de secours** : les agents sont proposés dans cet ordre. Chaque destinataire demande votre accord.
 - **« Documents privés : uniquement les modèles locaux »** : cette règle obligatoire garantit qu’un document privé ne part jamais vers un service en ligne.
 
-Choisissez de préférence des agents marqués « testé ». Ces réglages serviront dès que les fonctions d’IA seront intégrées.
+Choisissez de préférence des agents marqués « testé ». Pour les demandes privées, vérifiez que le serveur local utilise bien un modèle hors ligne.
 
 ## 1. Claude Code ou Codex, avec votre abonnement
 

@@ -67,10 +67,20 @@ Il y a douze sections fixes : identité et parcours, études et matières, objec
 - **Agents** : les outils MCP `student_profile_*` (voir [mcp.md](mcp.md)). Le serveur Node lance le moteur Rust en mode `--engine --library <dossier> --author claude|codex` et lui transmet chaque appel.
 - **Portabilité** : la sauvegarde complète de la bibliothèque inclut le profil, puisqu’il est dans la même base. L’export JSON indépendant (format 1) contient les informations, l’historique, les réglages, les empreintes d’oubli et le rendu Markdown. L’import ajoute les informations absentes et ignore celles qui existent déjà.
 
+## Modifier avec l’IA
+
+Dans le profil, choisissez une rubrique partagée et une déclaration à ajouter ou à reformuler. Pour un conseil de révision, sélectionnez la demande fondée sur vos objectifs. Vérifiez le contenu et le destinataire avant de donner votre accord. La demande est privée par défaut. Refuser une proposition ou quitter la vue laisse le profil intact.
+
+Dans un exercice ou une évaluation, « Proposer une observation » extrait le texte du travail écrit. Les images et certaines équations peuvent manquer. Le moteur exige un extrait exact de ce travail et une rubrique Méthodes partagée. La confiance initiale de 40 % est un choix prudent pour une seule source, sans valeur statistique. Une analyse ne suffit pas à établir une habitude. Désactiver l’apprentissage empêche ces observations.
+
+L’aide guidée peut joindre sur demande jusqu’à huit informations actives et partagées parmi études, objectifs, méthodes, préférences et instructions. Les déclarations sont prioritaires. Les conseils ne reçoivent que les objectifs. Les propositions en attente et les rubriques exclues restent hors de ces demandes.
+
+### Écriture et historique
+
+La réponse reste en mémoire avant confirmation. Au clic de l’élève, `profile.acceptSuggestion` contrôle les permissions, les empreintes d’oubli et les versions dans une transaction. Pour un ajout, l’historique v2 enregistre la proposition (acteur `assistant`, statut `proposed`) puis la confirmation (`user`, statut `active`). Pour une reformulation, seule la confirmation change la déclaration. Le nom du fournisseur figure dans la source. Une observation référence aussi le document et sa version.
+
 ## Limites actuelles
 
-- **Pas de structuration automatique de la présentation libre** : aucun connecteur IA n’est intégré. Le texte est enregistré tel quel comme information déclarée.
-- **Pas de bouton « Modifier avec l’IA »** pour la même raison. Il ne sera pas ajouté tant qu’il ne peut rien faire de réel.
-- **Pas d’enrichissement automatique** à partir des exercices, des évaluations, de PRONOTE ou d’ÉcoleDirecte : rien n’alimente encore le profil sans agent.
+La présentation libre reste enregistrée telle quelle. Aucune analyse en arrière-plan ni lecture automatique des plateformes scolaires.
 - **Confiance accordée au lanceur.** L’identité `--author` est déclarée par celui qui lance le moteur. Un agent qui aurait un accès direct au système de fichiers pourrait contourner ces règles ; seul l’accès par MCP est contrôlé.
 - **Pas de verrou par section** : un verrou se pose sur une information.

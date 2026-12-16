@@ -1,4 +1,4 @@
-import { Tutor } from './Tutor'
+import { RequestForm, Tutor } from './Tutor'
 import { officeMath } from './officeMath'
 import { useDraft } from './useDraft'
 import { lazy, Suspense, useState } from 'react'
@@ -679,13 +679,18 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
             />
           </details>
         )}
-        {exercise && <>
+        {scheduled && <>
           <label>
             <input type="checkbox" checked={draft.meta.private !== false}
               onChange={e => edit({ meta: { ...draft.meta, private: e.target.checked } })} />
             Document privé · modèles locaux uniquement
           </label>
-          <Tutor key={JSON.stringify([draft.id, draft.meta.private, draft.meta.statement])} id={draft.id} flush={flush} />
+          {exercise && <Tutor key={JSON.stringify([draft.id, draft.meta.private, draft.meta.statement])} id={draft.id} flush={flush} />}
+          <details className="sd-tutor" key={String(draft.meta.private)}>
+            <summary>Proposer une observation pour mon profil</summary>
+            <p>L’IA analysera le texte de votre travail pour proposer une méthode à retenir. Vérifiez le texte extrait avant envoi. Les images et les équations peuvent manquer.</p>
+            <RequestForm args={{ id: draft.id, task: 'observe' }} flush={flush} />
+          </details>
         </>}
         <EditorContent editor={ed} />
         {!!linked.length && (
