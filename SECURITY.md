@@ -9,3 +9,10 @@ Avant diffusion, examiner les capacités Tauri, les chemins de ressources, les s
 - L’oubli efface le texte et son historique de la base (`secure_delete`), mais pas des sauvegardes déjà faites.
 - L’identité `--author` dépend du lanceur : ne pas confier son lancement à un modèle.
 - Aucun diagnostic médical ou psychologique ne doit être enregistré.
+
+## Connexions IA
+- **Clés API** : elles sont rangées uniquement dans le Trousseau macOS (service `fr.studydesk.app.ai`). Elles ne figurent ni dans les fichiers, ni dans les sauvegardes, ni dans les journaux, et l’interface ne peut pas les relire.
+- **Envoi des clés** : uniquement en https, sauf vers un serveur local, et sans suivre de redirection.
+- **Tests de connexion** : ils envoient une phrase fixe, jamais de contenu scolaire.
+- **CLI** : elles sont lancées sans outils, en lecture seule, sans session enregistrée et avec un environnement réduit. Leurs protections ne sont jamais désactivées.
+- **Agents** : ils ne peuvent ni lire ni modifier les connexions.

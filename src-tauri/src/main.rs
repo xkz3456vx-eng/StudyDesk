@@ -1,5 +1,6 @@
 #![cfg_attr(not(feature = "desktop"), allow(dead_code))]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod connect;
 mod library;
 mod office;
 mod profile;
@@ -60,6 +61,11 @@ mod ui {
                 return Ok(providers::diagnose());
             }
             let locked = || lib.lock().map_err(|_| "Bibliothèque indisponible");
+            // AI connections can take minutes: never hold the library lock meanwhile.
+            if let Some(ai) = op.strip_prefix("ai.") {
+                let root = locked()?.root.clone();
+                return connect::call(&root, ai, args);
+            }
             let dialog = rfd::FileDialog::new();
             match op.as_str() {
                 "backup" | "recover" => {

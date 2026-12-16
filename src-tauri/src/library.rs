@@ -127,6 +127,13 @@ impl Library {
         Ok(json!(true))
     }
     pub fn call(&self, op: &str, a: Value) -> Result<Value> {
+        if let Some(op) = op.strip_prefix("ai.") {
+            // Keys and sign-ins belong to the student, never to an agent session.
+            if self.author != "user" {
+                return Err("Connexions IA réservées à l’élève dans StudyDesk.".into());
+            }
+            return crate::connect::call(&self.root, op, a);
+        }
         if let Some(op) = op.strip_prefix("profile.") {
             if op == "file" {
                 return Ok(json!(self.dir.join("STUDENT_PROFILE.md")));

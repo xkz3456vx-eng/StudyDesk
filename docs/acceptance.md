@@ -40,8 +40,8 @@ Un test unitaire seul ne vaut pas « Vérifié ».
 | 26 | Examen blanc | Non implémenté | — | — |
 | 27 | Navigateur avec l’IA | Non implémenté | — | Navigateur isolé (§21) |
 | 28 | Support sourcé | Non implémenté | — | — |
-| 29 | Connecter réellement Claude Code | Non vérifié | Diagnostic de présence et de version dans `providers.rs` ; écran Agents IA non ouvert sur ce Mac, aucune tâche lancée | Adaptateur `stream-json` avec autorisations minimales |
-| 30 | Connecter réellement Codex | Non vérifié | Même situation (diagnostic seulement) | Adaptateur `codex exec --json` |
+| 29 | Connecter réellement Claude Code | Partiel | Le 16/12/2026, test réel par `claude -p` restreint, avec la connexion officielle existante : réponse « OK » en 2,7 s depuis le moteur et en 2,9 s depuis l’interface (banc d’essai dans le navigateur). Pas encore essayé depuis le `.app` | Utiliser la connexion dans une vraie tâche avec accord ; essai dans le `.app` |
+| 30 | Connecter réellement Codex | Partiel | Test réel par `codex exec` en lecture seule et éphémère : réponse « OK » en 6,6 s et 7,5 s depuis le moteur. Pas encore essayé depuis le `.app` | Même action |
 | 31 | Changer d’agent pendant un exercice | Non implémenté | — | Transmissions persistantes (§26.2) |
 | 32 | Revenir au premier agent sans perte | Non implémenté | — | — |
 | 33 | Reprendre une tâche interrompue | Non implémenté | — | Tâches persistantes |

@@ -26,5 +26,7 @@ semver="1"
 wait-timeout="0.2"
 url="2"
 ammonia="4"
+ureq = { version = "3", features = ["json"] }
+keyring = { version = "3", features = ["apple-native"] }
 [profile.dev]
 debug=0

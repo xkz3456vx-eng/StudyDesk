@@ -1,0 +1,15 @@
+.agents .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+.agents .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.agents .card h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agents .card h3 small{font-weight:400}
+.agents .state{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.agents .state.ok,.agents .result.ok{color:#218861}
+.agents .state.bad,.agents .result.bad{color:#c0392b}
+.agents .result{margin:0;font-size:13px;overflow-wrap:anywhere}
+.agents .steps{margin:0;padding-left:18px;color:var(--muted);line-height:1.5}
+.agents .buttons{margin:0}
+.agents .add{max-width:560px}
+.agents .add label{font-weight:550;font-size:13px;margin-top:4px}
+.agents input,.agents select{background:var(--panel);border:1px solid var(--line);padding:8px 11px;border-radius:9px;min-width:0}
+.agents .row-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agents .row-form select,.agents .row-form input{flex:1}

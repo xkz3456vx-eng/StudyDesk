@@ -1,5 +1,24 @@
 # Vérifications
 
+## Connexions IA, 16/12/2026
+
+- `npm test` réussit : 18 tests Node et 25 tests Rust, dont 6 dans `connect_tests.rs`. Ces 6 tests couvrent :
+  - la validation des adresses ;
+  - les formats Anthropic et OpenAI contre un faux serveur local (en-têtes vérifiés) ;
+  - les erreurs, sans fuite de la clé ;
+  - le refus des redirections ;
+  - l’absence de secret dans `connections.json` ;
+  - les CLI factices, qui ne répondent que si les options restreintes sont présentes.
+- **Essais réels** (moteur, `--engine`) : `ai.cliTest` sur Claude Code et sur Codex répond « OK ».
+- **Interface**, dans le navigateur intégré relié au vrai moteur : test de Claude Code ; clé fictive contre un faux service sur `127.0.0.1:4518`, avec enregistrement, chargement des modèles, test et suppression ; contrôle du Trousseau avec `security find-generic-password -s fr.studydesk.app.ai`.
+- **HTTPS réel par le moteur** : la liste publique des modèles d’OpenRouter renvoie 472 modèles.
+- **Adresses préréglées** : chacune répond 401 ou 400 à une clé fictive (200 pour OpenRouter, dont la liste est publique). Aucune ne répond 404.
+- **CLI déconnectées** : simulées avec `CLAUDE_CONFIG_DIR` et `CODEX_HOME` vides. Le test échoue en moins d’une seconde avec l’invitation à « Se connecter ».
+- **Restent à essayer** :
+  - une vraie clé, dans le `.app` ;
+  - un modèle local ;
+  - le bouton « Se connecter », qui ouvre le Terminal et ne peut pas être testé sans vous.
+
 ## Profil étudiant, 16/12/2026
 
 - Pour lancer le `.app` sur une bibliothèque de test, passer par LaunchServices, sans quoi macOS ne fournit pas de capture de la fenêtre :

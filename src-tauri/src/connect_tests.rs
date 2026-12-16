@@ -1,0 +1,152 @@
+use super::*;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::sync::{Arc, Mutex};
+use std::{fs, os::unix::fs::PermissionsExt};
+
+/// Local stub service: answers each connection with the next canned response
+/// and records the raw request (line, headers, body). Fake key only.
+fn stub(responses: Vec<(u16, &'static str, &'static str)>) -> (String, Arc<Mutex<Vec<String>>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let log = seen.clone();
+    std::thread::spawn(move || {
+        for (status, extra, body) in responses {
+            let Ok((stream, _)) = listener.accept() else { return };
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut head = String::new();
+            let mut length = 0;
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    length = v.trim().parse().unwrap_or(0);
+                }
+                head += &line;
+            }
+            let mut payload = vec![0; length];
+            reader.read_exact(&mut payload).unwrap();
+            log.lock().unwrap().push(head + &String::from_utf8_lossy(&payload));
+            let mut out = stream;
+            let _ = write!(
+                out,
+                "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\n{extra}connection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    (base, seen)
+}
+
+#[test]
+fn addresses_require_https_except_on_this_mac() {
+    assert!(endpoint("https://api.mistral.ai/v1/").is_ok_and(|u| u == "https://api.mistral.ai/v1"));
+    assert!(endpoint("http://127.0.0.1:11434/v1").is_ok());
+    assert!(endpoint("http://localhost:1234/v1").is_ok());
+    assert!(endpoint("http://api.example.com/v1").is_err());
+    assert!(endpoint("https://user:pass@api.example.com").is_err());
+    assert!(endpoint("https://api.example.com/v1?key=x").is_err());
+    assert!(endpoint("file:///etc/passwd").is_err());
+}
+
+#[test]
+fn anthropic_format_lists_models_and_answers() {
+    let (base, seen) = stub(vec![
+        (200, "", r#"{"data":[{"id":"claude-opus-5-5"},{"id":"claude-haiku-5-5"}],"has_more":false}"#),
+        (200, "", r#"{"content":[{"type":"thinking","thinking":""},{"type":"text","text":"OK"}],"stop_reason":"end_turn"}"#),
+    ]);
+    let conn = json!({ "kind": "anthropic", "baseUrl": base, "model": "claude-opus-5-5" });
+    assert_eq!(models(&conn, Some("cle-fictive")).unwrap(), ["claude-haiku-5-5", "claude-opus-5-5"]);
+    assert_eq!(ask(&conn, Some("cle-fictive")).unwrap(), "OK");
+    let log = seen.lock().unwrap();
+    assert!(log[0].starts_with("GET /v1/models?limit=100 "));
+    assert!(log[1].starts_with("POST /v1/messages "));
+    for req in log.iter() {
+        let lower = req.to_ascii_lowercase();
+        assert!(lower.contains("x-api-key: cle-fictive") && lower.contains("anthropic-version: 2026-10-21"));
+        assert!(!lower.contains("authorization:"));
+    }
+    assert!(log[1].contains(TEST_PROMPT));
+    assert!(models(&json!({ "kind": "anthropic", "baseUrl": base }), None).is_err());
+}
+
+#[test]
+fn openai_compatible_format_and_local_server_without_key() {
+    let (base, seen) = stub(vec![
+        (200, "", r#"{"choices":[{"message":{"role":"assistant","content":" OK "}}]}"#),
+        (200, "", r#"{"data":[{"id":"llama3.2"}]}"#),
+    ]);
+    let conn = json!({ "kind": "openai", "baseUrl": format!("{base}/v1"), "model": "gpt-test" });
+    assert_eq!(ask(&conn, Some("cle-fictive")).unwrap(), "OK");
+    assert_eq!(models(&conn, None).unwrap(), ["llama3.2"]);
+    let log = seen.lock().unwrap();
+    assert!(log[0].starts_with("POST /v1/chat/completions "));
+    assert!(log[0].to_ascii_lowercase().contains("authorization: bearer cle-fictive"));
+    assert!(!log[0].contains("max_tokens"));
+    assert!(!log[1].to_ascii_lowercase().contains("authorization:"));
+}
+
+#[test]
+fn errors_explain_without_leaking_the_key_and_redirects_are_refused() {
+    let (base, seen) = stub(vec![
+        (401, "", r#"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#),
+        (302, "location: http://127.0.0.1:9/vol\r\n", "{}"),
+    ]);
+    let conn = json!({ "kind": "anthropic", "baseUrl": base, "model": "m" });
+    let e = models(&conn, Some("sk-ant-secret-fictive")).unwrap_err();
+    assert!(e.contains("401") && e.contains("clé refusée") && !e.contains("secret-fictive"), "{e}");
+    assert!(models(&conn, Some("sk-ant-secret-fictive")).is_err());
+    assert_eq!(seen.lock().unwrap().len(), 2, "no request after the redirect");
+}
+
+#[test]
+fn saved_connections_hold_no_secret() {
+    keyring::set_default_credential_builder(keyring::mock::default_credential_builder());
+    let root = tempfile::tempdir().unwrap();
+    let local = call(root.path(), "save", json!({ "kind": "openai", "label": "Ollama", "baseUrl": "http://127.0.0.1:11434/v1", "model": "llama3.2" })).unwrap();
+    assert_eq!((local["hasKey"].as_bool(), local["local"].as_bool()), (Some(false), Some(true)));
+    let remote = call(root.path(), "save", json!({ "kind": "openai", "label": "Mistral", "baseUrl": "https://api.mistral.ai/v1", "key": "cle-fictive-123" })).unwrap();
+    assert_eq!(remote["hasKey"], true);
+    let text = fs::read_to_string(root.path().join("connections.json")).unwrap();
+    assert!(!text.contains("cle-fictive"));
+    assert!(call(root.path(), "save", json!({ "kind": "anthropic", "label": "A", "baseUrl": "https://api.anthropic.com" })).is_err());
+    assert!(call(root.path(), "save", json!({ "kind": "openai", "label": "X", "baseUrl": "https://x.dev", "key": "a b" })).is_err());
+    // The stored key does not follow an address change without being typed again.
+    let moved = json!({ "id": remote["id"], "kind": "openai", "label": "Mistral", "baseUrl": "https://ailleurs.example/v1" });
+    assert!(call(root.path(), "save", moved).unwrap_err().contains("saisissez de nouveau"));
+    call(root.path(), "remove", json!({ "id": local["id"] })).unwrap();
+    assert_eq!(load(root.path()).unwrap().len(), 1);
+}
+
+fn fake_cli(dir: &Path, name: &str, body: &str) {
+    let path = dir.join(name);
+    fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+#[test]
+fn cli_tests_use_restricted_non_interactive_modes() {
+    let dir = tempfile::tempdir().unwrap();
+    let dirs = [dir.path().to_path_buf()];
+    // Answers only when the restricted flags are present.
+    fake_cli(dir.path(), "claude", r#"case "$*" in
+  *"--tools  --permission-mode dontAsk --no-session-persistence --strict-mcp-config"*) echo '{"type":"result","is_error":false,"result":"OK"}' ;;
+  *) exit 2 ;;
+esac"#);
+    fake_cli(dir.path(), "codex", r#"case "$*" in
+  "exec --json --sandbox read-only --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules -C "*)
+    echo '{"type":"thread.started"}'; echo '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' ;;
+  *) exit 2 ;;
+esac"#);
+    assert_eq!(cli_test(cli("claude").unwrap(), &dirs).unwrap(), "OK");
+    assert_eq!(cli_test(cli("codex").unwrap(), &dirs).unwrap(), "OK");
+    fake_cli(dir.path(), "codex", r#"echo '{"type":"turn.failed","error":{"message":"Not signed in"}}'"#);
+    assert!(cli_test(cli("codex").unwrap(), &dirs).unwrap_err().contains("Not signed in"));
+    fake_cli(dir.path(), "claude", "exit 1");
+    assert!(cli_test(cli("claude").unwrap(), &dirs).unwrap_err().contains("Se connecter"));
+    let empty = tempfile::tempdir().unwrap();
+    assert!(cli_test(cli("claude").unwrap(), &[empty.path().to_path_buf()]).unwrap_err().contains("installez"));
+}

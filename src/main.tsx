@@ -14,6 +14,7 @@ const Editor=lazy(()=>import('./Editor'))
 const Resource=lazy(()=>import('./Resource'))
 const MathLab=lazy(()=>import('./MathLab'))
 const Profile=lazy(()=>import('./Profile'))
+const Agents=lazy(()=>import('./Agents'))
 const {call}=window.desk
 const flush=async()=>!window.flushDocument||await window.flushDocument()
 const date=(s:string)=>new Date(s.length===10?s+'T12:00':s).toLocaleDateString('fr-FR',{month:'short',day:'numeric'})
@@ -38,7 +39,6 @@ function App(){
  const [theme,setTheme]=useState(localStorage.getItem('theme')||'auto')
  const [accent,setAccent]=useState(localStorage.getItem('accent')||colors[0])
  const [access,setAccess]=useState('')
- const [providers,setProviders]=useState<{name:string,status:string,version:string}[]>()
  const [busy,setBusy]=useState('')
  const [recent,setRecent]=useState<string[]>(JSON.parse(localStorage.getItem('recent')||'[]'))
  const [introduced,setIntroduced]=useState(true)
@@ -162,6 +162,7 @@ function App(){
  {section('Manuels et ressources',rows(resources,'Importez un manuel ou un autre document.'))}</div>
  }
  if(view==='profile')return <Profile/>
+ if(view==='agents')return <Agents/>
  if(view==='planning'||view==='progress'||view==='studio')return <Study key={view+route.id} view={view} items={items} cardId={route.id} onOpen={id=>open(id)} onCreate={create} onSave={save}/>
  const filter=(kind:Kind)=>items.filter(i=>i.kind===kind)
  const list=(kind:Kind)=><><div className="buttons">{kind==='resource'?upload:add(kind,'Créer · '+kinds[kind][0])}</div>{rows(filter(kind))}</>
@@ -179,10 +180,6 @@ function App(){
  <div className="split">{section('Récemment ouverts',rows(history,'Vos derniers documents apparaîtront ici.'),undefined,Clock)}
  {section('À venir',rows(due.slice(0,5),'Aucune échéance prévue.',true),'planning',CalendarCheck2)}</div>
  </>:view==='books'?books:view==='notes'?list('note'):view==='exercises'?list('exercise'):view==='resources'?list('resource'):view==='math'?list('graph'):view==='trash'?rows(all.filter(i=>i.deleted&&(!i.parentId||lookup(i.parentId))),'La corbeille est vide.'):
- view==='agents'?<><p>Testez la disponibilité et la connexion des interfaces officielles. Aucun cours ne sera transmis.</p>
- <button className="btn" onClick={()=>job('Diagnostic…',async()=>setProviders(await call('diagnose')))}>Vérifier Claude Code et Codex</button>
- {providers?.map(p=><div key={p.name} className="welcome"><strong>{p.name}</strong><span>{p.version}</span>{p.status}</div>)}
- <p>Le serveur MCP local autorise la lecture des documents que vous désignez. La génération par IA n’est pas encore intégrée.</p></>:
  view==='network'?<><p>Liens entre vos documents, leurs sources et les leçons associées.</p>
  {items.filter(i=>i.parentId||i.meta.links?.length||i.meta.sourceId).map(i=>{
  const links=new Set([i.parentId,i.meta.sourceId,...(Array.isArray(i.meta.links)?i.meta.links:[])])

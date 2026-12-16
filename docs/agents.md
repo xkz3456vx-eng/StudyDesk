@@ -19,6 +19,21 @@ L’historique privé d’un fournisseur ne doit pas servir de mémoire commune.
 
 Avant reprise, relire la dernière transmission autorisée, vérifier les versions, signaler tout conflit et reprendre uniquement après le dernier point validé. Préserver les travaux incomplets après interruption. Le journal automatisé et les outils d’écriture ne sont pas disponibles dans cette livraison. Si une reprise est demandée, présenter une synthèse dans la session courante et préciser qu’elle n’est pas synchronisée.
 
+## Connexions (Agents IA)
+
+Le module `src-tauri/src/connect.rs` gère les connexions. Le guide destiné à l’élève est [connexions.md](connexions.md).
+
+- **CLI officielles.**
+  - Connexion par le Terminal, avec `claude auth login` ou `codex login`.
+  - Test réel par le mode non interactif officiel :
+    - Claude Code : `claude -p --output-format json --tools "" --permission-mode dontAsk --no-session-persistence --strict-mcp-config` ;
+    - Codex : `codex exec --json --sandbox read-only --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules`.
+  - Le test s’exécute dans un dossier temporaire vide, avec un environnement réduit et un délai de 120 s.
+  - Le dernier test réussi fait foi : `auth status` ne voit pas toutes les méthodes de connexion.
+- **Clés API.** Deux formats sont pris en charge : Anthropic Messages (`x-api-key`, `anthropic-version: 2026-10-21`) et OpenAI compatible (`Authorization: Bearer`). Les clés sont rangées dans le Trousseau (service `fr.studydesk.app.ai`). `connections.json`, dans le dossier de données de l’application, ne contient aucun secret. L’adresse doit être en https, sauf pour un serveur local, et les redirections sont refusées.
+- **Modèles locaux.** Ollama et LM Studio sont détectés sur `127.0.0.1:11434` et `127.0.0.1:1234`, et se branchent comme des serveurs compatibles OpenAI sans clé.
+- Les opérations `ai.*` sont réservées à l’élève. Le moteur les refuse quand l’auteur est `claude` ou `codex`.
+
 ## Diagnostics des fournisseurs
 
 Le diagnostic Rust intégré à l’application (`src-tauri/src/providers.rs`) recherche les exécutables dans les répertoires absolus du PATH, puis dans `~/.local/bin`, `/opt/homebrew/bin` et `/usr/local/bin`. Utiliser des installations et un PATH de confiance. Voir les guides officiels de [Claude Code](https://code.claude.com/docs/fr/setup) et [Codex](https://developers.openai.com/codex/cli/). Se connecter uniquement dans l’interface officielle du fournisseur.

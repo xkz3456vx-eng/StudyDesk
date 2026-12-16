@@ -2,6 +2,23 @@
 
 Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est local, sans commit ni push. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
 
+## Connexion des IA, 16/12/2026
+
+- **Page « Agents IA » refaite** :
+  - Claude Code et Codex en trois étapes guidées : installer (page officielle), se connecter (le Terminal s’ouvre sur la commande officielle), tester (réponse réelle) ;
+  - clés API pour n’importe quel fournisseur, au format Anthropic ou compatible OpenAI, avec 8 préréglages et une adresse libre ;
+  - détection des modèles locaux Ollama et LM Studio.
+- **Ce qui a été vérifié** : tests réels des deux CLI sur ce Mac (réponse « OK »). Parcours complet d’une clé dans l’interface, contre un faux service local et une clé fictive : enregistrement dans le Trousseau, modèles, test, suppression et effacement du Trousseau.
+- **Ce qui ne l’a pas été** :
+  - aucune vraie clé API ;
+  - aucun modèle local (ni Ollama ni LM Studio n’est installé) ;
+  - aucun parcours dans le `.app`, où la lecture du Trousseau par l’application non signée peut demander le mot de passe de session.
+- Les adresses préréglées ont été vérifiées : elles existent et refusent une clé fictive.
+- Une clé enregistrée ne suit pas un changement d’adresse : il faut la saisir de nouveau.
+- Le nom du modèle peut être saisi à la main, pour les services qui ne publient pas de liste.
+- `auth status` de Claude Code a donné un résultat faux transitoire. C’est pourquoi la carte se fie au dernier test réel.
+- Aucune fonction n’utilise encore ces connexions : il n’y a ni aide aux exercices, ni chat, ni Studio génératif.
+
 ## Reprise du 16/12/2026
 
 - Revue du profil appliquée :

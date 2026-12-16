@@ -17,7 +17,7 @@ enum Provider {
     Codex,
 }
 
-fn search_paths() -> Vec<PathBuf> {
+pub(crate) fn search_paths() -> Vec<PathBuf> {
     let path = env::var_os("PATH").unwrap_or_default();
     let mut dirs: Vec<_> = env::split_paths(&path)
         .filter(|dir| dir.is_absolute())
@@ -39,7 +39,7 @@ fn search_paths() -> Vec<PathBuf> {
     dirs
 }
 
-fn executable(path: &Path) -> bool {
+pub(crate) fn executable(path: &Path) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -52,7 +52,7 @@ fn executable(path: &Path) -> bool {
 
 // Drain stdout concurrently to avoid deadlock on a full pipe. Never log raw
 // status output, which can include a private account identifier.
-fn run(command: &mut Command, timeout: Duration) -> io::Result<String> {
+pub(crate) fn run(command: &mut Command, timeout: Duration) -> io::Result<String> {
     let mut child = command
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -126,7 +126,7 @@ fn probe(provider: Provider, dirs: &[PathBuf]) -> Value {
             .env_clear()
             .env("PATH", &path)
             .env("TMPDIR", cwd.path());
-        for key in ["HOME", config] {
+        for key in ["HOME", "USER", "LOGNAME", config] {
             if let Some(value) = env::var_os(key) {
                 command.env(key, value);
             }
