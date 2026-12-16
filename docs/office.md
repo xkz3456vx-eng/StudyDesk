@@ -42,3 +42,9 @@ Un essai séparé du même module a retrouvé le texte attendu dans quatre aper�
 ## Licences
 
 Le paquet macOS utilise LibreOffice installé séparément. Le paquet Debian de test décrit le cœur sous MPL 2.0 et recense des composants sous d’autres licences dans `usr/share/doc/libreoffice-common/copyright` sous le répertoire d’installation. Avant toute redistribution du moteur ou de bibliothèques modifiées, faire l’inventaire par composant, conserver les mentions et licences, préparer l’accès aux sources concernées et vérifier les [conditions de LibreOffice](https://www.libreoffice.org/licenses/).
+
+## Importer plusieurs fichiers
+
+La sélection multiple passe par le dialogue natif. StudyDesk copie et traite chaque fichier séparément. Si un original est illisible, l’import passe au suivant. Le bilan distingue les fichiers non importés et les originaux conservés avec un aperçu limité ou absent. Le premier document enregistré s’ouvre. Le moteur renvoie son identifiant et les compteurs sans regrouper les contenus de tous les aperçus.
+
+Une restauration pendant un lot interrompt les enregistrements pour éviter de mélanger deux bibliothèques. Un échec d’écriture en base arrête aussi le lot. Les documents déjà enregistrés restent disponibles dans leur bibliothèque. Chaque conversion Office est séquentielle. L’import de dossiers et la reprise automatique ne sont pas disponibles.

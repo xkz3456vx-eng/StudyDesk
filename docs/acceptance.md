@@ -13,7 +13,7 @@ Un test unitaire seul ne vaut pas « Vérifié ».
 | # | Scénario | État | Preuve ou constat | Prochaine action |
 |---|---|---|---|---|
 | 1 | Cahiers créés depuis une présentation | Non implémenté | Création manuelle uniquement, testée dans le `.app` | Connecteur CLI, puis outil MCP `library_create_subject` en écriture, avec accord |
-| 2 | Import de centaines de documents | Non vérifié | Le dialogue accepte plusieurs fichiers (`pick_files`), mais un seul PDF a été essayé | Essai en lot et mesure ; import de dossier |
+| 2 | Import de centaines de documents | Partiel | 300 textes et un SVG sauvegardés, un fichier manquant signalé. Restauration pendant le lot testée sous Linux | Dialogue natif, dossiers, documents lourds et mesure sur M4 |
 | 3 | Classement par matière | Non implémenté | Aucun classement automatique | Boîte de réception avec catégorie « À vérifier » |
 | 4 | Chapitres et leçons identifiés | Non implémenté | — | Analyse des documents |
 | 5 | Import d’un manuel complet | Partiel | PDF d’une page importé, original conservé tel quel (SHA-256), lu avec PDF.js dans le `.app` | Essai sur un manuel de plusieurs centaines de pages, avec mesure de la mémoire |
@@ -111,3 +111,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 ### Accessibilité des cahiers et recherche au clavier
 
 `npm run build`, `npm test` (21 Node, 40 Rust) et `node --test test/*.browser.cjs` réussis. À 860 × 590, création, choix persistants, Ctrl+K, recherche sans accent, Ctrl+N, sauvegarde immédiate à la navigation et thème sombre après rechargement. Requêtes web externes bloquées dans Chromium. Le parcours natif reste à vérifier sur Mac. Vérifier VoiceOver, ⌘K, ⌘N, fermeture via le Dock, fonctionnement Wi-Fi coupé et performances sur le M4.
+
+### Import par lot et bilan des échecs
+
+`npm run build`, `npm test` (21 Node, 42 Rust), `cargo check --manifest-path src-tauri/Cargo.toml --locked` avec WebKitGTK et trois passages de `node --test test/*.browser.cjs` réussis. Lot de 300 TXT, un SVG et un PDF absent, plus une restauration entre fichiers. Dialogue natif non testé. Le parcours natif reste à vérifier sur Mac. Sélectionner plusieurs fichiers sur une bibliothèque temporaire, vérifier le bilan et le premier document ouvert, mesurer durée et mémoire avec de gros PDF et des documents Office.
