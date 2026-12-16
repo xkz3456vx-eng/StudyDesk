@@ -34,7 +34,7 @@ StudyDesk AI est un espace de travail scolaire pour macOS, en français, destin�
 | `tutor.rs`, `src/Tutor.tsx` | Aperçu, consentement, aide guidée, observations et recommandations |
 | `imports.rs`, `src/officeMath.ts` | Import par lot et représentation statique des formules |
 | `ecoledirecte.rs`, `pronote.rs`, `school.rs` | Vie scolaire, lecture seule (protocole dans [docs/ecole.md](docs/ecole.md)) |
-| `office.rs`, `providers.rs` | Conversions LibreOffice ; diagnostic des CLI |
+| `office.rs`, `writer.rs`, `providers.rs` | Conversions LibreOfficeKit ; diagnostic des CLI |
 | `desktop/mcp.cjs`, `desktop/store.cjs` | Serveur MCP local en lecture seule (Node 24) pour les agents, outils `student_profile_*` |
 | `src/main.tsx`, `src/catalog.ts` | Coque, navigation (vues), bibliothèque |
 | `src/Editor.tsx`, `MathInput.tsx`, `mathPalette.ts` | Éditeur Tiptap, équations MathLive + palette de symboles |
@@ -56,7 +56,7 @@ Pièges connus :
 - **OneDrive** : le dossier local de l’utilisateur est dans OneDrive, qui rend des fichiers de `node_modules` « cloud seulement ». Le build reste alors bloqué à 0 % de processeur. Remède : `npm ci` (ou garder le dossier « toujours sur cet appareil »). Toujours mettre `CARGO_TARGET_DIR` hors du dossier synchronisé.
 - **Bibliothèque de test** : ne jamais tester sur la vraie bibliothèque de l’élève (`~/Library/Application Support/fr.studydesk.app`). Lancer le `.app` avec `open -n --env STUDYDESK_LIBRARY=<dossier temporaire> ".../StudyDesk AI.app"` (lancer le binaire directement empêche les captures d’écran).
 - **Clavier AZERTY** : les outils d’automatisation envoient des caractères, pas de vraies touches. La touche morte `^` n’a jamais été vérifiée sur un vrai clavier.
-- **LibreOffice** n’est pas installé sur la machine de l’utilisateur : le test `libreoffice_round_trip` est ignoré, la mise en page reste à contrôler sur Mac. Le test de conversion a réussi sous Linux.
+- **LibreOfficeKit** doit faire partie de StudyDesk. Le test facultatif `libreoffice_round_trip` a réussi sous Linux. Vérifier la fabrication et la mise en page sur Mac sans installation séparée (docs/office.md).
 
 ## État et prochaines étapes
 
@@ -69,4 +69,4 @@ Fait et testé (voir PROGRESS.md pour les preuves) : bibliothèque et parcours n
 4. **Scénarios 45 à 80** : les directives V7 et V7.1 n’ont pas encore été fournies par l’utilisateur.
 5. Signature et notarisation Apple (compte développeur nécessaire), OCR, édition avancée, navigateur isolé, Studio (voir ROADMAP.md).
 
-Décisions ouvertes côté utilisateur : installer LibreOffice ; supprimer ou non les données de test de sa vraie bibliothèque (créées pendant la première session).
+Décisions ouvertes côté utilisateur : supprimer ou non les données de test de sa vraie bibliothèque (créées pendant la première session).

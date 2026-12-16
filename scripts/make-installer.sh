@@ -14,6 +14,7 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/root" release
 ditto "$APP" "$WORK/root/StudyDesk AI.app"
+"$WORK/root/StudyDesk AI.app/Contents/MacOS/studydesk" --check-writer
 pkgbuild --analyze --root "$WORK/root" "$WORK/component.plist"
 # Toujours /Applications : sans cela, l'installateur « met à jour » une copie trouvée
 # ailleurs sur le disque, par exemple dans le dossier de compilation.

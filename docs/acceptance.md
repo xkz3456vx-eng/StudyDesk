@@ -20,7 +20,7 @@ Un test unitaire seul ne vaut pas « Vérifié ». Les compléments Linux en fin
 | 6 | Exercice retrouvé par numéro et page | Non vérifié | Une recherche plein texte existe dans le lecteur PDF, mais elle n’a pas été essayée. Il n’y a pas d’index des exercices ni des pages imprimées | Indexer les pages et les numéros d’exercices |
 | 7 | Espace de travail lié à l’énoncé | Partiel | Exercice créé depuis une sélection PDF avec le lien « manuel · p. 1 ». Après correctif, l’énoncé capturé correspond à une sélection faite sur une ligne. Glisser sur plusieurs lignes et sélectionner jusqu’au bord des lignes ne sont pas revérifiés | Panneaux redimensionnables du §15 |
 | 8 | Rédiger une leçon complète | Partiel | Leçon avec texte accentué et équation KaTeX, enregistrée (version 5) | Fonctions manquantes du §10.2 |
-| 9 | Modifier un document importé | Non vérifié | LibreOffice absent de ce Mac | Installer LibreOffice avec accord, puis lancer le test ignoré |
+| 9 | Modifier un document importé | Non vérifié | Aperçu uniquement | Ajouter la création d’une copie modifiable |
 | 10 | Graphique manuel | Partiel | Points A(1 ; 2) et B(3 ; 4) placés au clic, mode Construction | Segments, vecteurs, annotations à vérifier |
 | 11 | Graphique automatique | Vérifié | f(x) = x² − 3 tracée ; f(0) = −3, intégrale sur [0 ; 2] = −3,333, zéro 1,732 | Intersections, asymptotes, 3D |
 | 12 | Modifier une figure géométrique | Non vérifié | Construction éditable selon docs/maths.md | Essai dans le `.app` |
@@ -50,7 +50,7 @@ Un test unitaire seul ne vaut pas « Vérifié ». Les compléments Linux en fin
 | 36 | Alimenter le graphe de connaissances | Non implémenté | — | — |
 | 37 | Profil pédagogique mis à jour | Partiel | Observations issues de travaux distincts après confirmation dans Chromium | Tester la consolidation dans le .app |
 | 38 | Modifier ou supprimer les observations | Partiel | Édition et oubli du profil exercés, voir 89 et 90 | Vérifier le parcours natif |
-| 39 | Exporter les documents | Partiel | Conversion Writer et lecture des PDF sous Linux, voir les essais complémentaires | Essai sur Mac avec LibreOffice ARM64 |
+| 39 | Exporter les documents | Partiel | Conversion Writer et lecture des PDF sous Linux, voir les essais complémentaires | Essai sur Mac avec le moteur ARM64 embarqué |
 | 40 | Sauvegarder et restaurer la bibliothèque | Vérifié | Sauvegarde : 7 éléments, PDF original, manifeste SHA-256. Restauration dans une nouvelle bibliothèque (UUID), `integrity_check` ok, ancienne bibliothèque conservée. Après redémarrage, l’application rouvre la bibliothèque restaurée avec 9 éléments et le PDF | Restauration d’une sauvegarde altérée dans le `.app` |
 | 41 | Redémarrer sans perte | Partiel | Saisie suivie de ⌘Q immédiat : la phrase est en base (défaut corrigé, voir TESTING.md). Données présentes après plusieurs redémarrages. « Quitter » du Dock : essai non concluant | Refaire l’essai du Dock et de la fermeture de session |
 | 42 | Fonctionnement hors connexion | Non vérifié | Voir 16 | Essai réseau coupé |
@@ -98,7 +98,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 
 ### Formules des exports Word, ODT et PDF
 
-`npm run build` et `npm test` réussis (21 Node, 38 Rust). Test des 100 entrées de palette. Test ignoré `libreoffice_round_trip` réussi séparément avec LibreOffice 25.2.3.2 et pdftotext sur les trois formats. Le parcours natif reste à vérifier sur Mac. Installer LibreOffice ARM64 si souhaité. Exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.
+`npm run build` et `npm test` réussis (21 Node, 38 Rust). Test des 100 entrées de palette. Test ignoré `libreoffice_round_trip` réussi séparément avec LibreOffice 25.2.3.2 et pdftotext sur les trois formats. Le parcours natif reste à vérifier sur Mac. Avec le moteur ARM64 intégré, exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.
 
 ### Aide guidée sur un exercice
 
@@ -119,3 +119,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 ### Guide de prise en main et documentation de reprise
 
 Liens locaux vérifiés. `npm run build`, `npm test` (21 Node, 42 Rust), les deux parcours Chromium et `libreoffice_round_trip` réussis. La démonstration Pronote reste bloquée par le proxy. Le parcours natif reste à vérifier sur Mac. Reprendre le guide dans une bibliothèque temporaire, vérifier installation, Trousseau, rendu et parcours réels. Décisions ouvertes dans `DECISIONS.md`.
+
+### Moteur Writer intégré
+
+`npm run build`, `npm test` (21 Node, 44 Rust), deux parcours Chromium, `cargo check` Tauri et `bash -n` réussis. LibreOfficeKit 25.2.3.2 a réussi `libreoffice_round_trip` et `--check-writer`, y compris un contrôle dans un dossier déplacé sans variable de développement. Le parcours natif reste à vérifier sur Mac. Le proxy Linux refuse le DMG (403). Vérifier `npm run installer`, les signatures, l’installation et la mise à jour sans affecter une autre copie de LibreOffice. Tester hors ligne sur une bibliothèque temporaire. Pas de notarisation. Vérifier les licences avant redistribution.
