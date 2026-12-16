@@ -81,3 +81,12 @@ fn pronote_demo() {
     assert!(!s.lessons(monday + chrono::Duration::days(14), 7).unwrap().is_empty());
     assert!(!s.grades().unwrap().is_empty());
 }
+
+#[test]
+fn server_errors_do_not_echo_free_text() {
+    let refused = json!({"Erreur":{"G":999,"Titre":"texte externe"}});
+    assert_eq!(check_answer(&refused).unwrap_err(), "Pronote a refusé la demande.");
+    assert!(check_answer(&json!({"Erreur":{"G":22}})).unwrap_err().contains("expiré"));
+    assert!(check_answer(&json!([])).is_err());
+    assert!(check_answer(&json!({"dataSec":{"data":{}}})).is_ok());
+}

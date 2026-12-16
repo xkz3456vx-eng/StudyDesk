@@ -87,3 +87,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 | 96 | Persistance après redémarrage | Partiel | Après redémarrage du moteur, le profil et le fichier Markdown sont retrouvés à l’identique. La migration v1 vers v2 est testée | Refaire dans le `.app` |
 | 97 | Un agent adapte son assistance au profil | Non vérifié | Le contexte est fourni aux agents, mais aucune session de tutorat n’existe | Après le connecteur CLI |
 | 98 | Désactiver l’apprentissage automatique | Partiel | Interrupteur dans l’onglet Confidentialité, réglage enregistré. Ajout d’observation par un agent refusé ensuite (test MCP) | — |
+
+### Pronote et messages d’erreur
+
+`npm run build` et `npm test` réussis, y compris le test de non-divulgation. `pronote_demo` lancé, échec dès l’ouverture de la page, proxy HTTP 403. Connexion réelle non vérifiée. Le parcours natif reste à vérifier sur Mac. Relancer `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` avec accès réseau. Vérifier ensuite QR et Trousseau dans le .app sur bibliothèque temporaire.
