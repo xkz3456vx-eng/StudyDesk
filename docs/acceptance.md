@@ -73,9 +73,9 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 | 82 | Modifier manuellement le profil | Partiel | Ajout, modification, archivage, verrou et réglages dans l’interface, contrôlés en base | Refaire dans le `.app` |
 | 83 | Modifier le profil par conversation avec Claude | Partiel | Les outils MCP fonctionnent avec un client MCP réel identifié « claude » (test d’intégration). Aucune conversation avec Claude Code n’a été menée | Brancher Claude Code sur le serveur MCP et faire l’essai réel |
 | 84 | Modifier le profil par conversation avec Codex | Partiel | Même situation, avec un client identifié « codex » | Même action avec Codex |
-| 85 | Enrichir le profil à partir d’exercices | Non implémenté | Un agent peut ajouter une observation avec la source « exercice », mais rien ne relie automatiquement les exercices | Analyse des exercices par un agent |
-| 86 | Enrichir le profil à partir d’évaluations | Non implémenté | — | Après le connecteur et l’analyse des évaluations |
-| 87 | Objectifs personnels dans les recommandations | Non implémenté | `student_profile_get_context` remonte les objectifs, mais aucune recommandation n’est encore produite | Recommandations et Studio |
+| 85 | Enrichir le profil à partir d’exercices | Partiel | Exercice et extrait exact, confirmation contrôlée en base (Chromium et moteur Rust) | Vérifier sur modèle réel dans le .app |
+| 86 | Enrichir le profil à partir d’évaluations | Partiel | Évaluation écrite et preuve associée à sa version (Chromium et moteur Rust) | Vérifier sur modèle réel dans le .app |
+| 87 | Objectifs personnels dans les recommandations | Partiel | Le fournisseur de test reçoit uniquement les objectifs actifs partagés (Chromium et moteur Rust) | Vérifier sur modèle réel dans le .app |
 | 88 | Observations partagées entre les deux agents | Partiel | Une observation écrite par la session « claude » est lue immédiatement par la session « codex », et inversement (test MCP). Aucun vrai modèle n’a été utilisé | Essai avec les deux CLI |
 | 89 | Corriger une observation erronée | Partiel | Une correction dans l’interface rend l’observation déclarée et active. Outil `student_profile_correct_observation` testé | — |
 | 90 | Supprimer définitivement une observation | Partiel | Oubli dans l’interface : 0 ligne d’historique, texte absent du Markdown et des octets de la base, réintroduction par un agent refusée | Les anciennes sauvegardes gardent le texte (documenté) |
@@ -85,7 +85,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 | 94 | Exporter le profil | Partiel | Export JSON du moteur testé, avec informations, historique, réglages et empreintes. Le dialogue natif « Exporter » n’a pas été essayé dans le `.app` | Essai dans le `.app` |
 | 95 | Importer le profil sur une nouvelle instance | Partiel | Import dans une base neuve : verrou, historique, réglages et oublis conservés, second import sans effet (test Rust). Le dialogue natif n’a pas été essayé | Essai dans le `.app` |
 | 96 | Persistance après redémarrage | Partiel | Après redémarrage du moteur, le profil et le fichier Markdown sont retrouvés à l’identique. La migration v1 vers v2 est testée | Refaire dans le `.app` |
-| 97 | Un agent adapte son assistance au profil | Non vérifié | Le contexte est fourni aux agents, mais aucune session de tutorat n’existe | Après le connecteur CLI |
+| 97 | Un agent adapte son assistance au profil | Partiel | La réponse du fournisseur de test varie selon l’objectif transmis volontairement (Chromium et moteur Rust) | Vérifier sur modèle réel dans le .app |
 | 98 | Désactiver l’apprentissage automatique | Partiel | Interrupteur dans l’onglet Confidentialité, réglage enregistré. Ajout d’observation par un agent refusé ensuite (test MCP) | — |
 
 ### Pronote et messages d’erreur
@@ -103,3 +103,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 ### Aide guidée sur un exercice
 
 `npm run build` et `npm test` réussis (21 Node, 39 Rust). Faux fournisseur HTTP, refus sans accord, agent tiers, document modifié, réponse invalide, exclusion du brouillon et des CLI pour les documents privés. Le parcours natif reste à vérifier sur Mac. Essayer le .app avec une bibliothèque temporaire, un modèle réellement hors ligne, puis si souhaité un exercice fictif non privé avec CLI ou API. Vérifier le Trousseau, la progression et l’absence de solution. Aucun modèle réel testé.
+
+### Profil étudiant et assistance personnalisée
+
+`npm run build`, `npm test` (21 Node, 40 Rust) et `node --test test/tutor.browser.cjs` réussis. Chromium et vrai moteur Rust sur bibliothèque temporaire avec fournisseur HTTP de test. Scénarios 85, 86, 87 et 97 exercés, refus et apprentissage désactivé inclus. Le parcours natif reste à vérifier sur Mac. Vérifier sur une bibliothèque de test le .app, la présentation des propositions, le Trousseau et la pertinence des conseils et indices avec un modèle réel. Le test Chromium accepte `CHROMIUM` pour le chemin de l’exécutable.

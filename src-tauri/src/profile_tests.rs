@@ -165,3 +165,34 @@ fn export_import_moves_the_profile_to_a_new_instance() {
     // Importing twice changes nothing.
     assert_eq!(b.profile("import", json!({"data": data}), "user").unwrap()["skipped"], 1);
 }
+
+#[test]
+fn suggestion_requires_confirmation_and_preserves_privacy_and_versions() {
+    let (_d, s) = open();
+    let mut args = json!({"section":"goals","text":"Préparer un BTS","source":"Assistant local"});
+    assert!(s.profile("acceptSuggestion", args.clone(), "user").is_err());
+    args["confirm"] = json!(true);
+    assert!(s.profile("acceptSuggestion", args.clone(), "codex").is_err());
+    let saved = s.profile("acceptSuggestion", args.clone(), "user").unwrap();
+    assert_eq!(saved["status"], "active");
+    let history = s.profile("history", saved.clone(), "user").unwrap();
+    let versions = history["history"].as_array().unwrap();
+    assert!(versions.iter().any(|v| v["status"] == "proposed" && v["actor"] == "assistant"));
+    assert!(versions.iter().any(|v| v["action"] == "confirm" && v["actor"] == "user"));
+    let mut revision = saved.clone();
+    revision["text"] = json!("Objectif révisé");
+    revision["confirm"] = json!(true);
+    let next = s.profile("acceptSuggestion", revision.clone(), "user").unwrap();
+    assert!(s.profile("acceptSuggestion", revision, "user").is_err());
+    let mut lock = next.clone();
+    lock["locked"] = json!(true);
+    let mut locked = s.profile("lock", lock, "user").unwrap();
+    locked["confirm"] = json!(true);
+    locked["text"] = json!("Modification interdite");
+    assert!(s.profile("acceptSuggestion", locked.clone(), "user").is_err());
+    s.profile("forget", locked, "user").unwrap();
+    assert!(s.profile("acceptSuggestion", args.clone(), "user").is_err());
+    s.profile("configure", json!({"shared":["methods"]}), "user").unwrap();
+    args["text"] = json!("Ne pas partager");
+    assert!(s.profile("acceptSuggestion", args, "user").is_err());
+}

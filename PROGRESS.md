@@ -161,3 +161,11 @@ Démarche obligatoire, aperçu, accord pour un destinataire et trois indices pro
 **Linux** — `npm run build` et `npm test` réussis (21 Node, 39 Rust). Faux fournisseur HTTP, refus sans accord, agent tiers, document modifié, réponse invalide, exclusion du brouillon et des CLI pour les documents privés.
 
 **Sur Mac** — Essayer le .app avec une bibliothèque temporaire, un modèle réellement hors ligne, puis si souhaité un exercice fictif non privé avec CLI ou API. Vérifier le Trousseau, la progression et l’absence de solution. Aucun modèle réel testé.
+
+## Profil étudiant et assistance personnalisée
+
+« Modifier avec l’IA » permet de préparer une déclaration ou une reformulation. Les exercices et évaluations peuvent proposer une observation avec extrait exact. L’élève confirme chaque modification. Conseils et indices peuvent utiliser le contexte partagé.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 40 Rust) et `node --test test/tutor.browser.cjs` réussis. Chromium et vrai moteur Rust sur bibliothèque temporaire avec fournisseur HTTP de test. Scénarios 85, 86, 87 et 97 exercés, refus et apprentissage désactivé inclus.
+
+**Sur Mac** — Vérifier sur une bibliothèque de test le .app, la présentation des propositions, le Trousseau et la pertinence des conseils et indices avec un modèle réel. Le test Chromium accepte `CHROMIUM` pour le chemin de l’exécutable.

@@ -1,3 +1,4 @@
+import { ProfileAssistant } from './Tutor'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Archive, Check, Download, Eraser, History, Info, Lock, LockOpen, PenLine, Plus, Upload } from 'lucide-react'
 import { Modal } from './Modal'
@@ -40,6 +41,7 @@ function badge(e: Entry) {
 }
 
 export default function Profile() {
+  const [assistant, setAssistant] = useState(false)
   const [entries, setEntries] = useState<Entry[]>([])
   const [settings, setSettings] = useState<Settings>()
   const [tab, setTab] = useState<Tab>('categories')
@@ -156,14 +158,19 @@ export default function Profile() {
   const sections = settings?.sections ?? []
   return <div className="page profile">
     <h1>Mon profil étudiant</h1>
-    <p>Ce que StudyDesk et vos agents savent de vous, pour adapter les explications, les exercices et les conseils. Tout est facultatif et reste sur ce Mac.
-      Claude Code et Codex n’y accèdent que si vous leur accordez l’accès MCP au profil, et seulement aux sections que vous partagez.</p>
+    <p>Ce que StudyDesk et vos agents savent de vous, pour adapter les explications, les exercices et les conseils. Seules les rubriques partagées sont accessibles aux agents. Vérifiez l’aperçu et le destinataire avant chaque envoi depuis StudyDesk.</p>
     <div className="buttons">
       <input className="find-profile" type="search" aria-label="Rechercher dans le profil" placeholder="Rechercher dans le profil" spellCheck={false} autoCorrect="off" value={query} onChange={e => setQuery(e.target.value)} />
+      <button className="btn" aria-expanded={assistant} onClick={() => setAssistant(!assistant)}>Modifier avec l’IA</button>
       <button className="btn" onClick={() => run('consolidate', {})}>Réorganiser</button>
       <button className="btn" onClick={async () => { try { await call('profileExport') } catch (e) { setError(String(e)) } }}><Download />Exporter</button>
       <button className="btn" onClick={async () => { try { if (await call('profileImport')) await load() } catch (e) { setError(String(e)) } }}><Upload />Importer</button>
     </div>
+    {assistant && settings && <ProfileAssistant
+      key={JSON.stringify([settings.shared, entries.map(e => [e.id,e.version])])}
+      sections={sections.filter(s => settings.shared.includes(s.key))}
+      entries={entries.filter(e => e.origin === 'declared' && e.status === 'active' && !e.locked)}
+      reload={load} />}
     {error && <p role="alert" className="alert">{error}</p>}
 
     <div role="tablist" aria-label="Vues du profil" className="tabs">
@@ -177,7 +184,7 @@ export default function Profile() {
         <form onSubmit={e => { e.preventDefault(); void introduce(e.currentTarget) }}>
           <label>Présentez-vous librement : qui vous êtes, vos études, vos projets, votre façon de travailler.
             <textarea name="presentation" maxLength={4000} /></label>
-          <p>Ce texte est enregistré tel quel. Sa structuration automatique demandera un agent IA connecté, qui n’est pas encore intégré. Vous pouvez aussi répondre aux questions ci-dessous, toutes facultatives.</p>
+          <p>Ce texte est enregistré tel quel. Pour le reformuler, utilisez « Modifier avec l’IA ». Vous pouvez aussi répondre aux questions ci-dessous, toutes facultatives.</p>
           <div className="questions">{questions.map(([label]) => <label key={label}>{label}<input name={label} maxLength={4000} /></label>)}</div>
           <div className="actions"><button className="btn primary" disabled={busy}>Enregistrer</button></div>
         </form>

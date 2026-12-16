@@ -193,6 +193,33 @@ impl Store {
                 .is_some_and(|s| s.iter().any(|k| k == section)))
     }
 
+    pub fn tutor_entry(&self, args: &Value) -> Result<Value> {
+        let e = self.current(args, "assistant")?;
+        if e["locked"] == true || e["status"] != "active" || e["origin"] != "declared" {
+            return Err("Choisissez une déclaration active et non verrouillée.".into());
+        }
+        Ok(e)
+    }
+
+    pub fn tutor_context(&self, goals_only: bool) -> Result<Vec<Value>> {
+        let sections: &[&str] = if goals_only { &["goals"] } else {
+            &["goals", "studies", "methods", "preferences", "instructions"]
+        };
+        let mut out = Vec::new();
+        for entry in self.entries("assistant")? {
+            if entry["status"] == "active" && sections.contains(&str_of(&entry, "section")) {
+                out.push(json!({"section":section_label(str_of(&entry, "section")),
+                    "texte":entry["text"], "origine":entry["origin"]}));
+            }
+        }
+        out.sort_by_key(|e| e["origine"] != "declared");
+        out.truncate(8);
+        if out.is_empty() {
+            return Err("Aucune information confirmée et partagée pour cette demande.".into());
+        }
+        Ok(out)
+    }
+
     fn entries(&self, author: &str) -> Result<Vec<Value>> {
         let mut stmt = self.0.prepare(&format!("SELECT {COLUMNS} FROM profile_entries")).map_err(err)?;
         let rows = stmt.query_map([], entry).map_err(err)?;
@@ -414,7 +441,35 @@ impl Store {
             Ok(())
         };
         match op {
+            "acceptSuggestion" => {
+                user_only()?;
+                if args["confirm"] != true {
+                    return Err("Confirmez cette proposition avant de la conserver.".into());
+                }
+                // Une révision conserve la version active jusqu'au clic de l'élève.
+                if args["id"].is_string() {
+                    let mut e = self.tutor_entry(args)?;
+                    let body = text(args, "text", 4000, true)?.unwrap_or_default();
+                    self.check_text(str_of(&e, "section"), &body, "assistant", str_of(&e, "id"))?;
+                    e["text"] = json!(body);
+                    e["source"] = json!(text(args, "source", 200, true)?);
+                    return self.put(e, "confirm", "user");
+                }
+                if args["origin"] == "observed" {
+                    let reference = &args["document"];
+                    let item = self.call("read", reference.clone())?;
+                    if item["deleted"] != false || item["version"] != reference["version"]
+                        || !matches!(item["kind"].as_str(), Some("exercise" | "exam")) {
+                        return Err("Le travail a changé. Demandez une nouvelle observation.".into());
+                    }
+                }
+                let pending = self.profile_write("add", args, "assistant")?;
+                self.profile_write("confirm", &pending, "user")
+            }
             "add" => {
+                // Schéma v2 : l’élève dépose la proposition du fournisseur.
+                // L’historique distingue le modèle de la confirmation de l’élève.
+                let owner = if author == "assistant" { "user" } else { author };
                 let section = text(args, "section", 40, true)?.unwrap_or_default();
                 section_label(&section).ok_or("Section inconnue.")?;
                 if !self.visible(author, &section)? {
@@ -449,7 +504,7 @@ impl Store {
                     "origin": origin, "status": if agent { "proposed" } else { "active" },
                     "confidence": if observed { confidence } else { None },
                     "source": source, "evidence": serde_json::from_str::<Value>(&evidence(args)?).map_err(err)?,
-                    "author": author, "locked": false, "version": 1, "createdAt": at, "updatedAt": at,
+                    "author": owner, "locked": false, "version": 1, "createdAt": at, "updatedAt": at,
                 });
                 self.0
                     .execute(
@@ -457,7 +512,7 @@ impl Store {
                         params![
                             str_of(&e, "id"), str_of(&e, "section"), str_of(&e, "label"), str_of(&e, "text"),
                             str_of(&e, "origin"), str_of(&e, "status"), e["confidence"].as_f64(),
-                            str_of(&e, "source"), e["evidence"].to_string(), author, false, 1, at, at,
+                            str_of(&e, "source"), e["evidence"].to_string(), owner, false, 1, at, at,
                         ],
                     )
                     .map_err(err)?;

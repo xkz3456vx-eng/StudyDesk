@@ -13,14 +13,26 @@ type Preview = {
   private: boolean
   targets: Target[]
 }
-type Result = { agent: string; hints: string[] }
+type Result = {
+  agent: string
+  hints?: string[]
+  recommendation?: string
+  proposal?: {
+    text: string
+    source: string
+    evidence?: string[]
+    confidence?: number
+  }
+}
 
 export function RequestForm({
   args,
   flush,
+  reload,
 }: {
   args: Record<string, unknown>
   flush?: () => Promise<boolean>
+  reload?: () => Promise<void>
 }) {
   const [preview, setPreview] = useState<Preview>()
   const [target, setTarget] = useState('')
@@ -29,9 +41,26 @@ export function RequestForm({
   const [reply, setReply] = useState<Result>()
   const [shown, setShown] = useState(1)
 
+  const [saved, setSaved] = useState(false)
+  async function confirm() {
+    setBusy(true)
+    setError('')
+    try {
+      await window.desk.call('profile.acceptSuggestion', { ...reply?.proposal, confirm: true })
+      setReply(undefined)
+      setSaved(true)
+      await reload?.()
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function run(send: boolean) {
     setBusy(true)
     setError('')
+    setSaved(false)
     try {
       if (flush && !(await flush())) throw new Error('Enregistrez le document avant de continuer.')
       if (send) {
@@ -98,7 +127,31 @@ export function RequestForm({
       )}
       {busy && <p role="status">Demande en cours…</p>}
       {error && <p role="alert">{error}</p>}
-      {reply && (
+      {saved && <p role="status">Information confirmée dans le profil.</p>}
+      {reply?.recommendation && (
+        <p role="status">
+          Conseil de {reply.agent} · {reply.recommendation}
+        </p>
+      )}
+      {reply?.proposal && (
+        <div aria-live="polite">
+          <strong>Proposition de {reply.agent}</strong>
+          <p>{reply.proposal.text}</p>
+          {reply.proposal.evidence && (
+            <>
+              <p>Hypothèse sur vos méthodes · confiance initiale de 40 % sur un seul travail.</p>
+              <blockquote>{reply.proposal.evidence[0]}</blockquote>
+            </>
+          )}
+          <button type="button" className="btn" disabled={busy} onClick={confirm}>
+            Confirmer dans mon profil
+          </button>
+          <button type="button" className="btn" disabled={busy} onClick={() => setReply(undefined)}>
+            Refuser
+          </button>
+        </div>
+      )}
+      {reply?.hints && (
         <div aria-live="polite">
           <strong>Indices de {reply.agent}</strong>
           <ol>
@@ -119,6 +172,7 @@ export function RequestForm({
 
 export function Tutor({ id, flush }: { id: string; flush: () => Promise<boolean> }) {
   const [approach, setApproach] = useState('')
+  const [personalize, setPersonalize] = useState(false)
   return (
     <details className="sd-tutor">
       <summary>Aide guidée avec l’IA</summary>
@@ -126,7 +180,103 @@ export function Tutor({ id, flush }: { id: string; flush: () => Promise<boolean>
         Quelle démarche avez-vous essayée ?
         <textarea rows={3} value={approach} onChange={(e) => setApproach(e.target.value)} />
       </label>
-      {approach.trim() && <RequestForm key={approach} args={{ id, approach }} flush={flush} />}
+      <label>
+        <input type="checkbox" checked={personalize} onChange={(e) => setPersonalize(e.target.checked)} />
+        Adapter les indices à mon profil partagé
+      </label>
+      {approach.trim() && (
+        <RequestForm
+          key={JSON.stringify([approach, personalize])}
+          args={{ id, approach, personalize }}
+          flush={flush}
+        />
+      )}
     </details>
+  )
+}
+
+export function ProfileAssistant({
+  sections,
+  entries,
+  reload,
+}: {
+  sections: { key: string; label: string }[]
+  entries: { id: string; text: string; section: string; version: number }[]
+  reload: () => Promise<void>
+}) {
+  const [instruction, setInstruction] = useState('')
+  const [section, setSection] = useState(sections[0]?.key ?? '')
+  const [entryId, setEntryId] = useState('')
+  const [local, setLocal] = useState(true)
+  const [recommend, setRecommend] = useState(false)
+  const entry = entries.find((e) => e.id === entryId && e.section === section)
+  const args = recommend
+    ? { task: 'recommend', private: local }
+    : {
+        task: 'profile',
+        section,
+        id: entry?.id,
+        version: entry?.version,
+        instruction,
+        private: local,
+      }
+  if (!sections.length) return <p>Choisissez une rubrique partagée dans Confidentialité.</p>
+  return (
+    <section className="sd-tutor">
+      <label>
+        Demande
+        <select
+          value={recommend ? 'recommend' : 'profile'}
+          onChange={(e) => setRecommend(e.target.value === 'recommend')}
+        >
+          <option value="profile">Ajouter ou reformuler une déclaration</option>
+          <option value="recommend">Recevoir un conseil selon mes objectifs</option>
+        </select>
+      </label>
+      {!recommend && (
+        <>
+          <label>
+            Rubrique
+            <select
+              value={section}
+              onChange={(e) => {
+                setSection(e.target.value)
+                setEntryId('')
+              }}
+            >
+              {sections.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Déclaration
+            <select value={entryId} onChange={(e) => setEntryId(e.target.value)}>
+              <option value="">Nouvelle information</option>
+              {entries
+                .filter((e) => e.section === section)
+                .map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.text}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label>
+            Que voulez-vous ajouter ou changer ?
+            <textarea value={instruction} onChange={(e) => setInstruction(e.target.value)} />
+          </label>
+        </>
+      )}
+      <label>
+        <input type="checkbox" checked={local} onChange={(e) => setLocal(e.target.checked)} /> Demande privée
+        · modèles locaux uniquement
+      </label>
+      {(recommend || instruction.trim()) && (
+        <RequestForm key={JSON.stringify(args)} args={args} reload={reload} />
+      )}
+    </section>
   )
 }

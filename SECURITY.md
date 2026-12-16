@@ -5,7 +5,7 @@ Avant diffusion, examiner les capacités Tauri, les chemins de ressources, les s
 
 ## Profil étudiant
 - Le profil contient des données personnelles. Il reste dans la bibliothèque locale.
-- Les agents n’y accèdent que par un accès MCP explicite (`--profile`), et seulement aux sections partagées choisies par l’élève.
+- Les agents MCP doivent recevoir un accès explicite (`--profile`). Les fonctions intégrées exigent un accord par envoi. Les deux parcours respectent les sections partagées choisies par l’élève.
 - L’oubli efface le texte et son historique de la base (`secure_delete`), mais pas des sauvegardes déjà faites.
 - L’identité `--author` dépend du lanceur : ne pas confier son lancement à un modèle.
 - Aucun diagnostic médical ou psychologique ne doit être enregistré.
