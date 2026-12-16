@@ -3,6 +3,7 @@
 mod connect;
 mod ecoledirecte;
 mod imports;
+mod layout;
 mod library;
 mod office;
 mod profile;
@@ -104,6 +105,7 @@ mod ui {
                         lib.recover(&path)
                     }
                 }
+                "officePreview" => office::preview(&args),
                 "officeCopy" => imports::editable_copy(&lib, &args),
                 "import" => {
                     let Some(paths) = dialog
@@ -167,10 +169,7 @@ mod ui {
                             std::fs::write(file, args["html"].as_str().ok_or("Document invalide")?)
                                 .map_err(|e| e.to_string())?
                         }
-                        Some("docx" | "odt" | "pdf") if !svg => office::export_office(
-                            args["officeHtml"].as_str().ok_or("Document invalide")?,
-                            &file,
-                        )?,
+                        Some("docx" | "odt" | "pdf") if !svg => office::export_document(&args, &file)?,
                         _ => return Err("Extension incorrecte".into()),
                     }
                     Ok(json!(true))

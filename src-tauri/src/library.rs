@@ -158,6 +158,7 @@ impl Library {
             return Ok(result);
         }
         match op {
+            "officePreview" if self.author == "user" => crate::office::preview(&a),
             "asset" => {
                 let name = a["name"].as_str().ok_or("Fichier absent")?;
                 if !valid_asset(name)

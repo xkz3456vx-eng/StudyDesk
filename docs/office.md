@@ -23,6 +23,14 @@ Le proxy Linux refuse le téléchargement du DMG (HTTP 403). La disponibilité d
 
 Cette copie reprend le texte, les titres et les tableaux simples. Elle perd notamment les images, liens externes, mises en page complexes et objets incorporés. Un fichier sans texte exploitable peut être refusé. L’édition native de ce fichier avec suivi des révisions, la fidélité des styles avancés, l’OCR et l’analyse automatique du manuel restent à développer.
 
+## Mise en page et aperçu
+
+Dans l’éditeur, ouvrir « Mise en page ». Les réglages A4 sont conservés avec chaque version du document. Choisir portrait ou paysage, une à trois colonnes et des marges égales de 10 à 40 mm. L’en-tête et le pied de page acceptent chacun 120 caractères. Le numéro de page et le total sont des champs Writer. L’éditeur garde un flux continu.
+
+« Aperçu PDF » affiche la sortie de Writer avec navigation et zoom, à partir de la dernière version enregistrée. Fermer puis rouvrir l’aperçu pour actualiser les pages. Le PDF temporaire est limité à 16 Mo pour l’affichage. Les fichiers d’export peuvent être plus grands. Word peut recalculer les sauts de page selon les polices disponibles.
+
+Le moteur génère un document ODF plat temporaire depuis le HTML filtré. StudyDesk écrit les styles de page et les champs dans ce document avec quick-xml, puis Writer produit le PDF, DOCX ou ODT. L’export HTML et les aperçus des originaux importés gardent leur propre présentation. La fidélité des polices et des couleurs, les notes de bas de page, le suivi des révisions et l’impression native restent à compléter.
+
 ## Choix du moteur
 
 L’étude du dépôt officiel établit trois niveaux d’intégration.
@@ -33,11 +41,11 @@ L’étude du dépôt officiel établit trois niveaux d’intégration.
 
 ## Limites de sécurité
 
-Les chemins proviennent du sélecteur natif. Le processus reçoit des arguments sans interpréteur de commandes, un environnement minimal et un profil temporaire distinct. Les [options de sécurité](https://github.com/LibreOffice/core/blob/master/officecfg/registry/schema/org/openoffice/Office/Common.xcs) demandent de désactiver les macros, le contenu actif et les liens de provenance non fiable. Le délai d’attente du lanceur est de 60 secondes. Les sorties sont contrôlées par signature PDF ou ZIP avant copie. Ces contrôles ne prouvent ni la fidélité du document ni son innocuité. LibreOffice conserve les permissions locales de l’utilisateur. Le confinement du processus, du réseau et des processus enfants doit encore être qualifié. Utiliser une version à jour et des sources fiables.
+Les chemins proviennent du sélecteur natif. Le processus reçoit des arguments sans interpréteur de commandes, un environnement minimal et un profil temporaire distinct. Les [options de sécurité](https://github.com/LibreOffice/core/blob/master/officecfg/registry/schema/org/openoffice/Office/Common.xcs) demandent de désactiver les macros, le contenu actif et les liens de provenance non fiable. Le délai d’attente du lanceur est de 60 secondes. Les sorties sont contrôlées par leur en-tête PDF, ZIP, HTML ou XML avant copie. Ces contrôles ne prouvent ni la fidélité du document ni son innocuité. LibreOffice conserve les permissions locales de l’utilisateur. Le confinement du processus, du réseau et des processus enfants doit encore être qualifié. Utiliser une version à jour et des sources fiables.
 
 ## Essais reproductibles
 
-Dans le cloud Debian 13 amd64, depuis la racine du dépôt, après installation de Rust et avec `pdftotext` disponible, lancer les commandes suivantes.
+Dans le cloud Debian 13 amd64, depuis la racine du dépôt, après installation de Rust et avec `pdftotext` et `pdfinfo` disponibles, lancer les commandes suivantes.
 
 ```sh
 bash scripts/install-office.sh
