@@ -159,6 +159,17 @@ function exportData(doc: Item) {
   for (const equation of body.querySelectorAll<HTMLElement>('[data-latex]')) {
     equation.replaceWith(officeMath(equation))
   }
+  for (const mark of body.querySelectorAll('mark')) {
+    const span = document.createElement('span')
+    span.style.backgroundColor = '#ffe599'
+    span.append(...mark.childNodes)
+    mark.replaceWith(span)
+  }
+  // Writer applique l’interligne au paragraphe entier.
+  for (const paragraph of body.querySelectorAll<HTMLElement>('p, h1, h2, h3')) {
+    const line = paragraph.querySelector<HTMLElement>('span[style*="line-height"]')?.style.lineHeight
+    if (line) paragraph.style.lineHeight = line
+  }
   return {
     layout: doc.meta.layout,
     title: doc.title,
