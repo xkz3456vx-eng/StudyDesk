@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::Duration;
 use tempfile::{NamedTempFile, TempDir};
 use url::Url;
@@ -14,11 +14,6 @@ pub const EXTENSIONS: &[&str] = &[
     "pdf", "png", "jpg", "jpeg", "heic", "svg", "txt", "md", "markdown", "csv", "docx", "odt",
     "rtf", "pptx", "xlsx", "ods", "odp",
 ];
-
-#[cfg(target_os = "macos")]
-const SOFFICE: &str = "/Applications/LibreOffice.app/Contents/MacOS/soffice";
-#[cfg(not(target_os = "macos"))]
-const SOFFICE: &str = "soffice";
 
 const PROFILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <oor:items xmlns:oor="http://openoffice.org/2001/registry">
@@ -60,28 +55,27 @@ fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
     fs::write(profile.join("user/registrymodifications.xcu"), PROFILE)?;
     let uri =
         Url::from_directory_path(&profile).map_err(|_| io::Error::other("Profil non valide."))?;
-    let mut command = Command::new(SOFFICE);
-    command
+    let output = dir.join("result").with_extension(format);
+    let url = |p: &Path| {
+        Url::from_file_path(p).map_err(|_| io::Error::other("Chemin de document invalide."))
+    };
+    let mut child = crate::writer::command()?
         .current_dir(dir)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .env_clear()
-        .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+        .env("PATH", "/usr/bin:/bin")
         .env("HOME", dir)
         .env("TMPDIR", dir)
         .env("LANG", "fr_FR.UTF-8")
-        .arg(format!("-env:UserInstallation={uri}"))
-        .args(["--headless", "--norestore"]);
-    if extension(file) == "html" {
-        command.arg("--infilter=HTML (StarWriter)");
-    }
-    let mut child = command
-        .args(["--convert-to", format, "--outdir"])
-        .arg(dir)
-        .arg(file)
+        .env("SAL_USE_VCLPLUGIN", "svp")
+        .env("SAL_DISABLE_PRINTERLIST", "1")
+        .arg(uri.as_str())
+        .arg(url(file)?.as_str())
+        .arg(url(&output)?.as_str())
+        .arg(format)
         .spawn()
-        .map_err(|_| io::Error::other("Installez LibreOffice pour effectuer cette conversion."))?;
+        .map_err(|_| io::Error::other("Impossible de lancer le moteur Writer intégré."))?;
     match child.wait_timeout(Duration::from_secs(60)) {
         Ok(Some(status)) if status.success() => (),
         Ok(Some(_)) => return Err(io::Error::other("Échec de la conversion LibreOffice.")),
@@ -91,10 +85,6 @@ fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
             return Err(io::Error::other("LibreOffice interrompu (limite de 60 s)."));
         }
     }
-    // soffice can exit successfully without creating a valid file.
-    let output = dir
-        .join(file.file_name().unwrap_or_default())
-        .with_extension(format);
     let expected: &[u8] = if format == "pdf" {
         b"%PDF-"
     } else {
@@ -110,6 +100,21 @@ fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
         ));
     }
     Ok(output)
+}
+
+pub fn check_writer() -> Result<(), String> {
+    let work = TempDir::new().map_err(|_| "Dossier temporaire indisponible.")?;
+    for format in ["docx", "odt", "pdf"] {
+        let path = work.path().join(format!("Contrôle Writer.{format}"));
+        export_office("<h1>StudyDesk</h1><p>Contrôle de la conversion.</p>", &path)?;
+        if format != "pdf" {
+            let item = import_file(&path, &work.path().join("assets"))?;
+            if !item["meta"]["pdf"].is_string() {
+                return Err("Échec du contrôle de réouverture Writer.".into());
+            }
+        }
+    }
+    Ok(())
 }
 
 pub fn export_office(html: &str, dest: &Path) -> Result<(), String> {
@@ -291,7 +296,7 @@ mod tests {
             let saved = assets.join(meta["asset"].as_str().unwrap());
             assert_eq!(fs::read(&path).unwrap(), fs::read(saved).unwrap());
             let pdf = assets.join(meta["pdf"].as_str().unwrap());
-            let out = Command::new("pdftotext")
+            let out = std::process::Command::new("pdftotext")
                 .arg(pdf)
                 .arg("-")
                 .output()
@@ -299,8 +304,10 @@ mod tests {
             assert!(out.status.success());
             let text = String::from_utf8(out.stdout).unwrap();
             assert!(
-                text.contains("Équations") && text.contains("Bonjour StudyDesk.")
-                    && text.contains("(1) / (2) + √(9) + x") && !text.contains('\\'),
+                text.contains("Équations")
+                    && text.contains("Bonjour StudyDesk.")
+                    && text.contains("(1) / (2) + √(9) + x")
+                    && !text.contains('\\'),
                 "{text}"
             );
         }

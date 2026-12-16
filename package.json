@@ -8,9 +8,9 @@
   },
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "start": "tauri dev",
+    "start": "bash scripts/start.sh",
     "test": "node --test test/*.test.cjs && cargo test --manifest-path src-tauri/Cargo.toml --no-default-features",
-    "mac": "tauri build --target aarch64-apple-darwin --bundles app",
+    "mac": "bash scripts/mac-office.sh build",
     "installer": "zsh scripts/make-installer.sh"
   },
   "dependencies": {

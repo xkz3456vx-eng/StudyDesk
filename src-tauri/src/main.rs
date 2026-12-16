@@ -11,6 +11,7 @@ mod providers;
 mod school;
 mod store;
 mod tutor;
+mod writer;
 use library::Library;
 use serde_json::{Value, json};
 
@@ -282,18 +283,25 @@ fn run_engine(args: &[String]) {
     }
 }
 
-#[cfg(feature = "desktop")]
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if args.get(1).is_some_and(|a| a == "--engine") {
-        run_engine(&args)
-    } else {
-        ui::run()
+    match args.get(1).map(String::as_str) {
+        Some("--writer") => {
+            let code = if writer::worker(&args[2..]).is_some() { 0 } else { 1 };
+            // Le document et le moteur sont déjà fermés. Dans ce processus
+            // dédié, éviter les finaliseurs globaux concurrents d’UNO.
+            unsafe { libc::_exit(code) }
+        }
+        Some("--check-writer") => {
+            if let Err(e) = office::check_writer() {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        }
+        Some("--engine") => run_engine(&args),
+        #[cfg(feature = "desktop")]
+        _ => ui::run(),
+        #[cfg(not(feature = "desktop"))]
+        _ => run_engine(&args),
     }
-}
-
-// Test build without the window: the same engine, on a temporary library by default.
-#[cfg(not(feature = "desktop"))]
-fn main() {
-    run_engine(&std::env::args().collect::<Vec<_>>())
 }

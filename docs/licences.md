@@ -11,8 +11,10 @@ Inventaire initial des dépendances directes, à partir de `package-lock.json` e
 | lucide-react | ISC, vérifier également les notices des pictogrammes dérivés |
 | rfd, rusqlite, html2text | MIT |
 | Tauri, uuid, chrono, serde, serde_json, sha2, tempfile, semver, wait-timeout, url, ammonia, ureq, keyring, aes, md-5, flate2, hex, base64, rsa, rand, image | MIT ou Apache-2.0 |
+| libloading | ISC |
+| libc | MIT ou Apache-2.0 |
 | rqrr | (MIT ou Apache-2.0) et ISC |
 
-Les références aux protocoles scolaires sont précisées dans [Vie scolaire](ecole.md), dont pronotepy et EcoleDirecteMCP sous licence MIT. StudyDesk ne livre pas de moteur Python. LibreOffice est installé séparément. Consulter [la passerelle Office](office.md) avant toute intégration. Les CLI Claude Code et Codex et les modèles locaux sont fournis séparément selon leurs propres conditions.
+Les références aux protocoles scolaires sont précisées dans [Vie scolaire](ecole.md), dont pronotepy et EcoleDirecteMCP sous licence MIT. StudyDesk ne livre pas de moteur Python. Le script macOS inclut LibreOffice 26.8.3 avec ses notices (MPL-2.0 et composants tiers). Voir [le moteur Office](office.md) et les [sources de cette version](https://download.documentfoundation.org/libreoffice/src/26.8.3/). Les CLI Claude Code et Codex et les modèles locaux sont fournis séparément selon leurs propres conditions.
 
 Avant distribution, contrôler les versions verrouillées et les dépendances transitives de l’artefact Apple Silicon, conserver les textes et notices requis, vérifier les polices et les pictogrammes et examiner les obligations relatives aux composants intégrés. Aucune licence générale de StudyDesk n’est attribuée par ce document.

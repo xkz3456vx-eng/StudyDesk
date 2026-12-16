@@ -3491,6 +3491,8 @@ dependencies = [
  "html2text",
  "image",
  "keyring",
+ "libc",
+ "libloading",
  "md-5",
  "rand",
  "rfd",

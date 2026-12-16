@@ -152,7 +152,7 @@ Conversion du MathML en texte structuré avec indices et exposants. La formule i
 
 **Linux** — `npm run build` et `npm test` réussis (21 Node, 38 Rust). Test des 100 entrées de palette. Test ignoré `libreoffice_round_trip` réussi séparément avec LibreOffice 25.2.3.2 et pdftotext sur les trois formats.
 
-**Sur Mac** — Installer LibreOffice ARM64 si souhaité. Exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.
+**Sur Mac** — Avec le moteur ARM64 intégré, exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.
 
 ## Aide guidée sur un exercice
 
@@ -193,3 +193,11 @@ Architecture, décisions, guide utilisateur et licences directes documentés. Ca
 **Linux** — Liens locaux vérifiés. `npm run build`, `npm test` (21 Node, 42 Rust), les deux parcours Chromium et `libreoffice_round_trip` réussis. La démonstration Pronote reste bloquée par le proxy.
 
 **Sur Mac** — Reprendre le guide dans une bibliothèque temporaire, vérifier installation, Trousseau, rendu et parcours réels. Décisions ouvertes dans `DECISIONS.md`.
+
+## Moteur Writer intégré
+
+StudyDesk charge LibreOfficeKit dans un processus Rust dédié. Le script Apple Silicon prépare une copie privée complète et contrôle les conversions après démontage de l’image, puis avant création du .pkg. Ce choix augmente la taille du paquet. Aucune installation séparée chez l’élève.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 44 Rust), deux parcours Chromium, `cargo check` Tauri et `bash -n` réussis. LibreOfficeKit 25.2.3.2 a réussi `libreoffice_round_trip` et `--check-writer`, y compris un contrôle dans un dossier déplacé sans variable de développement.
+
+**Sur Mac** — Le proxy Linux refuse le DMG (403). Vérifier `npm run installer`, les signatures, l’installation et la mise à jour sans affecter une autre copie de LibreOffice. Tester hors ligne sur une bibliothèque temporaire. Pas de notarisation. Vérifier les licences avant redistribution.

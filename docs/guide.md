@@ -7,7 +7,7 @@ Pour installer StudyDesk sur Mac, suivre [la procédure Apple Silicon](../README
 1. Dans **Accueil**, créer un cahier et choisir une couleur et un pictogramme. Ouvrir le cahier et ajouter un chapitre.
 2. Choisir **Importer** pour sélectionner des documents. Lire le bilan du lot. Les originaux sont conservés. Une ressource sans aperçu reste archivée.
 3. Sélectionner un passage dans un PDF ou créer un exercice manuellement. Vérifier l’énoncé et sa référence avant de rédiger. Pour une équation, utiliser la palette visuelle. La barre oblique crée une fraction.
-4. Attendre « Enregistré » avant de quitter. Utiliser ⌘K pour retrouver un document et ⌘N pour créer une note. Pour exporter, choisir HTML ou, avec LibreOffice, PDF, DOCX ou ODT.
+4. Attendre « Enregistré » avant de quitter. Utiliser ⌘K pour retrouver un document et ⌘N pour créer une note. Pour exporter, choisir HTML ou, avec Writer intégré, PDF, DOCX ou ODT.
 
 ## Demander un indice
 
