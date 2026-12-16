@@ -323,6 +323,47 @@ fn open_page(target: &str) -> Result<Value> {
     Ok(json!(true))
 }
 
+// ---------- Choix de l'agent ----------
+// Agents: "cli:claude", "cli:codex" or a saved connection id.
+
+fn routing(root: &Path) -> Value {
+    let mut r = fs::read(root.join("routing.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .filter(Value::is_object)
+        .unwrap_or_else(|| json!({}));
+    // Private documents stay on this Mac unless the student says otherwise.
+    if r.get("privateLocalOnly").is_none() {
+        r["privateLocalOnly"] = json!(true);
+    }
+    r
+}
+
+fn agent_exists(root: &Path, id: &str) -> Result<bool> {
+    Ok(matches!(id, "cli:claude" | "cli:codex") || load(root)?.iter().any(|c| str_of(c, "id") == id))
+}
+
+fn is_local_agent(root: &Path, id: &str) -> Result<bool> {
+    Ok(load(root)?.iter().any(|c| str_of(c, "id") == id && c["local"] == true))
+}
+
+/// Agents to try, in order, for a task. Automatic routing: the next one is used
+/// when the previous fails or hits its usage limit. Private work stays local.
+pub fn route(root: &Path, private: bool) -> Result<Vec<String>> {
+    let r = routing(root);
+    let mut order: Vec<String> = Vec::new();
+    for id in std::iter::once(&r["primary"]).chain(r["fallback"].as_array().into_iter().flatten()) {
+        if let Some(id) = id.as_str().filter(|s| !s.is_empty())
+            && !order.iter().any(|o| o == id)
+            && agent_exists(root, id)?
+            && (!private || r["privateLocalOnly"] != true || is_local_agent(root, id)?)
+        {
+            order.push(id.to_owned());
+        }
+    }
+    Ok(order)
+}
+
 // ---------- Opérations ----------
 
 pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
@@ -344,7 +385,7 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
                     d
                 })
                 .collect();
-            Ok(json!({ "cli": cli, "connections": load(root)?, "local": local_servers(), "testPrompt": TEST_PROMPT }))
+            Ok(json!({ "cli": cli, "connections": load(root)?, "local": local_servers(), "testPrompt": TEST_PROMPT, "routing": routing(root) }))
         }
         "cliTest" => {
             let c = cli(str_of(&args, "name"))?;
@@ -358,6 +399,34 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
             outcome.map(|reply| json!({ "reply": reply, "ms": ms }))
         }
         "cliLogin" => cli_login(cli(str_of(&args, "name"))?, &dirs),
+        "setRouting" => {
+            let mut r = routing(root);
+            for key in ["primary", "verifier"] {
+                if let Some(v) = args.get(key) {
+                    let id = v.as_str().unwrap_or_default();
+                    if !id.is_empty() && !agent_exists(root, id)? {
+                        return Err("Agent inconnu.".into());
+                    }
+                    r[key] = json!(id);
+                }
+            }
+            if let Some(list) = args.get("fallback") {
+                let list = list.as_array().ok_or("Ordre de secours invalide.")?;
+                for id in list {
+                    if !agent_exists(root, id.as_str().unwrap_or_default())? {
+                        return Err("Agent inconnu dans l’ordre de secours.".into());
+                    }
+                }
+                r["fallback"] = json!(list);
+            }
+            if let Some(v) = args.get("privateLocalOnly") {
+                r["privateLocalOnly"] = json!(v.as_bool().ok_or("Valeur invalide.")?);
+            }
+            fs::create_dir_all(root).map_err(err)?;
+            fs::write(root.join("routing.json"), r.to_string()).map_err(err)?;
+            Ok(r)
+        }
+        "route" => Ok(json!(route(root, args["private"].as_bool().unwrap_or(false))?)),
         "open" => open_page(str_of(&args, "target")),
         "save" => {
             let mut list = load(root)?;

@@ -121,6 +121,27 @@ fn saved_connections_hold_no_secret() {
     assert_eq!(load(root.path()).unwrap().len(), 1);
 }
 
+#[test]
+fn routing_orders_agents_and_keeps_private_work_local() {
+    keyring::set_default_credential_builder(keyring::mock::default_credential_builder());
+    let root = tempfile::tempdir().unwrap();
+    let local = call(root.path(), "save", json!({ "kind": "openai", "label": "Ollama", "baseUrl": "http://127.0.0.1:11434/v1", "model": "m" })).unwrap();
+    let remote = call(root.path(), "save", json!({ "kind": "openai", "label": "Mistral", "baseUrl": "https://api.mistral.ai/v1", "key": "cle-fictive" })).unwrap();
+    let (l, r) = (local["id"].as_str().unwrap(), remote["id"].as_str().unwrap());
+    let set = call(root.path(), "setRouting", json!({ "primary": "cli:claude", "verifier": "cli:codex", "fallback": [r, "cli:claude", l] })).unwrap();
+    assert_eq!(set["privateLocalOnly"], true);
+    // Primary first, then fallbacks, without duplicates.
+    assert_eq!(route(root.path(), false).unwrap(), ["cli:claude", r, l]);
+    // Private work: only the model on this Mac.
+    assert_eq!(route(root.path(), true).unwrap(), [l]);
+    call(root.path(), "setRouting", json!({ "privateLocalOnly": false })).unwrap();
+    assert_eq!(route(root.path(), true).unwrap().len(), 3);
+    assert!(call(root.path(), "setRouting", json!({ "primary": "inconnu" })).is_err());
+    // A removed connection drops out of the order.
+    call(root.path(), "remove", json!({ "id": r })).unwrap();
+    assert_eq!(route(root.path(), false).unwrap(), ["cli:claude", l]);
+}
+
 fn fake_cli(dir: &Path, name: &str, body: &str) {
     let path = dir.join(name);
     fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();

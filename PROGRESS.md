@@ -2,6 +2,11 @@
 
 Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est local, sans commit ni push. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
 
+## Installateur et choix de l’agent, 16/12/2026
+
+- **Installateur** : `npm run installer` produit `release/StudyDesk-AI-0.1.0.pkg` (7,9 Mo). Le paquet installe l’application dans `/Applications`, et il est non relogeable : il ne « met pas à jour » une copie trouvée ailleurs sur le disque. Il n’est ni signé ni notarisé, et il n’a pas été installé pendant la session, car l’installation demande le mot de passe administrateur.
+- **Choix de l’agent** : agent principal, agent de vérification, ordre de secours et règle « privé = local uniquement », enregistrés dans `routing.json`. La fonction `connect::route` donne l’ordre d’essai et elle est testée. Ces réglages ne sont pas encore utilisés, faute de fonction d’IA.
+
 ## Connexion des IA, 16/12/2026
 
 - **Page « Agents IA » refaite** :

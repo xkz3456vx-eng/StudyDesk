@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { CircleCheck, CircleAlert, CircleDashed, ExternalLink, KeyRound, LogIn, Monitor, Plus, RefreshCw, Trash2, Zap } from 'lucide-react'
+import { ArrowDown, ArrowUp, CircleCheck, CircleAlert, CircleDashed, ExternalLink, KeyRound, LogIn, Monitor, Plus, RefreshCw, Trash2, Zap } from 'lucide-react'
 import { Modal } from './Modal'
 import './agents.css'
 
@@ -7,7 +7,8 @@ type Test = { ok: boolean; at: string; ms: number; model?: string } | null
 type CliState = { id: 'claude' | 'codex'; name: string; version: string; installed: boolean; lastTest: Test }
 type Conn = { id: string; kind: 'anthropic' | 'openai'; label: string; baseUrl: string; model: string; hasKey: boolean; local: boolean; lastTest: Test }
 type Local = { name: string; baseUrl: string; running: boolean; models: string[] }
-type Status = { cli: CliState[]; connections: Conn[]; local: Local[]; testPrompt: string }
+type Routing = { primary?: string; verifier?: string; fallback?: string[]; privateLocalOnly: boolean }
+type Status = { cli: CliState[]; connections: Conn[]; local: Local[]; testPrompt: string; routing: Routing }
 type Note = { ok: boolean; text: string }
 
 const { call } = window.desk
@@ -102,6 +103,46 @@ export default function Agents() {
     </article>
   }
 
+  // Every agent StudyDesk can use: installed CLIs and saved connections.
+  const agents = [
+    ...(status?.cli.filter(c => c.installed).map(c => ({ id: 'cli:' + c.id, label: c.name + ' (abonnement)', ok: !!c.lastTest?.ok })) ?? []),
+    ...(status?.connections.map(c => ({ id: c.id, label: c.label + (c.local ? ' (sur ce Mac)' : ' (clé API)'), ok: !!c.lastTest?.ok })) ?? []),
+  ]
+  const name = (id?: string) => agents.find(a => a.id === id)?.label ?? 'aucun'
+  const routing = status?.routing
+  const fallback = routing?.fallback ?? []
+  const setRouting = (patch: Partial<Routing>) => run('routing', 'setRouting', patch, () => 'Choix enregistré.')
+  const move = (i: number, d: number) => {
+    const next = [...fallback]; const [x] = next.splice(i, 1); next.splice(i + d, 0, x); void setRouting({ fallback: next })
+  }
+  const choice = routing && <section className="block">
+    <h2>Choix de l’agent</h2>
+    <p>L’agent principal répond par défaut. L’agent de vérification relit son travail. Si un agent échoue ou atteint sa limite d’utilisation, StudyDesk passe au suivant de l’ordre de secours, et chaque réponse indiquera qui a répondu. Préférez des agents marqués « testé ».</p>
+    <div className="card">
+      <div className="row-form">
+        <label htmlFor={ids.form + '-p'}>Agent principal</label>
+        <select id={ids.form + '-p'} value={routing.primary ?? ''} onChange={e => setRouting({ primary: e.target.value })}>
+          <option value="">Choisir…</option>{agents.map(a => <option key={a.id} value={a.id}>{a.label}{a.ok ? ' · testé' : ''}</option>)}</select>
+      </div>
+      <div className="row-form">
+        <label htmlFor={ids.form + '-v'}>Agent de vérification</label>
+        <select id={ids.form + '-v'} value={routing.verifier ?? ''} onChange={e => setRouting({ verifier: e.target.value })}>
+          <option value="">Aucun</option>{agents.map(a => <option key={a.id} value={a.id}>{a.label}{a.ok ? ' · testé' : ''}</option>)}</select>
+      </div>
+      <h3>Ordre de secours</h3>
+      {fallback.length ? <ol className="steps">{fallback.map((id, i) => <li key={id}>{name(id)}
+        <button className="icon" aria-label={'Monter « ' + name(id) + ' »'} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></button>
+        <button className="icon" aria-label={'Descendre « ' + name(id) + ' »'} disabled={i === fallback.length - 1} onClick={() => move(i, 1)}><ArrowDown /></button>
+        <button className="icon" aria-label={'Retirer « ' + name(id) + ' » de l’ordre de secours'} onClick={() => setRouting({ fallback: fallback.filter(f => f !== id) })}><Trash2 /></button>
+      </li>)}</ol> : <p>Aucun agent de secours.</p>}
+      <div className="buttons">{agents.filter(a => a.id !== routing.primary && !fallback.includes(a.id)).map(a =>
+        <button key={a.id} className="btn" onClick={() => setRouting({ fallback: [...fallback, a.id] })}><Plus />{a.label}</button>)}</div>
+      <label className="switch"><input type="checkbox" {...{ switch: '' }} checked={routing.privateLocalOnly} onChange={e => setRouting({ privateLocalOnly: e.target.checked })} />
+        Documents privés : uniquement les modèles locaux, jamais un service en ligne</label>
+      {note('routing')}
+    </div>
+  </section>
+
   const p = presets[preset]
   return <div className="page agents">
     <h1>Agents IA</h1>
@@ -109,6 +150,7 @@ export default function Agents() {
       Les fonctions d’IA de StudyDesk (aide aux exercices, Studio…) utiliseront ces connexions ; elles ne sont pas encore intégrées.</p>
     {note('status')}
     <button className="btn" onClick={() => { setBusy('status'); void refresh().finally(() => setBusy('')) }} disabled={!!busy}><RefreshCw />Vérifier à nouveau</button>
+    {choice}
 
     <section className="block">
       <h2>1. Claude Code et Codex, avec votre abonnement</h2>

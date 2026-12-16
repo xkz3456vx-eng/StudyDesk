@@ -11,6 +11,10 @@ npm test
 npm start
 ```
 
+Pour obtenir un installateur, lancer `npm run installer`. La commande produit `release/StudyDesk-AI-<version>.pkg`. Un double clic sur ce fichier installe l’application dans `/Applications`. Les données de l’élève sont créées au premier lancement dans `~/Library/Application Support/fr.studydesk.app`, puis conservées lors des mises à jour.
+
+Le paquet n’est pas signé. macOS demande alors de confirmer l’ouverture : clic droit sur le fichier, puis « Ouvrir », ou bien Réglages Système, puis Confidentialité et sécurité, puis « Ouvrir quand même ».
+
 Fermer le mode développement avant de lancer `npm run mac`. Cette commande cible aarch64-apple-darwin et le format app. Le résultat se trouve sous `src-tauri/target/aarch64-apple-darwin/release/bundle/macos`, ou sous `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/macos` si cette variable est définie. Le dossier `target` pèse plusieurs Go : si le projet est dans OneDrive ou iCloud, définir `CARGO_TARGET_DIR` en dehors du dossier synchronisé (voir TESTING.md). Procédure vérifiée le 15/12/2026 sur Apple Silicon. Le `.app` produit n’est ni signé ni notarisé. Pour les conversions, installer LibreOffice séparément. Consulter docs/office.md pour les limites. Aucun compte IA requis pour la bibliothèque. Pour connecter Claude Code, Codex, une clé API ou un modèle local, voir [docs/connexions.md](docs/connexions.md).
 
 ## Dans le cloud Linux de développement

@@ -13,3 +13,6 @@
 .agents input,.agents select{background:var(--panel);border:1px solid var(--line);padding:8px 11px;border-radius:9px;min-width:0}
 .agents .row-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .agents .row-form select,.agents .row-form input{flex:1}
+.agents .switch{display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:8px}
+.agents .steps li{display:flex;align-items:center;gap:4px}
+.agents .card h3{font-size:14px}

@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "tauri dev",
     "test": "node --test test/*.test.cjs && cargo test --manifest-path src-tauri/Cargo.toml --no-default-features",
-    "mac": "tauri build --target aarch64-apple-darwin --bundles app"
+    "mac": "tauri build --target aarch64-apple-darwin --bundles app",
+    "installer": "zsh scripts/make-installer.sh"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
