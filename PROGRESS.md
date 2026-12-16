@@ -129,3 +129,11 @@ Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est p
 2. Rédiger les documents manquants du §37 : ARCHITECTURE.md, DECISIONS.md, licences, guide utilisateur.
 3. Imports en lot, OCR, index des pages et des exercices des manuels.
 4. Connecteurs CLI officiels avec permissions minimales, tâches persistantes et transmissions.
+
+## Pronote et messages d’erreur
+
+Comparaison du protocole avec pronotepy 2.15.7 (MIT). Refus des réponses incomplètes et remplacement des messages externes par des textes fixes.
+
+**Linux** — `npm run build` et `npm test` réussis, y compris le test de non-divulgation. `pronote_demo` lancé, échec dès l’ouverture de la page, proxy HTTP 403. Connexion réelle non vérifiée.
+
+**Sur Mac** — Relancer `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` avec accès réseau. Vérifier ensuite QR et Trousseau dans le .app sur bibliothèque temporaire.

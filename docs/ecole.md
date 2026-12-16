@@ -53,3 +53,7 @@ La base est `https://api.ecoledirecte.com/v3`, avec le paramètre `v=` (constant
    - `PageEmploiDuTemps` (onglet 16), semaine par semaine ;
    - `PageCahierDeTexte` (onglet 88) ;
    - `DernieresNotes` (onglet 198), période par période.
+
+### Contrôle hors ligne de Pronote
+
+Comparaison avec pronotepy 2.15.7 (MIT, fichiers `pronoteAPI.py` et `clients.py`). La préparation de l’IV, l’ordre compression puis chiffrement à l’envoi, le déchiffrement puis la décompression à la réception et le calcul du challenge concordent à la lecture. StudyDesk utilise des messages fixes pour les erreurs de l’API et refuse une réponse sans `dataSec`. La comparaison ne valide pas le protocole actuel du serveur.

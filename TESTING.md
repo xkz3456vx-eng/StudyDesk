@@ -88,3 +88,9 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features o
 ```
 
 - Les essais Chromium de composants utilisaient des adaptateurs isolés.
+
+## Pronote et messages d’erreur
+
+`npm run build` et `npm test` réussis, y compris le test de non-divulgation. `pronote_demo` lancé, échec dès l’ouverture de la page, proxy HTTP 403. Connexion réelle non vérifiée.
+
+À vérifier sur Mac — Relancer `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` avec accès réseau. Vérifier ensuite QR et Trousseau dans le .app sur bibliothèque temporaire.

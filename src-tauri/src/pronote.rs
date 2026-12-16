@@ -182,6 +182,21 @@ fn network(e: ureq::Error) -> String {
     }
 }
 
+// Le texte libre du serveur peut contenir des données de connexion.
+fn check_answer(answer: &Value) -> Result<()> {
+    if let Some(e) = answer.get("Erreur") {
+        return Err(match e["G"].as_i64() {
+            Some(25) => "Trop de tentatives de connexion : attendez quelques minutes avant de réessayer.",
+            Some(10 | 22) => "La session Pronote a expiré. Reconnectez-vous.",
+            _ => "Pronote a refusé la demande.",
+        }.into());
+    }
+    if answer["dataSec"].is_null() {
+        return Err("Réponse Pronote incomplète.".into());
+    }
+    Ok(())
+}
+
 impl Session {
     /// Ouvre la page de connexion et met en place le chiffrement.
     pub fn open(url: &str, mobile: bool) -> Result<Self> {
@@ -270,13 +285,7 @@ impl Session {
             return Err(format!("Pronote a répondu par une erreur ({}).", resp.status().as_u16()));
         }
         let mut answer: Value = resp.body_mut().read_json().map_err(|_| "Réponse Pronote illisible.".to_owned())?;
-        if let Some(e) = answer.get("Erreur") {
-            return Err(match e["G"].as_i64() {
-                Some(25) => "Trop de tentatives de connexion : attendez quelques minutes avant de réessayer.".into(),
-                Some(10) | Some(22) => "La session Pronote a expiré. Reconnectez-vous.".into(),
-                _ => format!("Pronote a refusé la demande : {}", e["Titre"].as_str().unwrap_or("erreur inconnue")),
-            });
-        }
+        check_answer(&answer)?;
         if let Some(iv) = new_iv {
             self.iv = iv;
         }
