@@ -2,7 +2,7 @@
 
 Tout se passe dans **Agents IA**, dans la barre latérale. Il existe trois façons de connecter une IA, et vous pouvez en utiliser plusieurs à la fois.
 
-**Ce qui est envoyé.** Le bouton « Tester » envoie une seule phrase : « Réponds uniquement par le mot OK. » Aucun cours ni aucune information personnelle ne part. Les fonctions d’IA de StudyDesk (aide aux exercices, Studio, etc.) utiliseront ces connexions, mais elles ne sont pas encore intégrées.
+**Ce qui est envoyé.** Le bouton « Tester » envoie une seule phrase : « Réponds uniquement par le mot OK. » Aucun cours ni aucune information personnelle ne part. L’aide guidée utilise ces connexions après présentation et confirmation de chaque envoi.
 
 ## Choisir l’agent
 
@@ -10,8 +10,8 @@ En haut de la page, la section « Choix de l’agent » propose quatre réglages
 
 - **Agent principal** : celui qui répond par défaut.
 - **Agent de vérification** : facultatif, il relit le travail du principal.
-- **Ordre de secours** : en cas d’échec ou de limite d’utilisation atteinte, StudyDesk passe à l’agent suivant (routage automatique).
-- **« Documents privés : uniquement les modèles locaux »** : activé par défaut, ce réglage garantit qu’un document privé ne part jamais vers un service en ligne.
+- **Ordre de secours** : les agents sont proposés dans cet ordre. Chaque destinataire demande votre accord.
+- **« Documents privés : uniquement les modèles locaux »** : cette règle obligatoire garantit qu’un document privé ne part jamais vers un service en ligne.
 
 Choisissez de préférence des agents marqués « testé ». Ces réglages serviront dès que les fonctions d’IA seront intégrées.
 

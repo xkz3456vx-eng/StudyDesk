@@ -1,8 +1,8 @@
-//! Diagnostics only. No user prompt, model invocation or access to the library.
+//! Diagnostics et exécution bornée des CLI.
 use semver::Version;
 use serde_json::{Value, json};
 use std::env;
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
@@ -53,12 +53,22 @@ pub(crate) fn executable(path: &Path) -> bool {
 // Drain stdout concurrently to avoid deadlock on a full pipe. Never log raw
 // status output, which can include a private account identifier.
 pub(crate) fn run(command: &mut Command, timeout: Duration) -> io::Result<String> {
+    run_input(command, timeout, None)
+}
+
+pub(crate) fn run_input(command: &mut Command, timeout: Duration, input: Option<&str>) -> io::Result<String> {
     let mut child = command
-        .stdin(Stdio::null())
+        .stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() })
         .stderr(Stdio::null())
         .stdout(Stdio::piped())
         .spawn()?;
     let deadline = Instant::now() + timeout;
+    if let Some(text) = input {
+        // Ne pas placer le contenu scolaire dans les arguments visibles du processus.
+        let mut stdin = child.stdin.take().unwrap();
+        let data = text.to_owned();
+        thread::spawn(move || { let _ = stdin.write_all(data.as_bytes()); });
+    }
     let stdout = child.stdout.take().unwrap();
     let (sender, receiver) = mpsc::channel();
     thread::spawn(move || {

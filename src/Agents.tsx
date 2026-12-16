@@ -117,7 +117,7 @@ export default function Agents() {
   }
   const choice = routing && <section className="block">
     <h2>Choix de l’agent</h2>
-    <p>L’agent principal répond par défaut. L’agent de vérification relit son travail. Si un agent échoue ou atteint sa limite d’utilisation, StudyDesk passe au suivant de l’ordre de secours, et chaque réponse indiquera qui a répondu. Préférez des agents marqués « testé ».</p>
+    <p>L’agent principal répond par défaut. Pour l’aide guidée, vous pouvez choisir un agent de secours avant chaque envoi. La vérification automatique reste à développer. Préférez des agents marqués « testé ».</p>
     <div className="card">
       <div className="row-form">
         <label htmlFor={ids.form + '-p'}>Agent principal</label>
@@ -137,8 +137,7 @@ export default function Agents() {
       </li>)}</ol> : <p>Aucun agent de secours.</p>}
       <div className="buttons">{agents.filter(a => a.id !== routing.primary && !fallback.includes(a.id)).map(a =>
         <button key={a.id} className="btn" onClick={() => setRouting({ fallback: [...fallback, a.id] })}><Plus />{a.label}</button>)}</div>
-      <label className="switch"><input type="checkbox" {...{ switch: '' }} checked={routing.privateLocalOnly} onChange={e => setRouting({ privateLocalOnly: e.target.checked })} />
-        Documents privés : uniquement les modèles locaux, jamais un service en ligne</label>
+      <p>Les documents privés sont réservés aux modèles locaux. Vérifiez que le serveur local fonctionne hors ligne.</p>
       {note('routing')}
     </div>
   </section>
@@ -147,7 +146,7 @@ export default function Agents() {
   return <div className="page agents">
     <h1>Agents IA</h1>
     <p>Trois façons de connecter une IA à StudyDesk. Chaque test envoie la phrase « {status?.testPrompt ?? 'Réponds uniquement par le mot OK.'} », sans aucun cours ni information personnelle (Claude Code et Codex y ajoutent leurs propres consignes).
-      Les fonctions d’IA de StudyDesk (aide aux exercices, Studio…) utiliseront ces connexions ; elles ne sont pas encore intégrées.</p>
+      L’aide guidée des exercices utilise ces connexions avec votre accord.</p>
     {note('status')}
     <button className="btn" onClick={() => { setBusy('status'); void refresh().finally(() => setBusy('')) }} disabled={!!busy}><RefreshCw />Vérifier à nouveau</button>
     {choice}

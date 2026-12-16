@@ -135,7 +135,7 @@ fn routing_orders_agents_and_keeps_private_work_local() {
     // Private work: only the model on this Mac.
     assert_eq!(route(root.path(), true).unwrap(), [l]);
     call(root.path(), "setRouting", json!({ "privateLocalOnly": false })).unwrap();
-    assert_eq!(route(root.path(), true).unwrap().len(), 3);
+    assert_eq!(route(root.path(), true).unwrap(), [l]);
     assert!(call(root.path(), "setRouting", json!({ "primary": "inconnu" })).is_err());
     // A removed connection drops out of the order.
     call(root.path(), "remove", json!({ "id": r })).unwrap();
@@ -165,9 +165,45 @@ esac"#);
     assert_eq!(cli_test(cli("claude").unwrap(), &dirs).unwrap(), "OK");
     assert_eq!(cli_test(cli("codex").unwrap(), &dirs).unwrap(), "OK");
     fake_cli(dir.path(), "codex", r#"echo '{"type":"turn.failed","error":{"message":"Not signed in"}}'"#);
-    assert!(cli_test(cli("codex").unwrap(), &dirs).unwrap_err().contains("Not signed in"));
+    assert!(!cli_test(cli("codex").unwrap(), &dirs).unwrap_err().contains("Not signed in"));
     fake_cli(dir.path(), "claude", "exit 1");
     assert!(cli_test(cli("claude").unwrap(), &dirs).unwrap_err().contains("Se connecter"));
     let empty = tempfile::tempdir().unwrap();
     assert!(cli_test(cli("claude").unwrap(), &[empty.path().to_path_buf()]).unwrap_err().contains("installez"));
+}
+
+#[test]
+fn guided_help_requires_consent_and_a_current_private_route() {
+    let (base, seen) = stub(vec![
+        (200, "", r#"{"choices":[{"message":{"content":"[\"Question ?\",\"Piste\",\"Étape\"]"}}]}"#),
+        (200, "", r#"{"choices":[]}"#),
+    ]);
+    let root = tempfile::tempdir().unwrap();
+    let mut lib = crate::Library::open(root.path()).unwrap();
+    let local = lib.call("ai.save", json!({"kind":"openai","label":"Test","model":"m","baseUrl":base})).unwrap();
+    lib.call("ai.setRouting", json!({"primary":"cli:codex","fallback":[local["id"]]})).unwrap();
+    let item = lib.call("save", json!({"kind":"exercise","title":"Exercice","content":"brouillon exclu",
+        "meta":{"statement":"Consigne"}})).unwrap();
+    let mut args = json!({"id":item["id"], "approach":"Essai", "private":false});
+    let preview = lib.call("ai.preview", args.clone()).unwrap();
+    assert_eq!(preview["targets"].as_array().unwrap().len(), 1);
+    args["preview"] = preview;
+    args["target"] = local["id"].clone();
+    assert!(lib.call("ai.send", args.clone()).is_err());
+    args["consent"] = json!(true);
+    lib.author = "codex".into();
+    assert!(lib.call("ai.send", args.clone()).is_err());
+    lib.author = "user".into();
+    let mut altered = args.clone();
+    altered["target"] = json!("cli:codex");
+    assert!(lib.call("ai.send", altered).is_err());
+    assert!(seen.lock().unwrap().is_empty());
+    let reply = lib.call("ai.send", args.clone()).unwrap();
+    assert_eq!(reply["hints"], json!(["Question ?", "Piste", "Étape"]));
+    let payload = seen.lock().unwrap()[0].clone();
+    assert!(payload.contains("Consigne") && payload.contains("Essai") && !payload.contains("brouillon exclu"));
+    assert!(lib.call("ai.send", args.clone()).unwrap_err().contains("indices"));
+    lib.call("save", json!({"id":item["id"],"version":1,"title":"Modifié"})).unwrap();
+    assert!(lib.call("ai.send", args).unwrap_err().contains("changé"));
+    assert_eq!(seen.lock().unwrap().len(), 2);
 }

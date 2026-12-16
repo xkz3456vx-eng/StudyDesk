@@ -1,3 +1,4 @@
+import { Tutor } from './Tutor'
 import { officeMath } from './officeMath'
 import { useDraft } from './useDraft'
 import { lazy, Suspense, useState } from 'react'
@@ -678,6 +679,14 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
             />
           </details>
         )}
+        {exercise && <>
+          <label>
+            <input type="checkbox" checked={draft.meta.private !== false}
+              onChange={e => edit({ meta: { ...draft.meta, private: e.target.checked } })} />
+            Document privé · modèles locaux uniquement
+          </label>
+          <Tutor key={JSON.stringify([draft.id, draft.meta.private, draft.meta.statement])} id={draft.id} flush={flush} />
+        </>}
         <EditorContent editor={ed} />
         {!!linked.length && (
           <div className="sd-related">

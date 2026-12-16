@@ -132,7 +132,11 @@ impl Library {
             if self.author != "user" {
                 return Err("Connexions IA réservées à l’élève dans StudyDesk.".into());
             }
-            return crate::connect::call(&self.root, op, a);
+            return match op {
+                "preview" => crate::tutor::preview(self, &a),
+                "send" => crate::tutor::Request::prepare(self, &a)?.send(),
+                _ => crate::connect::call(&self.root, op, a),
+            };
         }
         if let Some(op) = op.strip_prefix("school.") {
             // Comptes scolaires et données personnelles : jamais pour un agent.
