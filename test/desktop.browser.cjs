@@ -26,6 +26,7 @@ test('Cahier et recherche au clavier dans la fenêtre minimale', async (t) => {
   assert.equal(await query.getAttribute('autocorrect'), 'off')
   await page.keyboard.type('experimentale')
   await dialog.getByText('Chimie expérimentale').click()
+  await dialog.waitFor({ state: 'detached' })
   await page.keyboard.press('Control+n')
   await page.getByLabel('Titre', { exact: true }).fill('Essai local')
   await button('Créer').click()
