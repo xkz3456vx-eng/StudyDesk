@@ -9,6 +9,10 @@ Pour installer StudyDesk sur Mac, suivre [la procédure Apple Silicon](../README
 3. Sélectionner un passage dans un PDF ou créer un exercice manuellement. Vérifier l’énoncé et sa référence avant de rédiger. Pour une équation, utiliser la palette visuelle. La barre oblique crée une fraction.
 4. Attendre « Enregistré » avant de quitter. Utiliser ⌘K pour retrouver un document et ⌘N pour créer une note. Pour un DOCX, ODT ou RTF, choisir « Modifier une copie » afin de conserver l’original. Dans l’éditeur, régler « Mise en page » puis ouvrir « Aperçu PDF » pour contrôler les pages. Exporter en PDF, DOCX ou ODT avec Writer intégré. Le HTML garde une présentation continue.
 
+## Lire une feuille photographiée
+
+Après la [préparation de PaddleOCR-VL](ocr.md), ouvrir la photo ou la page scannée et choisir **Reconnaître le texte**. Contrôler l’image avant d’autoriser cette seule analyse. Relire la transcription et corriger les erreurs avant de créer une note privée.
+
 ## Demander un indice
 
 Dans **Agents IA**, configurer une connexion et choisir un agent principal. Pour un travail privé, choisir un modèle installé sur le Mac et vérifier qu’il fonctionne sans réseau. Les services qui relaient les demandes vers le cloud ne conviennent pas.

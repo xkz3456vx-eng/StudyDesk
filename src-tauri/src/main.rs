@@ -5,6 +5,7 @@ mod ecoledirecte;
 mod imports;
 mod layout;
 mod library;
+mod ocr;
 mod office;
 mod profile;
 mod pronote;
@@ -79,6 +80,10 @@ mod ui {
             }
             let locked = || lib.lock().map_err(|_| "Bibliothèque indisponible");
             // AI connections can take minutes: never hold the library lock meanwhile.
+            if op == "ocrPage" {
+                let author = locked()?.author.clone();
+                return ocr::recognize(&author, &args);
+            }
             if op == "ai.send" {
                 let request = crate::tutor::Request::prepare(&*locked()?, &args)?;
                 return request.send();

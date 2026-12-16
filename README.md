@@ -19,5 +19,9 @@ Le paquet n’est pas signé. macOS demande alors de confirmer l’ouverture : c
 
 Fermer le mode développement avant de lancer `npm run mac`. Cette commande cible aarch64-apple-darwin et le format app. Le résultat se trouve sous `src-tauri/target/aarch64-apple-darwin/release/bundle/macos`, ou sous `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/macos` si cette variable est définie. Le dossier `target` pèse plusieurs Go : si le projet est dans OneDrive ou iCloud, définir `CARGO_TARGET_DIR` en dehors du dossier synchronisé (voir TESTING.md). La nouvelle procédure avec Writer reste à vérifier sur Apple Silicon. Au premier lancement de développement ou à la compilation du paquet, le script télécharge et vérifie une image officielle de LibreOffice. Le paquet inclut sa propre copie locale. La signature ad hoc du `.app` ne vaut pas notarisation. Consulter docs/office.md pour les limites. Aucun compte IA requis pour la bibliothèque. Pour connecter Claude Code, Codex, une clé API ou un modèle local, voir [docs/connexions.md](docs/connexions.md). Pour École Directe et Pronote (page « Vie scolaire »), voir [docs/ecole.md](docs/ecole.md).
 
+## Documents papier
+
+La reconnaissance de texte utilise [PaddleOCR-VL en local](docs/ocr.md). La préparation facultative du moteur et de ses poids demande Python et un premier téléchargement avec `npm run ocr:prepare`.
+
 ## Dans le cloud Linux de développement
 Les scripts cloud visent Debian 13 amd64 et le chemin /workspace/StudyDesk. Lire docs/linux.md. Exécuter `bash scripts/cloud-setup.sh`, puis charger `source scripts/cloud-env.sh` et `source scripts/gtk-env.sh` dans le terminal. Exécuter `npm test`. La commande `scripts/run-gtk.sh src-tauri/target/debug/studydesk` nécessite les espaces de noms Linux. Sans affichage elle utilise Xvfb.

@@ -3,9 +3,9 @@ const { spawn } = require('node:child_process')
 const { createInterface } = require('node:readline')
 const { join } = require('node:path')
 
-exports.engine = function (t) {
+exports.engine = function (t, env = process.env) {
   const target = process.env.CARGO_TARGET_DIR || join(__dirname, '../src-tauri/target')
-  const engine = spawn(join(target, 'debug/studydesk'), ['--engine'])
+  const engine = spawn(join(target, 'debug/studydesk'), ['--engine'], { env })
   t.after(() => engine.stdin.end())
   const lines = createInterface({ input: engine.stdout })[Symbol.asyncIterator]()
   async function call(op, args = {}) {
