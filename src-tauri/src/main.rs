@@ -1,10 +1,13 @@
 #![cfg_attr(not(feature = "desktop"), allow(dead_code))]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod connect;
+mod ecoledirecte;
 mod library;
 mod office;
 mod profile;
+mod pronote;
 mod providers;
+mod school;
 mod store;
 use library::Library;
 use serde_json::{Value, json};
@@ -65,6 +68,10 @@ mod ui {
             if let Some(ai) = op.strip_prefix("ai.") {
                 let root = locked()?.root.clone();
                 return connect::call(&root, ai, args);
+            }
+            if let Some(op) = op.strip_prefix("school.") {
+                let root = locked()?.root.clone();
+                return school::call(&root, op, args);
             }
             let dialog = rfd::FileDialog::new();
             match op.as_str() {

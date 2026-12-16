@@ -1,8 +1,8 @@
-import {UserRound,House,LibraryBig,NotebookPen,ListChecks,Network,Layers3,CalendarDays,ChartNoAxesCombined,Trash2,Settings2,Activity,Notebook,Folder,FileText,Files,CalendarCheck,ChartSpline,Atom,Pi,Globe2,Languages,FlaskConical,Landmark,Music,Palette,Leaf} from 'lucide-react'
+import {UserRound,House,LibraryBig,NotebookPen,ListChecks,Network,Layers3,CalendarDays,ChartNoAxesCombined,Trash2,Settings2,Activity,School,Notebook,Folder,FileText,Files,CalendarCheck,ChartSpline,Atom,Pi,Globe2,Languages,FlaskConical,Landmark,Music,Palette,Leaf} from 'lucide-react'
 import type {Kind} from './types'
 export const views={
  home:['Accueil',House],profile:['Mon profil étudiant',UserRound],books:['Mes cahiers',LibraryBig],notes:['Notes rapides',NotebookPen],exercises:['Exercices',ListChecks],resources:['Ressources',Files],
- math:['Mathématiques',ChartSpline],studio:['Studio',Layers3],network:['Réseau',Network],planning:['Planning',CalendarDays],progress:['Progression',ChartNoAxesCombined],
+ math:['Mathématiques',ChartSpline],studio:['Studio',Layers3],network:['Réseau',Network],planning:['Planning',CalendarDays],school:['Vie scolaire',School],progress:['Progression',ChartNoAxesCombined],
  agents:['Agents IA',Activity],trash:['Corbeille',Trash2],settings:['Paramètres',Settings2]
 } as const
 export type View=keyof typeof views

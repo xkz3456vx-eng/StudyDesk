@@ -15,11 +15,12 @@ const Resource=lazy(()=>import('./Resource'))
 const MathLab=lazy(()=>import('./MathLab'))
 const Profile=lazy(()=>import('./Profile'))
 const Agents=lazy(()=>import('./Agents'))
+const School=lazy(()=>import('./School'))
 const {call}=window.desk
 const flush=async()=>!window.flushDocument||await window.flushDocument()
 const date=(s:string)=>new Date(s.length===10?s+'T12:00':s).toLocaleDateString('fr-FR',{month:'short',day:'numeric'})
 const today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
-const group:View[][]=[['home','profile','books','notes','exercises','resources'],['studio','math','network','planning','progress'],['agents','trash','settings']]
+const group:View[][]=[['home','profile','books','notes','exercises','resources'],['studio','math','network','planning','school','progress'],['agents','trash','settings']]
 type Route={view:View,id?:string,page?:number}
 type Popup='menu'|'search'|'more'|'trash'|'access'|'recover'
 function App(){
@@ -163,6 +164,7 @@ function App(){
  }
  if(view==='profile')return <Profile/>
  if(view==='agents')return <Agents/>
+ if(view==='school')return <School/>
  if(view==='planning'||view==='progress'||view==='studio')return <Study key={view+route.id} view={view} items={items} cardId={route.id} onOpen={id=>open(id)} onCreate={create} onSave={save}/>
  const filter=(kind:Kind)=>items.filter(i=>i.kind===kind)
  const list=(kind:Kind)=><><div className="buttons">{kind==='resource'?upload:add(kind,'Créer · '+kinds[kind][0])}</div>{rows(filter(kind))}</>

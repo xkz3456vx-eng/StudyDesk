@@ -1,0 +1,25 @@
+.school form{display:flex;flex-direction:column;gap:8px}
+.school form.buttons{flex-direction:row;flex-wrap:wrap;align-items:center}
+.school fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.school legend{margin-bottom:6px;font-weight:600}
+.school .choice{display:flex;align-items:center;gap:8px}
+.school .steps{margin:0;padding-left:20px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:4px}
+.school .drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);cursor:pointer}
+.school .drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px;color:var(--text)}
+.school .file{position:relative;align-self:flex-start}
+.school .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.school .alert{color:#c2410c}
+.school-data{margin-top:22px}
+.school-data h2{display:flex;align-items:center;gap:8px;font-size:17px;margin:18px 0 8px}
+.school-data h2 svg{width:18px;height:18px;color:var(--accent)}
+.school-data .day h3{font-size:13px;color:var(--muted);text-transform:capitalize;margin:12px 0 4px}
+.school-data ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.school-data li{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.school-data .hour{font-variant-numeric:tabular-nums;color:var(--muted)}
+.school-data .cancelled{opacity:.6}.school-data .cancelled b{text-decoration:line-through}
+.school-data .done{opacity:.65}
+.school-data .homework p{margin:4px 0 0;white-space:pre-wrap;font-size:13px}
+.school-data .tag{color:var(--accent);font-weight:600}
+.school-data .grades{width:100%;border-collapse:collapse;font-size:13px}
+.school-data .grades th,.school-data .grades td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.school-data .grades td:nth-child(3){font-variant-numeric:tabular-nums}

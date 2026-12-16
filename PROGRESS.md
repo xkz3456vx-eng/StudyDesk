@@ -2,6 +2,15 @@
 
 Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est local, sans commit ni push. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
 
+## Vie scolaire : École Directe et Pronote en direct, 16/12/2026
+
+- **Demande** : se connecter par l’API plutôt que par MCP. Tout est réécrit en Rust (`src-tauri/src/ecoledirecte.rs`, `pronote.rs`, `school.rs`) ; protocole et sources dans [docs/ecole.md](docs/ecole.md). Page « Vie scolaire » (`src/School.tsx`).
+- **École Directe** : identifiant et mot de passe, question de sécurité (choix de l’élève, une tentative) ou code TOTP. Les réponses `cn`/`cv` sont gardées pour éviter la question ensuite. Lecture de l’emploi du temps (14 jours), des devoirs avec leur texte et des notes.
+- **Pronote** : QR code (capture collée ou image, code à 4 chiffres ; marche avec un ENT) ou identifiant et mot de passe, aussitôt échangés contre un jeton d’appli mobile : le mot de passe n’est pas gardé. Code PIN de sécurité pris en charge. Lecture de l’emploi du temps, des devoirs et des notes de toutes les périodes.
+- **Sécurité** : secrets uniquement dans le Trousseau (`fr.studydesk.app.school`) ; `school.json` (métadonnées) et `school-cache.json` (données) sont hors de la bibliothèque sauvegardée ; opérations réservées à l’élève (refusées aux agents) ; aucun nouvel essai automatique après un refus.
+- **Vérifié** : chiffrement AES comparé à `openssl`, deflate, RSA, analyse de la page Pronote, QR code et code faux ; parcours École Directe complet contre un faux serveur (question, réponse, connexion finale avec `cn`/`cv`, en-têtes GTK et jeton, données, aucun secret dans les fichiers) ; refus sans nouvel essai ; page affichée et messages d’erreur via le vrai moteur.
+- **Non vérifié** : aucune connexion réelle (ni ton compte École Directe, ni un serveur Pronote). Le protocole Pronote n’a été comparé qu’à pronotepy. Test réel facultatif sur le serveur de démonstration public : `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo`.
+
 ## Éditeur d’équations visuel, 16/12/2026
 
 - **Décision de l’utilisateur** : « pas de LaTeX ». Le §13.1 prévoyait une saisie visuelle et une saisie LaTeX ; seule la saisie visuelle est gardée. Le LaTeX reste le format interne (`data-latex`, rendu KaTeX), donc les équations existantes, les sauvegardes et les outils MCP ne changent pas.

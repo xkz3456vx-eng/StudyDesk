@@ -134,6 +134,13 @@ impl Library {
             }
             return crate::connect::call(&self.root, op, a);
         }
+        if let Some(op) = op.strip_prefix("school.") {
+            // Comptes scolaires et données personnelles : jamais pour un agent.
+            if self.author != "user" {
+                return Err("Vie scolaire réservée à l’élève dans StudyDesk.".into());
+            }
+            return crate::school::call(&self.root, op, a);
+        }
         if let Some(op) = op.strip_prefix("profile.") {
             if op == "file" {
                 return Ok(json!(self.dir.join("STUDENT_PROFILE.md")));
