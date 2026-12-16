@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {X,Check} from 'lucide-react'
 import type {Item,Kind} from './types'
-import {colors,kinds,pictos} from './catalog'
+import {colors,colorNames,kinds,pictos,pictoNames} from './catalog'
 export function Modal({title,children,close}:{title:string,children:ReactNode,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal();ref.current?.querySelector('input')?.focus()},[])
@@ -31,8 +31,8 @@ export function EditForm({spec,items,close,submit}:{spec:FormSpec,items:Item[],c
  }}>
  <label>{subject?'Matière':'Titre'}<input required maxLength={150} value={title} onChange={e=>setTitle(e.target.value)} placeholder={subject?'Ex. Physique-chimie':'Donnez un titre'}/></label>
  {subject?<><label>Année scolaire<input name="year" maxLength={64} defaultValue={base?.year||yr+' – '+(yr+1)}/></label>
- <div>Couleur</div><div className="choices">{colors.map(c=><button type="button" className="swatch" key={c} aria-label={c} style={{background:c}} onClick={()=>setColor(c)}>{c===color&&<Check size={16}/>}</button>)}</div>
- <div>Pictogramme</div><div className="choices">{Object.entries(pictos).map(([k,I])=><button key={k} type="button" className="icon" aria-label={k} aria-pressed={icon===k} onClick={()=>setIcon(k)}><I/></button>)}</div></>:<label>Emplacement<select name="parent" defaultValue={parent} required={kind==='chapter'}>
+ <div>Couleur</div><div className="choices">{colors.map(c=><button type="button" className="swatch" key={c} aria-label={colorNames[c]} aria-pressed={c===color} style={{background:c}} onClick={()=>setColor(c)}>{c===color&&<Check size={16}/>}</button>)}</div>
+ <div>Pictogramme</div><div className="choices">{Object.entries(pictos).map(([k,I])=><button key={k} type="button" className="icon" aria-label={pictoNames[k as keyof typeof pictos]} aria-pressed={icon===k} onClick={()=>setIcon(k)}><I/></button>)}</div></>:<label>Emplacement<select name="parent" defaultValue={parent} required={kind==='chapter'}>
  <option value="">{kind==='chapter'?'Choisir un cahier':'Sans classement'}</option>
  {parents.map(i=><option key={i.id} value={i.id}>{items.find(p=>p.id===i.parentId)?.title || i.year || kinds[i.kind][0]} · {i.title}</option>)}
  </select></label>}

@@ -169,3 +169,11 @@ Démarche obligatoire, aperçu, accord pour un destinataire et trois indices pro
 **Linux** — `npm run build`, `npm test` (21 Node, 40 Rust) et `node --test test/tutor.browser.cjs` réussis. Chromium et vrai moteur Rust sur bibliothèque temporaire avec fournisseur HTTP de test. Scénarios 85, 86, 87 et 97 exercés, refus et apprentissage désactivé inclus.
 
 **Sur Mac** — Vérifier sur une bibliothèque de test le .app, la présentation des propositions, le Trousseau et la pertinence des conseils et indices avec un modèle réel. Le test Chromium accepte `CHROMIUM` pour le chemin de l’exécutable.
+
+## Accessibilité des cahiers et recherche au clavier
+
+Les couleurs et pictogrammes portent des noms français et annoncent la sélection. La recherche désactive correction et capitalisation. Un banc Chromium commun charge le build de production et le moteur temporaire.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 40 Rust) et `node --test test/*.browser.cjs` réussis. À 860 × 590, création, choix persistants, Ctrl+K, recherche sans accent, Ctrl+N, sauvegarde immédiate à la navigation et thème sombre après rechargement. Requêtes web externes bloquées dans Chromium.
+
+**Sur Mac** — Vérifier VoiceOver, ⌘K, ⌘N, fermeture via le Dock, fonctionnement Wi-Fi coupé et performances sur le M4.

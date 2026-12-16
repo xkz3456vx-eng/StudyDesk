@@ -1,12 +1,9 @@
 // Après npm run build et npm test. Chromium local et bibliothèque temporaire du moteur.
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright-core')
-const { spawn } = require('node:child_process')
-const { createInterface } = require('node:readline')
 const { createServer } = require('node:http')
 const { once } = require('node:events')
-const { join } = require('node:path')
+const { app, engine } = require('./browser.cjs')
 
 test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => {
   const calls = []
@@ -28,16 +25,7 @@ test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => 
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => server.close())
-  const target = process.env.CARGO_TARGET_DIR || join(__dirname, '../src-tauri/target')
-  const engine = spawn(join(target, 'debug/studydesk'), ['--engine'])
-  t.after(() => engine.stdin.end())
-  const lines = createInterface({ input: engine.stdout })[Symbol.asyncIterator]()
-  async function call(op, args = {}) {
-    engine.stdin.write(JSON.stringify({ op, args }) + '\n')
-    const response = JSON.parse((await lines.next()).value)
-    if (response.Err) throw Error(response.Err)
-    return response.Ok
-  }
+  const call = engine(t)
   const conn = await call('ai.save', {
     kind: 'openai',
     label: 'Test',
@@ -54,23 +42,8 @@ test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => 
       content: '<p>Je trace un schéma</p>',
       meta: { statement: 'Comparer ces figures' },
     })
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' })
-  t.after(() => browser.close())
-  const page = await browser.newPage()
-  page.setDefaultTimeout(4000)
-  await page.exposeFunction('engineCall', call)
-  await page.addInitScript(() => {
-    window.desk = { call: window.engineCall, beforeClose: () => () => {} }
-  })
-  await page.route('**/*', (route) => {
-    const url = new URL(route.request().url())
-    if (url.origin !== 'http://localhost') return route.abort()
-    return route.fulfill({
-      path: join(__dirname, '../dist', url.pathname === '/' ? 'index.html' : url.pathname),
-    })
-  })
-  await page.goto('http://localhost/')
-  const click = (text) => page.getByText(text, { exact: true }).filter({visible:true}).first().click()
+  const page = await app(t, call)
+  const click = (text) => page.getByText(text, { exact: true }).filter({ visible: true }).first().click()
   async function send() {
     const count = calls.length
     await click('Voir avant envoi')

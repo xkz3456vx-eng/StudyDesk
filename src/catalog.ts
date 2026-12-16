@@ -10,4 +10,11 @@ export const kinds:Record<Kind,readonly [string,typeof House,View]>={
  subject:['Cahier',Notebook,'books'],chapter:['Chapitre',Folder,'books'],lesson:['Leçon',FileText,'books'],note:['Note rapide',NotebookPen,'notes'],exercise:['Exercice',ListChecks,'exercises'],resource:['Ressource',Files,'resources'],exam:['Évaluation',CalendarCheck,'planning'],card:['Carte',Layers3,'studio'],graph:['Feuille de calcul',ChartSpline,'math']
 }
 export const pictos={Notebook,Atom,Pi,Globe2,Languages,FlaskConical,Landmark,Music,Palette,Leaf}
-export const colors=['#3665d7','#8761cf','#c45386','#d46746','#c48418','#218861','#158ba4']
+export const pictoNames:Record<keyof typeof pictos,string>={
+ Notebook:'Cahier',Atom:'Atome',Pi:'Pi',Globe2:'Globe',Languages:'Langues',FlaskConical:'Fiole',Landmark:'Monument',Music:'Musique',Palette:'Palette',Leaf:'Feuille'
+}
+export const colorNames:Record<string,string>={
+ '#3665d7':'Bleu','#8761cf':'Violet','#c45386':'Rose','#d46746':'Orange',
+ '#c48418':'Ocre','#218861':'Vert','#158ba4':'Turquoise'
+}
+export const colors=Object.keys(colorNames)
