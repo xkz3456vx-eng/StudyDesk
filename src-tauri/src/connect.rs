@@ -95,9 +95,11 @@ fn is_local(base: &str) -> bool {
     url::Url::parse(base).is_ok_and(|u| matches!(u.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")))
 }
 
-fn agent(timeout: Duration) -> ureq::Agent {
+fn agent(timeout: Duration, local: bool) -> ureq::Agent {
     // No redirects: an API key must never follow a redirect to another host.
-    ureq::Agent::config_builder()
+    let builder = ureq::Agent::config_builder();
+    let builder = if local { builder.proxy(None) } else { builder };
+    builder
         .timeout_global(Some(timeout))
         .max_redirects(0)
         .http_status_as_error(false)
@@ -109,7 +111,7 @@ fn agent(timeout: Duration) -> ureq::Agent {
 /// "openai" (any OpenAI-compatible service, local servers included).
 fn request(conn: &Value, key: Option<&str>, path: &str, body: Option<Value>, timeout: Duration) -> Result<Value> {
     let url = format!("{}{path}", endpoint(str_of(conn, "baseUrl"))?);
-    let http = agent(timeout);
+    let http = agent(timeout, is_local(&url));
     let auth = match (str_of(conn, "kind"), key) {
         ("anthropic", Some(k)) => vec![("x-api-key", k.to_owned()), ("anthropic-version", ANTHROPIC_VERSION.to_owned())],
         ("anthropic", None) => return Err("Une clé API Anthropic est nécessaire.".into()),
@@ -141,15 +143,13 @@ fn request(conn: &Value, key: Option<&str>, path: &str, body: Option<Value>, tim
     let text = resp.body_mut().with_config().limit(2_000_000).read_to_string().map_err(|_| "Réponse illisible ou trop volumineuse.")?;
     let json: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     if !(200..300).contains(&status) {
-        // Both formats put the reason in error.message. Never echo request headers.
-        let reason: String = json["error"]["message"].as_str().or(json["error"].as_str()).unwrap_or("").chars().take(300).collect();
         let hint = match status {
             401 | 403 => "clé refusée ou sans les droits nécessaires",
             404 => "adresse ou modèle introuvable",
             429 => "limite d’utilisation atteinte",
             _ => "erreur du service",
         };
-        return Err(format!("Erreur {status} ({hint}){}", if reason.is_empty() { String::new() } else { format!(" : {reason}") }));
+        return Err(format!("Erreur {status} ({hint})."));
     }
     if json.is_null() {
         return Err("Réponse inattendue du service.".into());
@@ -172,16 +172,20 @@ pub fn models(conn: &Value, key: Option<&str>) -> Result<Vec<String>> {
 
 /// Sends TEST_PROMPT and returns the reply.
 pub fn ask(conn: &Value, key: Option<&str>) -> Result<String> {
+    ask_prompt(conn, key, TEST_PROMPT)
+}
+
+fn ask_prompt(conn: &Value, key: Option<&str>, prompt: &str) -> Result<String> {
     let model = str_of(conn, "model");
     if model.is_empty() {
         return Err("Choisissez d’abord un modèle.".into());
     }
-    let message = json!([{ "role": "user", "content": TEST_PROMPT }]);
+    let message = json!([{ "role": "user", "content": prompt }]);
     if str_of(conn, "kind") == "anthropic" {
         // Room for thinking on models where it is always on.
         let json = request(conn, key, "/v1/messages", Some(json!({ "model": model, "max_tokens": 4096, "messages": message })), Duration::from_secs(90))?;
         if json["stop_reason"] == "refusal" {
-            return Err("Le modèle a refusé la requête de test.".into());
+            return Err("Le modèle a refusé la requête.".into());
         }
         let text: String = json["content"].as_array().into_iter().flatten().filter(|b| b["type"] == "text").filter_map(|b| b["text"].as_str()).collect();
         Ok(text.trim().to_owned())
@@ -238,18 +242,22 @@ fn locate(c: &Cli, dirs: &[PathBuf]) -> Option<PathBuf> {
 /// One non-interactive request through the official CLI: fixed prompt, empty
 /// working folder, no tools, read-only sandbox, no saved session, minimal env.
 fn cli_test(c: &Cli, dirs: &[PathBuf]) -> Result<String> {
+    cli_prompt(c, dirs, TEST_PROMPT).map(|s| s.chars().take(200).collect())
+}
+
+fn cli_prompt(c: &Cli, dirs: &[PathBuf], prompt: &str) -> Result<String> {
     let bin = locate(c, dirs).ok_or("CLI introuvable : installez-la d’abord.")?;
     let cwd = tempfile::tempdir().map_err(err)?;
     let mut cmd = Command::new(bin);
     if c.name == "claude" {
         cmd.args([
-            "-p", TEST_PROMPT, "--output-format", "json", "--tools", "", "--permission-mode", "dontAsk",
+            "-p", "--output-format", "json", "--tools", "", "--permission-mode", "dontAsk",
             "--no-session-persistence", "--strict-mcp-config",
         ]);
     } else {
         cmd.args(["exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "-C"])
             .arg(cwd.path())
-            .arg(TEST_PROMPT);
+            .arg("-");
     }
     cmd.current_dir(cwd.path()).env_clear().env("PATH", env::join_paths(dirs).map_err(err)?).env("TMPDIR", cwd.path());
     for key in ["HOME", "USER", "LOGNAME", "LANG", c.config] {
@@ -257,14 +265,14 @@ fn cli_test(c: &Cli, dirs: &[PathBuf]) -> Result<String> {
             cmd.env(key, v);
         }
     }
-    let out = providers::run(&mut cmd, CLI_TIMEOUT).map_err(|e| match e.kind() {
+    let out = providers::run_input(&mut cmd, CLI_TIMEOUT, Some(prompt)).map_err(|e| match e.kind() {
         std::io::ErrorKind::TimedOut => "Délai dépassé (2 minutes).".to_owned(),
         _ => "La CLI a échoué : vérifiez que vous êtes connecté (bouton « Se connecter »).".to_owned(),
     })?;
     let reply = if c.name == "claude" {
         let v: Value = serde_json::from_str(out.trim()).map_err(|_| "Réponse de Claude Code illisible.")?;
         if v["is_error"] == true {
-            return Err(format!("Claude Code : {}", str_of(&v, "result").chars().take(300).collect::<String>()));
+            return Err("Claude Code a refusé la demande.".into());
         }
         str_of(&v, "result").to_owned()
     } else {
@@ -276,8 +284,7 @@ fn cli_test(c: &Cli, dirs: &[PathBuf]) -> Result<String> {
                 reply = str_of(&v["item"], "text").to_owned();
             }
             if matches!(str_of(&v, "type"), "turn.failed" | "error") {
-                let why = v["error"]["message"].as_str().or(v["message"].as_str()).unwrap_or("échec");
-                return Err(format!("Codex : {}", why.chars().take(300).collect::<String>()));
+                return Err("Codex a échoué. Vérifiez la connexion et les limites d’utilisation.".into());
             }
         }
         reply
@@ -285,7 +292,7 @@ fn cli_test(c: &Cli, dirs: &[PathBuf]) -> Result<String> {
     if reply.trim().is_empty() {
         return Err("La CLI n’a renvoyé aucune réponse.".into());
     }
-    Ok(reply.trim().chars().take(200).collect())
+    Ok(reply.trim().to_owned())
 }
 
 /// Opens Terminal on the official sign-in command: the student signs in there,
@@ -332,10 +339,7 @@ fn routing(root: &Path) -> Value {
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
         .filter(Value::is_object)
         .unwrap_or_else(|| json!({}));
-    // Private documents stay on this Mac unless the student says otherwise.
-    if r.get("privateLocalOnly").is_none() {
-        r["privateLocalOnly"] = json!(true);
-    }
+    r["privateLocalOnly"] = json!(true);
     r
 }
 
@@ -344,7 +348,7 @@ fn agent_exists(root: &Path, id: &str) -> Result<bool> {
 }
 
 fn is_local_agent(root: &Path, id: &str) -> Result<bool> {
-    Ok(load(root)?.iter().any(|c| str_of(c, "id") == id && c["local"] == true))
+    Ok(load(root)?.iter().any(|c| str_of(c, "id") == id && is_local(str_of(c, "baseUrl"))))
 }
 
 /// Agents to try, in order, for a task. Automatic routing: the next one is used
@@ -356,7 +360,7 @@ pub fn route(root: &Path, private: bool) -> Result<Vec<String>> {
         if let Some(id) = id.as_str().filter(|s| !s.is_empty())
             && !order.iter().any(|o| o == id)
             && agent_exists(root, id)?
-            && (!private || r["privateLocalOnly"] != true || is_local_agent(root, id)?)
+            && (!private || is_local_agent(root, id)?)
         {
             order.push(id.to_owned());
         }
@@ -419,14 +423,11 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
                 }
                 r["fallback"] = json!(list);
             }
-            if let Some(v) = args.get("privateLocalOnly") {
-                r["privateLocalOnly"] = json!(v.as_bool().ok_or("Valeur invalide.")?);
-            }
             fs::create_dir_all(root).map_err(err)?;
             fs::write(root.join("routing.json"), r.to_string()).map_err(err)?;
             Ok(r)
         }
-        "route" => Ok(json!(route(root, args["private"].as_bool().unwrap_or(false))?)),
+        "route" => Ok(json!(route(root, args["private"].as_bool().unwrap_or(true))?)),
         "open" => open_page(str_of(&args, "target")),
         "save" => {
             let mut list = load(root)?;
@@ -509,3 +510,32 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
 #[cfg(all(test, unix))]
 #[path = "connect_tests.rs"]
 mod tests;
+
+/// Snapshot des seuls destinataires autorisés. Aucune clé dans l’aperçu.
+pub fn recipients(root: &Path, private: bool) -> Result<Vec<Value>> {
+    let list = load(root)?;
+    let mut result = vec![];
+    for id in route(root, private)? {
+        if let Some(name) = id.strip_prefix("cli:") {
+            if !private {
+                result.push(json!({"id":id, "label":name, "local":false}));
+            }
+        } else {
+            let c = find(&list, &json!({"id":id}))?;
+            let base = endpoint(str_of(&c, "baseUrl"))?;
+            let local = is_local(&base);
+            if (!private || local) && !str_of(&c, "model").is_empty() {
+                result.push(json!({"id":id,"label":c["label"],"kind":c["kind"],"baseUrl":base,
+                    "model":c["model"],"local":local,"hasKey":c["hasKey"]}));
+            }
+        }
+    }
+    Ok(result)
+}
+
+pub fn generate(target: &Value, prompt: &str) -> Result<String> {
+    if let Some(name) = str_of(target, "id").strip_prefix("cli:") {
+        return cli_prompt(cli(name)?, &providers::search_paths(), prompt);
+    }
+    ask_prompt(target, secret(target)?.as_deref(), prompt)
+}

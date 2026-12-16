@@ -106,3 +106,9 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features o
 `npm run build` et `npm test` réussis (21 Node, 38 Rust). Test des 100 entrées de palette. Test ignoré `libreoffice_round_trip` réussi séparément avec LibreOffice 25.2.3.2 et pdftotext sur les trois formats.
 
 À vérifier sur Mac — Installer LibreOffice ARM64 si souhaité. Exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.
+
+## Aide guidée sur un exercice
+
+`npm run build` et `npm test` réussis (21 Node, 39 Rust). Faux fournisseur HTTP, refus sans accord, agent tiers, document modifié, réponse invalide, exclusion du brouillon et des CLI pour les documents privés.
+
+À vérifier sur Mac — Essayer le .app avec une bibliothèque temporaire, un modèle réellement hors ligne, puis si souhaité un exercice fictif non privé avec CLI ou API. Vérifier le Trousseau, la progression et l’absence de solution. Aucun modèle réel testé.

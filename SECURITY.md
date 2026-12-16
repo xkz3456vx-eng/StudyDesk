@@ -16,3 +16,7 @@ Avant diffusion, examiner les capacités Tauri, les chemins de ressources, les s
 - **Tests de connexion** : ils envoient une phrase fixe, jamais de contenu scolaire.
 - **CLI** : elles sont lancées sans outils, en lecture seule, sans session enregistrée et avec un environnement réduit. Leurs protections ne sont jamais désactivées.
 - **Agents** : ils ne peuvent ni lire ni modifier les connexions.
+
+## Aide guidée
+
+L’élève autorise un destinataire à la fois après aperçu. L’application n’enregistre ni la démarche saisie dans le panneau ni les indices. Les CLI reçoivent le texte sur leur entrée standard. Le fournisseur choisi peut avoir sa propre politique de conservation. Pour un document privé, le moteur impose une adresse de boucle locale et désactive le proxy HTTP pour ce trajet. Il faut configurer un serveur de confiance qui exécute réellement le modèle hors ligne. StudyDesk ne contrôle pas les redirections internes de ce serveur.

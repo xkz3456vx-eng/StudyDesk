@@ -32,7 +32,7 @@ Un test unitaire seul ne vaut pas « Vérifié ».
 | 18 | Fusion de séances | Non implémenté | — | — |
 | 19 | Connaissances d’une autre matière | Non implémenté | Pas de graphe de connaissances | Mémoire et graphe (§18) |
 | 20 | Réponse avec citations | Non implémenté | — | — |
-| 21 | Accompagner sans donner la solution | Non implémenté | — | — |
+| 21 | Accompagner sans donner la solution | Non vérifié | Démarche, aperçu et trois indices avec fournisseur de test | Vérifier la graduation et l’absence de solution sur modèle réel |
 | 22 | Vérifier mathématiquement une réponse | Partiel | Moteur local testé (tests `math`), non relié à une réponse d’agent | Outil MCP `math_verify` |
 | 23 | Fiche de révision générée | Non implémenté | — | — |
 | 24 | Quiz interactif généré | Non implémenté | Cartes et QCM manuels existants ; carte créée et planifiée dans le `.app` | Génération via un agent |
@@ -99,3 +99,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 ### Formules des exports Word, ODT et PDF
 
 `npm run build` et `npm test` réussis (21 Node, 38 Rust). Test des 100 entrées de palette. Test ignoré `libreoffice_round_trip` réussi séparément avec LibreOffice 25.2.3.2 et pdftotext sur les trois formats. Le parcours natif reste à vérifier sur Mac. Installer LibreOffice ARM64 si souhaité. Exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.
+
+### Aide guidée sur un exercice
+
+`npm run build` et `npm test` réussis (21 Node, 39 Rust). Faux fournisseur HTTP, refus sans accord, agent tiers, document modifié, réponse invalide, exclusion du brouillon et des CLI pour les documents privés. Le parcours natif reste à vérifier sur Mac. Essayer le .app avec une bibliothèque temporaire, un modèle réellement hors ligne, puis si souhaité un exercice fictif non privé avec CLI ou API. Vérifier le Trousseau, la progression et l’absence de solution. Aucun modèle réel testé.

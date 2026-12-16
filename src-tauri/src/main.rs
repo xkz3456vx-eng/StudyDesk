@@ -9,6 +9,7 @@ mod pronote;
 mod providers;
 mod school;
 mod store;
+mod tutor;
 use library::Library;
 use serde_json::{Value, json};
 
@@ -65,6 +66,13 @@ mod ui {
             }
             let locked = || lib.lock().map_err(|_| "Bibliothèque indisponible");
             // AI connections can take minutes: never hold the library lock meanwhile.
+            if op == "ai.send" {
+                let request = crate::tutor::Request::prepare(&*locked()?, &args)?;
+                return request.send();
+            }
+            if op == "ai.preview" {
+                return locked()?.call(&op, args);
+            }
             if let Some(ai) = op.strip_prefix("ai.") {
                 let root = locked()?.root.clone();
                 return connect::call(&root, ai, args);
