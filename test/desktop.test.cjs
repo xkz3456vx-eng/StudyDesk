@@ -20,10 +20,9 @@ test('Quitter passe par la fermeture de fenêtre qui enregistre le brouillon', (
 })
 
 test('La conversion LibreOffice à l’import ne bloque pas la bibliothèque', () => {
-  const main = read('src-tauri/src/main.rs')
-  const block = main.slice(main.indexOf('"import" =>'), main.indexOf('"exportHtml"'))
-  // Le verrou n'est pris qu'après import_file, jamais pendant la conversion.
-  assert.match(block, /let dir = locked\(\)\?\.dir\.clone\(\);\s*let mut item = office::import_file/)
+  const block = read('src-tauri/src/imports.rs')
+  assert.match(block, /let dir = locked\(\)\?\.dir\.clone\(\);/)
+  assert.ok(block.indexOf('office::import_file') > block.indexOf('let dir = locked()?'))
   assert.ok(block.indexOf('let lib = locked()?') > block.indexOf('office::import_file'))
 })
 

@@ -83,8 +83,16 @@ function App(){
  async function files(){
   close();if(!await flush())return
   await job('Importation…',async()=>{
-   const saved:Item[]=await call('import',{parentId:current&&['chapter','subject','lesson'].includes(current.kind)?current.id:null})
-   if(saved.length)await open(saved[0].id)
+   const report:{count:number;firstId:string|null;failed:string[];warnings:string[]}|null=await call('import',{parentId:current&&['chapter','subject','lesson'].includes(current.kind)?current.id:null})
+   if(!report)return
+   if(report.firstId)await open(report.firstId)
+   const {count,failed,warnings}=report
+   if(count>1||failed.length||warnings.length){
+    const summary=[count===1?'Un document importé.':count+' documents importés.']
+    if(failed.length)summary.push('Fichiers non importés ('+failed.length+') — '+failed.join(', ')+'.')
+    if(warnings.length)summary.push('Aperçus limités ou indisponibles ('+warnings.length+') — '+warnings.join(', ')+'.')
+    setNotice(summary.join(' '))
+   }
   })
  }
  async function recycle(item:Item){

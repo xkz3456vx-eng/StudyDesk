@@ -177,3 +177,11 @@ Les couleurs et pictogrammes portent des noms français et annoncent la sélecti
 **Linux** — `npm run build`, `npm test` (21 Node, 40 Rust) et `node --test test/*.browser.cjs` réussis. À 860 × 590, création, choix persistants, Ctrl+K, recherche sans accent, Ctrl+N, sauvegarde immédiate à la navigation et thème sombre après rechargement. Requêtes web externes bloquées dans Chromium.
 
 **Sur Mac** — Vérifier VoiceOver, ⌘K, ⌘N, fermeture via le Dock, fonctionnement Wi-Fi coupé et performances sur le M4.
+
+## Import par lot et bilan des échecs
+
+Un fichier illisible ne bloque plus les suivants. Le bilan distingue les échecs et les avertissements. Le moteur renvoie le premier identifiant sans accumuler tous les aperçus et interrompt le lot si la bibliothèque change.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 42 Rust), `cargo check --manifest-path src-tauri/Cargo.toml --locked` avec WebKitGTK et trois passages de `node --test test/*.browser.cjs` réussis. Lot de 300 TXT, un SVG et un PDF absent, plus une restauration entre fichiers. Dialogue natif non testé.
+
+**Sur Mac** — Sélectionner plusieurs fichiers sur une bibliothèque temporaire, vérifier le bilan et le premier document ouvert, mesurer durée et mémoire avec de gros PDF et des documents Office.

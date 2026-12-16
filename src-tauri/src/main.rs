@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod connect;
 mod ecoledirecte;
+mod imports;
 mod library;
 mod office;
 mod profile;
@@ -99,23 +100,9 @@ mod ui {
                         .add_filter("Documents", office::EXTENSIONS)
                         .pick_files()
                     else {
-                        return Ok(json!([]));
+                        return Ok(Value::Null);
                     };
-                    let mut saved = vec![];
-                    for path in paths {
-                        // Convert without the library lock: LibreOffice can run for up
-                        // to 60 s and autosave must not wait behind it.
-                        let dir = locked()?.dir.clone();
-                        let mut item = office::import_file(&path, &dir.join("assets"))?;
-                        item["kind"] = json!("resource");
-                        item["parentId"] = args["parentId"].clone();
-                        let lib = locked()?;
-                        if lib.dir != dir {
-                            return Err("La bibliothèque a été restaurée pendant l’import".into());
-                        }
-                        saved.push(lib.call("save", item)?)
-                    }
-                    Ok(json!(saved))
+                    imports::batch(&lib, paths, &args["parentId"])
                 }
                 "profileExport" => {
                     let data = locked()?.call("profile.export", json!({}))?;
