@@ -38,13 +38,21 @@ fn engine(args: &[String]) -> Result<(), String> {
     if !matches!(lib.author.as_str(), "user" | "claude" | "codex") {
         return Err("--author vaut user, claude ou codex.".into());
     }
+    let lib = std::sync::Mutex::new(lib);
     for line in std::io::stdin().lines() {
         let line = line.map_err(|e| e.to_string())?;
         let reply = serde_json::from_str::<Value>(&line)
             .map_err(|_| "Requête JSON invalide.".to_owned())
-            .and_then(|v| lib.call(v["op"].as_str().unwrap_or_default(), v["args"].clone()));
+            .and_then(|v| {
+                let op = v["op"].as_str().unwrap_or_default();
+                if op == "officeCopy" {
+                    return imports::editable_copy(&lib, &v["args"]);
+                }
+                lib.lock().map_err(|_| "Bibliothèque indisponible.")?.call(op, v["args"].clone())
+            });
         println!("{}", json!(reply));
     }
+    drop(lib);
     drop(scratch);
     Ok(())
 }
@@ -96,6 +104,7 @@ mod ui {
                         lib.recover(&path)
                     }
                 }
+                "officeCopy" => imports::editable_copy(&lib, &args),
                 "import" => {
                     let Some(paths) = dialog
                         .add_filter("Documents", office::EXTENSIONS)

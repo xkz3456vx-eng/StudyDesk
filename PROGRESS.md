@@ -201,3 +201,11 @@ StudyDesk charge LibreOfficeKit dans un processus Rust dédié. Le script Apple 
 **Linux** — `npm run build`, `npm test` (21 Node, 44 Rust), deux parcours Chromium, `cargo check` Tauri et `bash -n` réussis. LibreOfficeKit 25.2.3.2 a réussi `libreoffice_round_trip` et `--check-writer`, y compris un contrôle dans un dossier déplacé sans variable de développement.
 
 **Sur Mac** — Le proxy Linux refuse le DMG (403). Vérifier `npm run installer`, les signatures, l’installation et la mise à jour sans affecter une autre copie de LibreOffice. Tester hors ligne sur une bibliothèque temporaire. Pas de notarisation. Vérifier les licences avant redistribution.
+
+## Modifier une copie dans StudyDesk
+
+Les ressources DOCX, ODT et RTF s’ouvrent en cours privé après vérification de leur empreinte et conversion par Writer. Le texte, les exposants et les tableaux simples sont modifiables. L’original reste accessible. Les images, révisions et styles avancés ne sont pas conservés fidèlement dans la copie.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 45 Rust), `cargo check` Tauri et trois parcours Chromium réussis, dont la correction d’un RTF avec exposant et le retour à l’original. `--check-writer` et les deux tests LibreOfficeKit passent. Les copies des trois formats sont modifiées puis réexportées en ODT et relues. Originaux identiques octet par octet.
+
+**Sur Mac** — Importer dans une bibliothèque temporaire, modifier une copie, rouvrir l’original et contrôler les tableaux et les formules après export dans un nouveau fichier.

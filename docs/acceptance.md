@@ -20,7 +20,7 @@ Un test unitaire seul ne vaut pas « Vérifié ». Les compléments Linux en fin
 | 6 | Exercice retrouvé par numéro et page | Non vérifié | Une recherche plein texte existe dans le lecteur PDF, mais elle n’a pas été essayée. Il n’y a pas d’index des exercices ni des pages imprimées | Indexer les pages et les numéros d’exercices |
 | 7 | Espace de travail lié à l’énoncé | Partiel | Exercice créé depuis une sélection PDF avec le lien « manuel · p. 1 ». Après correctif, l’énoncé capturé correspond à une sélection faite sur une ligne. Glisser sur plusieurs lignes et sélectionner jusqu’au bord des lignes ne sont pas revérifiés | Panneaux redimensionnables du §15 |
 | 8 | Rédiger une leçon complète | Partiel | Leçon avec texte accentué et équation KaTeX, enregistrée (version 5) | Fonctions manquantes du §10.2 |
-| 9 | Modifier un document importé | Non vérifié | Aperçu uniquement | Ajouter la création d’une copie modifiable |
+| 9 | Modifier un document importé | Partiel | Copie de DOCX, ODT et RTF sous Linux | Tester la fidélité de la copie dans le .app |
 | 10 | Graphique manuel | Partiel | Points A(1 ; 2) et B(3 ; 4) placés au clic, mode Construction | Segments, vecteurs, annotations à vérifier |
 | 11 | Graphique automatique | Vérifié | f(x) = x² − 3 tracée ; f(0) = −3, intégrale sur [0 ; 2] = −3,333, zéro 1,732 | Intersections, asymptotes, 3D |
 | 12 | Modifier une figure géométrique | Non vérifié | Construction éditable selon docs/maths.md | Essai dans le `.app` |
@@ -123,3 +123,7 @@ Liens locaux vérifiés. `npm run build`, `npm test` (21 Node, 42 Rust), les deu
 ### Moteur Writer intégré
 
 `npm run build`, `npm test` (21 Node, 44 Rust), deux parcours Chromium, `cargo check` Tauri et `bash -n` réussis. LibreOfficeKit 25.2.3.2 a réussi `libreoffice_round_trip` et `--check-writer`, y compris un contrôle dans un dossier déplacé sans variable de développement. Le parcours natif reste à vérifier sur Mac. Le proxy Linux refuse le DMG (403). Vérifier `npm run installer`, les signatures, l’installation et la mise à jour sans affecter une autre copie de LibreOffice. Tester hors ligne sur une bibliothèque temporaire. Pas de notarisation. Vérifier les licences avant redistribution.
+
+### Modifier une copie dans StudyDesk
+
+`npm run build`, `npm test` (21 Node, 45 Rust), `cargo check` Tauri et trois parcours Chromium réussis, dont la correction d’un RTF avec exposant et le retour à l’original. `--check-writer` et les deux tests LibreOfficeKit passent. Les copies des trois formats sont modifiées puis réexportées en ODT et relues. Originaux identiques octet par octet. Le parcours natif reste à vérifier sur Mac. Importer dans une bibliothèque temporaire, modifier une copie, rouvrir l’original et contrôler les tableaux et les formules après export dans un nouveau fichier.

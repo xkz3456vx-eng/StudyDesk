@@ -19,7 +19,9 @@ Le proxy Linux refuse le téléchargement du DMG (HTTP 403). La disponibilité d
 - **Ressources bureautiques**. Pour DOCX, ODT, RTF, PPTX et XLSX, StudyDesk demande un PDF à LibreOffice. Si la conversion échoue, l’original et un avertissement restent dans la bibliothèque. HEIC et SVG sont archivés sans rendu.
 - **Exporter le document**. Choisir l’extension `.html` pour conserver le rendu mathématique MathML sans dépendance de conversion. Avec Writer, choisir `.pdf`, `.docx` ou `.odt`. Ces trois sorties transforment un fragment HTML restreint en document Writer. Les titres, listes et tableaux sont transmis sans CSS ni URL. StudyDesk convertit le MathML de KaTeX en texte structuré avec indices et exposants, sans l’annotation source. Les fractions sont parenthésées, les lignes de matrices séparées et les racines indiquées par √. Une formule illisible est signalée entre crochets. Ce rendu statique peut simplifier les accents et les espacements. Vérifier la mise en page avant impression.
 
-L’importation d’un fichier Word crée une ressource consultable. L’édition native de ce fichier avec suivi des révisions, la fidélité des styles avancés, l’OCR et l’analyse automatique du manuel restent à développer.
+**Modifier une copie** ouvre un DOCX, ODT ou RTF archivé, y compris un ancien import. StudyDesk vérifie l’empreinte du fichier, convertit avec Writer puis filtre le HTML. La copie devient un cours privé, enregistré et versionné dans le même dossier. « Consulter l’original » revient à la ressource. L’export de la copie crée un nouveau document. Choisir un nouveau nom dans le dialogue de sauvegarde.
+
+Cette copie reprend le texte, les titres et les tableaux simples. Elle perd notamment les images, liens externes, mises en page complexes et objets incorporés. Un fichier sans texte exploitable peut être refusé. L’édition native de ce fichier avec suivi des révisions, la fidélité des styles avancés, l’OCR et l’analyse automatique du manuel restent à développer.
 
 ## Choix du moteur
 
@@ -42,7 +44,9 @@ bash scripts/install-office.sh
 export STUDYDESK_OFFICE_DIR=/workspace/.studydesk-tools/lo/usr/lib/libreoffice/program
 cargo build --manifest-path src-tauri/Cargo.toml --locked --no-default-features
 src-tauri/target/debug/studydesk --check-writer
-cargo test --manifest-path src-tauri/Cargo.toml --locked --no-default-features office:: -- --include-ignored
+cargo test --manifest-path src-tauri/Cargo.toml --locked --no-default-features -- --ignored libreoffice
+npm run build
+node --test test/writer.browser.cjs
 ```
 
 La variable est réservée au développement hors paquet. Les essais sous Linux avec LibreOfficeKit 25.2.3.2 comparent les originaux octet par octet et retrouvent le texte accentué et les formules dans les PDF issus des trois formats. Ils ne couvrent pas les macros, les documents protégés, les gros manuels ni les performances du Mac.

@@ -51,6 +51,59 @@ pub fn batch(
     Ok(json!({"count":count, "firstId":first_id, "failed":failed, "warnings":warnings}))
 }
 
+pub fn editable_copy(library: &Mutex<Library>, args: &Value) -> Result<Value, String> {
+    let locked = || library.lock().map_err(|_| "Bibliothèque indisponible.");
+    let source = |lib: &Library| -> Result<Value, String> {
+        if lib.author != "user" {
+            return Err("Copie réservée à l’élève.".into());
+        }
+        let doc = lib.call("read", json!({"id":args["id"]}))?;
+        if doc["kind"] != "resource" || doc["deleted"] != false || doc["version"] != args["version"]
+        {
+            return Err("Ressource indisponible ou modifiée. Rouvrez le document.".into());
+        }
+        Ok(doc)
+    };
+    let (dir, doc) = {
+        let lib = locked()?;
+        (lib.dir.clone(), source(&lib)?)
+    };
+    let name = doc["meta"]["asset"].as_str().ok_or("Original absent.")?;
+    if !crate::library::valid_asset(name)
+        || !matches!(
+            name.split_once('.').map(|(_, ext)| ext),
+            Some("docx" | "odt" | "rtf")
+        )
+    {
+        return Err("Seuls les fichiers Word, ODT et RTF sont modifiables.".into());
+    }
+    let path = dir.join("assets").join(name);
+    if !path.symlink_metadata().is_ok_and(|m| m.is_file())
+        || crate::library::digest(&path)? != name[..64]
+    {
+        return Err("Original absent ou altéré.".into());
+    }
+    let html = office::editable_html(&path)?;
+    let lib = locked()?;
+    if lib.dir != dir || source(&lib)?["meta"]["asset"] != name {
+        return Err("La bibliothèque a changé. Rouvrez la ressource.".into());
+    }
+    let title: String = doc["title"]
+        .as_str()
+        .unwrap_or_default()
+        .chars()
+        .take(250)
+        .collect();
+    let saved = lib.call(
+        "save",
+        json!({
+            "kind":"lesson", "title":format!("{title} — copie"), "parentId":doc["parentId"],
+            "content":html, "meta":{"private":true,"originalId":doc["id"]}
+        }),
+    )?;
+    Ok(saved["id"].clone())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -125,5 +178,97 @@ mod tests {
             library.lock().unwrap().call("list", json!({})).unwrap(),
             json!([])
         );
+    }
+
+    #[test]
+    fn copy_rejects_stale_and_altered_files() {
+        let root = tempfile::tempdir().unwrap();
+        let library = Mutex::new(Library::open(root.path()).unwrap());
+        let dir = library.lock().unwrap().dir.clone();
+        let assets = dir.join("assets");
+        fs::create_dir_all(&assets).unwrap();
+        let asset = format!("{}.odt", "a".repeat(64));
+        let item = json!({"meta":{"asset":asset}});
+        let doc = library
+            .lock()
+            .unwrap()
+            .call(
+                "save",
+                json!({"kind":"resource","title":"Test","meta":item["meta"]}),
+            )
+            .unwrap();
+        assert!(
+            editable_copy(&library, &json!({"id":doc["id"]}))
+                .unwrap_err()
+                .contains("modifiée")
+        );
+        fs::write(
+            dir.join("assets")
+                .join(doc["meta"]["asset"].as_str().unwrap()),
+            b"Partiel",
+        )
+        .unwrap();
+        assert!(
+            editable_copy(&library, &doc)
+                .unwrap_err()
+                .contains("altéré")
+        );
+    }
+
+    #[test]
+    #[ignore = "Nécessite le moteur LibreOfficeKit"]
+    fn libreoffice_edit_copy() {
+        let root = tempfile::tempdir().unwrap();
+        let library = Mutex::new(Library::open(root.path()).unwrap());
+        for ext in ["docx", "odt", "rtf"] {
+            let file = root.path().join(format!("Cours.{ext}"));
+            if ext == "rtf" {
+                fs::write(&file, r"{\rtf1\ansi Exemple de texte}").unwrap();
+            } else {
+                office::export_office(
+                    "<h1>Exemple</h1><p>École</p><table><tr><td>Valeur</td></tr></table>",
+                    &file,
+                )
+                .unwrap();
+            }
+            let original = fs::read(&file).unwrap();
+            let report = batch(&library, [file], &Value::Null).unwrap();
+            let doc = library
+                .lock()
+                .unwrap()
+                .call("read", json!({"id":report["firstId"]}))
+                .unwrap();
+            let id = editable_copy(&library, &doc).unwrap();
+            let lib = library.lock().unwrap();
+            let mut copy = lib.call("read", json!({"id":id})).unwrap();
+            let html = copy["content"].as_str().unwrap();
+            assert!(
+                html.contains("Exemple")
+                    && !html.contains("style=")
+                    && !html.contains("LibreOffice")
+            );
+            if ext != "rtf" {
+                assert!(
+                    html.contains("École") && html.contains("<table>") && html.contains("Valeur"),
+                    "{html}"
+                );
+            }
+            assert_eq!(copy["meta"]["originalId"], doc["id"]);
+            assert_eq!(copy["meta"]["private"], true);
+            copy["content"] = json!(format!("{html}<p>Correction</p>"));
+            let edited = lib.call("save", copy).unwrap();
+            let dest = root.path().join("Sortie.odt");
+            office::export_office(edited["content"].as_str().unwrap(), &dest).unwrap();
+            assert!(office::editable_html(&dest).unwrap().contains("Correction"));
+            assert_eq!(
+                fs::read(
+                    lib.dir
+                        .join("assets")
+                        .join(doc["meta"]["asset"].as_str().unwrap())
+                )
+                .unwrap(),
+                original
+            );
+        }
     }
 }

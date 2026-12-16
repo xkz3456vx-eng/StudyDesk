@@ -31,9 +31,9 @@ fn extension(path: &Path) -> String {
 }
 
 // Rebuild a restricted Writer input. The WebView must not pass CSS, URLs or scripts to soffice.
-fn writer_html(html: &str) -> String {
+fn clean_fragment(html: &str) -> String {
     let tags = "p h1 h2 h3 h4 h5 h6 div strong b i em u s sub sup pre code br hr blockquote ol ul li table thead tbody tr th td";
-    let safe = ammonia::Builder::default()
+    ammonia::Builder::default()
         .tags(tags.split_ascii_whitespace().collect())
         .generic_attributes(HashSet::new())
         .tag_attributes(HashMap::new())
@@ -44,7 +44,12 @@ fn writer_html(html: &str) -> String {
             .into(),
         )
         .link_rel(None)
-        .clean(html);
+        .clean(html)
+        .to_string()
+}
+
+fn writer_html(html: &str) -> String {
+    let safe = clean_fragment(html);
     format!(r#"<!doctype html><html><head><meta charset="utf-8"></head><body>{safe}</body></html>"#)
 }
 
@@ -85,10 +90,10 @@ fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
             return Err(io::Error::other("LibreOffice interrompu (limite de 60 s)."));
         }
     }
-    let expected: &[u8] = if format == "pdf" {
-        b"%PDF-"
-    } else {
-        b"PK\x03\x04"
+    let expected: &[u8] = match format {
+        "pdf" => b"%PDF-",
+        "html" => b"<!DOCTYPE html",
+        _ => b"PK\x03\x04",
     };
     let mut bytes = vec![0; expected.len()];
     if !output.symlink_metadata().is_ok_and(|s| s.is_file())
@@ -102,6 +107,26 @@ fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
     Ok(output)
 }
 
+pub fn editable_html(file: &Path) -> Result<String, String> {
+    let dir = TempDir::new().map_err(|_| "Dossier temporaire indisponible.")?;
+    let output = convert(dir.path(), file, "html").map_err(|e| e.to_string())?;
+    if output.metadata().map_err(|_| "Copie indisponible.")?.len() > 32_000_000 {
+        return Err("Copie trop volumineuse pour l’éditeur.".into());
+    }
+    let raw = fs::read_to_string(output).map_err(|_| "Le texte du document est illisible.")?;
+    let html = clean_fragment(&raw);
+    if html.encode_utf16().count() > 8_000_000 {
+        return Err("Copie trop volumineuse pour l’éditeur.".into());
+    }
+    let text = html2text::config::plain_no_decorate()
+        .string_from_read(html.as_bytes(), 8192)
+        .map_err(|_| "Texte illisible.")?;
+    if text.trim().is_empty() {
+        return Err("Writer n’a trouvé aucun texte modifiable.".into());
+    }
+    Ok(html)
+}
+
 pub fn check_writer() -> Result<(), String> {
     let work = TempDir::new().map_err(|_| "Dossier temporaire indisponible.")?;
     for format in ["docx", "odt", "pdf"] {
@@ -109,7 +134,7 @@ pub fn check_writer() -> Result<(), String> {
         export_office("<h1>StudyDesk</h1><p>Contrôle de la conversion.</p>", &path)?;
         if format != "pdf" {
             let item = import_file(&path, &work.path().join("assets"))?;
-            if !item["meta"]["pdf"].is_string() {
+            if !item["meta"]["pdf"].is_string() || !editable_html(&path)?.contains("StudyDesk") {
                 return Err("Échec du contrôle de réouverture Writer.".into());
             }
         }
