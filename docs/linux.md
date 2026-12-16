@@ -36,3 +36,15 @@ STUDYDESK_GTK_HOME="$test_home" scripts/run-gtk.sh src-tauri/target/debug/studyd
 ## Résultats
 
 La compilation C et le test JavaScript local ont réussi sous Xvfb avec GTK 3.24.49 et WebKitGTK 2.52.6. Ces contrôles valident le moteur Linux indépendamment des tests de l’application.
+
+## Contrôle du moteur dans le binaire Tauri
+
+Après les préparatifs ci-dessus, compiler les deux exécutables et lancer le contrôle sans ouvrir de fenêtre.
+
+```bash
+export STUDYDESK_OFFICE_DIR=/workspace/.studydesk-tools/lo/usr/lib/libreoffice/program
+cargo build --manifest-path src-tauri/Cargo.toml --locked
+src-tauri/target/debug/studydesk --check-writer
+```
+
+Le binaire principal dépend de WebKitGTK. Son voisin `studydesk-writer` charge uniquement les bibliothèques nécessaires à LibreOfficeKit. Une compilation sans la fonctionnalité desktop remplace le binaire de développement. Recompiler avant de lancer le bureau.

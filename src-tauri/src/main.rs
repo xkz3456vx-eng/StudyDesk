@@ -13,6 +13,7 @@ mod school;
 mod store;
 mod tutor;
 mod writer;
+mod writer_paths;
 mod writer_styles;
 use library::Library;
 use serde_json::{Value, json};
@@ -295,12 +296,6 @@ fn run_engine(args: &[String]) {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
-        Some("--writer") => {
-            let code = if writer::worker(&args[2..]).is_some() { 0 } else { 1 };
-            // Le document et le moteur sont déjà fermés. Dans ce processus
-            // dédié, éviter les finaliseurs globaux concurrents d’UNO.
-            unsafe { libc::_exit(code) }
-        }
         Some("--check-writer") => {
             if let Err(e) = office::check_writer() {
                 eprintln!("{e}");

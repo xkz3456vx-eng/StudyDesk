@@ -225,3 +225,11 @@ Le moteur reprend les polices proposées, les tailles, les couleurs, l’alignem
 **Linux** — `npm run build`, `npm test` (21 Node, 47 Rust), `cargo check` Tauri, quatre parcours Chromium et quatre tests LibreOfficeKit réussis. Poppler retrouve le texte centré, sa taille de 24 points et sa couleur en PDF et après réouverture des DOCX et ODT. Le navigateur vérifie la transmission du surlignage et de l’interligne.
 
 **Sur Mac** — Comparer les polices disponibles, les tableaux, le surlignage et l’interligne dans le .app puis dans les documents exportés. Une police absente peut être remplacée.
+
+## Séparer Writer de WebKit
+
+La réouverture des documents échouait avec les bibliothèques graphiques chargées dans le processus de conversion. Un petit exécutable Rust distinct charge LibreOfficeKit. Le script macOS l’ajoute et le signe dans le paquet.
+
+**Linux** — Compilation Tauri complète, `--check-writer` avec puis sans chemin de développement dans un dossier déplacé, `npm run build`, `npm test` (21 Node, 47 Rust), quatre tests LibreOfficeKit et quatre parcours Chromium réussis.
+
+**Sur Mac** — Contrôler les deux exécutables et le paquet imbriqué avec `npm run installer`, puis essayer les conversions hors ligne sans LibreOffice dans /Applications.
