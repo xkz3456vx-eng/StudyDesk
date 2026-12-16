@@ -34,7 +34,7 @@ StudyDesk AI est un espace de travail scolaire pour macOS, en français, destin�
 | `tutor.rs`, `src/Tutor.tsx` | Aperçu, consentement, aide guidée, observations et recommandations |
 | `imports.rs`, `src/officeMath.ts` | Import par lot et représentation statique des formules |
 | `ecoledirecte.rs`, `pronote.rs`, `school.rs` | Vie scolaire, lecture seule (protocole dans [docs/ecole.md](docs/ecole.md)) |
-| `office.rs`, `writer.rs`, `providers.rs` | Conversions LibreOfficeKit ; diagnostic des CLI |
+| `office.rs`, `writer.rs`, `writer_worker.rs`, `providers.rs` | Conversions LibreOfficeKit ; diagnostic des CLI |
 | `desktop/mcp.cjs`, `desktop/store.cjs` | Serveur MCP local en lecture seule (Node 24) pour les agents, outils `student_profile_*` |
 | `src/main.tsx`, `src/catalog.ts` | Coque, navigation (vues), bibliothèque |
 | `src/Editor.tsx`, `MathInput.tsx`, `mathPalette.ts` | Éditeur Tiptap, équations MathLive + palette de symboles |

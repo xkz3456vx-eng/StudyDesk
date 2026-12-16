@@ -44,12 +44,17 @@ lipo "$office/Contents/MacOS/soffice" -verify_arch arm64
 case "${1:-}" in
   dev)
     export STUDYDESK_OFFICE_DIR="$office/Contents/MacOS"
+    cargo build --manifest-path src-tauri/Cargo.toml --locked --bin studydesk-writer
     npx --no-install tauri dev
     ;;
   build)
+    cargo build --manifest-path src-tauri/Cargo.toml --locked --bin studydesk-writer --target aarch64-apple-darwin --release
     npx --no-install tauri build --target aarch64-apple-darwin --bundles app
     target="${CARGO_TARGET_DIR:-$PWD/src-tauri/target}"
     app="$target/aarch64-apple-darwin/release/bundle/macos/StudyDesk AI.app"
+    worker="$app/Contents/MacOS/studydesk-writer"
+    ditto "$target/aarch64-apple-darwin/release/studydesk-writer" "$worker"
+    codesign --force --sign - "$worker"
     helpers="$app/Contents/Helpers"
     mkdir -p "$helpers"
     ditto "$office" "$helpers/LibreOffice.app"

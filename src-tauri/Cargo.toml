@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 default-run = "studydesk"
 
+[[bin]]
+name = "studydesk-writer"
+path = "src/writer_worker.rs"
+
 [features]
 default= ["desktop"]
 desktop= ["dep:tauri", "dep:tauri-build", "dep:rfd"]
