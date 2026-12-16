@@ -145,3 +145,11 @@ Une session expirée interrompt aussi la lecture du détail des devoirs. Une ré
 **Linux** — `npm run build` et `npm test` réussis (20 Node, 38 Rust). Serveur local uniquement, TOTP, famille avec et sans enfant, expiration 520/521/525, refus sans relance. Aucune connexion réelle.
 
 **Sur Mac** — Seul l’élève peut essayer son compte, vérifier le Trousseau et contrôler le premier enfant affiché pour un compte famille.
+
+## Formules des exports Word, ODT et PDF
+
+Conversion du MathML en texte structuré avec indices et exposants. La formule interne reste intacte. Rendu statique simplifié pour les matrices et les accents.
+
+**Linux** — `npm run build` et `npm test` réussis (21 Node, 38 Rust). Test des 100 entrées de palette. Test ignoré `libreoffice_round_trip` réussi séparément avec LibreOffice 25.2.3.2 et pdftotext sur les trois formats.
+
+**Sur Mac** — Installer LibreOffice ARM64 si souhaité. Exporter une leçon avec fractions et matrices depuis le .app et contrôler la mise en page dans Writer et Aperçu.

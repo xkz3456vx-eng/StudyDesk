@@ -36,3 +36,25 @@ test('Les structures telles que MathLive les écrit restent affichables', () => 
     assert.doesNotThrow(() => render(latex.replaceAll('\\placeholder{}', '{a}')), latex)
   }
 })
+
+const { parseHTML } = require('linkedom')
+const { officeMath } = require('../src/officeMath.ts')
+
+function writer(latex) {
+  const { document } = parseHTML('<html><body></body></html>')
+  document.body.innerHTML = katex.renderToString(latex, { output: 'mathml', throwOnError: false })
+  return officeMath(document.body)
+}
+
+test('Writer reçoit la fraction, les racines, indices et exposants sans annotation', () => {
+  const result = writer('\\frac{x_1^2}{\\sqrt{9}}+\\pi')
+  assert.equal(result.innerHTML, '(x<sub>1</sub><sup>2</sup>) / (√(9))+π')
+  assert.equal(writer('\\binom{n}{k}').textContent, '((k parmi n))')
+  assert.equal(writer('\\inconnue').textContent, '[Formule illisible]')
+  for (const { symbols } of palette) {
+    for (const { insert, label } of symbols) {
+      const output = writer('y' + preview(insert).replaceAll('\\square', '1'))
+      assert.doesNotMatch(output.innerHTML, /\\|annotation|illisible/, label)
+    }
+  }
+})

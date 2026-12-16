@@ -281,7 +281,7 @@ mod tests {
         for extension in ["pdf", "docx", "odt"] {
             let path = dir.path().join(format!("Leçon numéro 1.{extension}"));
             export_office(
-                "<h1>Équations</h1><p>Bonjour <strong>StudyDesk</strong>.</p>",
+                "<h1>Équations</h1><p>Bonjour <strong>StudyDesk</strong>.</p><p>(1) / (2) + √(9) + x<sup>2</sup></p>",
                 &path,
             )
             .unwrap();
@@ -299,7 +299,8 @@ mod tests {
             assert!(out.status.success());
             let text = String::from_utf8(out.stdout).unwrap();
             assert!(
-                text.contains("Équations") && text.contains("Bonjour StudyDesk."),
+                text.contains("Équations") && text.contains("Bonjour StudyDesk.")
+                    && text.contains("(1) / (2) + √(9) + x") && !text.contains('\\'),
                 "{text}"
             );
         }

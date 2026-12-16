@@ -1,3 +1,4 @@
+import { officeMath } from './officeMath'
 import { useDraft } from './useDraft'
 import { lazy, Suspense, useState } from 'react'
 import { EditorContent, useEditor, type Editor as TipTap } from '@tiptap/react'
@@ -149,9 +150,7 @@ function exportDocument(doc: Item) {
     blockquote{margin:1em 0;white-space:pre-wrap;background:#f2f4fa;padding:1em}pre{white-space:pre-wrap}</style>
     <body>${title.outerHTML}${body.innerHTML}</body></html>`
   for (const equation of body.querySelectorAll<HTMLElement>('[data-latex]')) {
-    const code = document.createElement('code')
-    code.textContent = equation.dataset.latex ?? ''
-    equation.replaceWith(code)
+    equation.replaceWith(officeMath(equation))
   }
   return window.desk.call('exportHtml', {
     title: doc.title,
