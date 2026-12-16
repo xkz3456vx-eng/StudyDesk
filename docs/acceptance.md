@@ -127,3 +127,7 @@ Liens locaux vérifiés. `npm run build`, `npm test` (21 Node, 42 Rust), les deu
 ### Modifier une copie dans StudyDesk
 
 `npm run build`, `npm test` (21 Node, 45 Rust), `cargo check` Tauri et trois parcours Chromium réussis, dont la correction d’un RTF avec exposant et le retour à l’original. `--check-writer` et les deux tests LibreOfficeKit passent. Les copies des trois formats sont modifiées puis réexportées en ODT et relues. Originaux identiques octet par octet. Le parcours natif reste à vérifier sur Mac. Importer dans une bibliothèque temporaire, modifier une copie, rouvrir l’original et contrôler les tableaux et les formules après export dans un nouveau fichier.
+
+### Mise en page et aperçu paginé Writer
+
+`npm run build`, `npm test` (21 Node, 46 Rust), quatre parcours Chromium et trois tests LibreOfficeKit réussis. Vérification visuelle de l’aperçu à 860 × 590. Poppler retrouve le format A4 paysage, deux colonnes et les champs actualisés sur chaque page après conversion des trois formats. Le parcours natif reste à vérifier sur Mac. Dans une bibliothèque temporaire, tester zoom, fermeture par Échap, pagination et impression via Aperçu. Comparer les polices et les sauts de page sur Mac. Le contrôle automatique du paquet reste à exécuter.

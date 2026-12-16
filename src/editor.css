@@ -389,3 +389,50 @@
     border-bottom-color: Highlight;
   }
 }
+
+.sd-editor .sd-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0 0 12px;
+  padding: 14px;
+  font-size: 13px;
+  background: var(--panel);
+}
+.sd-layout label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sd-layout label:has(input:not([type])) {
+  flex: 1 1 280px;
+  white-space: nowrap;
+}
+.sd-editor .sd-layout :is(select, input:not([type])) {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--panel);
+}
+.sd-editor .sd-layout input:not([type]) {
+  flex: 1;
+}
+.sd-editor dialog.sd-writer-preview {
+  width: min(940px, 94vw);
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px;
+  color: var(--text);
+}
+.sd-writer-preview::backdrop {
+  background: #10152088;
+}
+.sd-editor .sd-writer-preview .sd-reader-body {
+  max-height: 76vh;
+}

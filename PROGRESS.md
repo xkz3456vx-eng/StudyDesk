@@ -209,3 +209,11 @@ Les ressources DOCX, ODT et RTF s’ouvrent en cours privé après vérification
 **Linux** — `npm run build`, `npm test` (21 Node, 45 Rust), `cargo check` Tauri et trois parcours Chromium réussis, dont la correction d’un RTF avec exposant et le retour à l’original. `--check-writer` et les deux tests LibreOfficeKit passent. Les copies des trois formats sont modifiées puis réexportées en ODT et relues. Originaux identiques octet par octet.
 
 **Sur Mac** — Importer dans une bibliothèque temporaire, modifier une copie, rouvrir l’original et contrôler les tableaux et les formules après export dans un nouveau fichier.
+
+## Mise en page et aperçu paginé Writer
+
+Réglages A4 enregistrés avec le document, orientation, marges, une à trois colonnes, en-tête, pied de page et numérotation. Writer génère le PDF local de l’aperçu avec la même mise en page que l’export. L’éditeur garde un flux continu. Les fichiers Word peuvent être repaginés par le logiciel de lecture.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 46 Rust), quatre parcours Chromium et trois tests LibreOfficeKit réussis. Vérification visuelle de l’aperçu à 860 × 590. Poppler retrouve le format A4 paysage, deux colonnes et les champs actualisés sur chaque page après conversion des trois formats.
+
+**Sur Mac** — Dans une bibliothèque temporaire, tester zoom, fermeture par Échap, pagination et impression via Aperçu. Comparer les polices et les sauts de page sur Mac. Le contrôle automatique du paquet reste à exécuter.

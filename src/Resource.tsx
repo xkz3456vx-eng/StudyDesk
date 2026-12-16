@@ -19,7 +19,7 @@ type Props = {
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, '').toLowerCase()
 const loadPdf = () => import('pdfjs-dist/legacy/build/pdf.mjs')
 
-function PdfPage({
+export function PdfPage({
   pdf,
   number,
   scale,

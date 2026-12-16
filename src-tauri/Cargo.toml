@@ -39,5 +39,6 @@ rand = "0.8"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
 libloading = "0.9"
 libc = "0.2"
+quick-xml = "0.42"
 [profile.dev]
 debug=0

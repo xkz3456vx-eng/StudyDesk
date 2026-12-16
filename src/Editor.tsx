@@ -1,4 +1,5 @@
 import { RequestForm, Tutor } from './Tutor'
+import { PageSettings } from './PageSettings'
 import { officeMath } from './officeMath'
 import { useDraft } from './useDraft'
 import { lazy, Suspense, useState } from 'react'
@@ -22,6 +23,8 @@ import {
   Check,
   Clock,
   Download,
+  FileSearch,
+  PanelsTopLeft,
   Highlighter,
   History,
   Italic,
@@ -53,6 +56,7 @@ type Props = {
 const mathOptions = { trust: false, maxExpand: 500, maxSize: 20 }
 // Éditeur visuel chargé à la demande : l'utilisateur ne voit jamais de code.
 const MathInput = lazy(() => import('./MathInput'))
+const WriterPreview = lazy(() => import('./WriterPreview'))
 const internal = '#item/'
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e || 'Opération impossible.'))
 
@@ -137,7 +141,7 @@ function renderDocument(html: string) {
   return box
 }
 
-function exportDocument(doc: Item) {
+function exportData(doc: Item) {
   const title = document.createElement('h1')
   title.textContent = doc.title
   const body = renderDocument(doc.content)
@@ -155,11 +159,12 @@ function exportDocument(doc: Item) {
   for (const equation of body.querySelectorAll<HTMLElement>('[data-latex]')) {
     equation.replaceWith(officeMath(equation))
   }
-  return window.desk.call('exportHtml', {
+  return {
+    layout: doc.meta.layout,
     title: doc.title,
     html,
     officeHtml: title.outerHTML + body.innerHTML,
-  })
+  }
 }
 
 function Tool({
@@ -394,6 +399,8 @@ function replaceMatches(ed: TipTap, find: string, text: string) {
 
 export default function Editor({ item, items, onSave, onOpen }: Props) {
   const { draft, doc, edit, flush, failure, status } = useDraft(item, onSave)
+  const [settings, setSettings] = useState(false)
+  const [pdfPreview, setPreview] = useState<Promise<string>>()
   const [pane, setPane] = useState<Pane | null>(null)
   const [notice, setNotice] = useState('')
   const [formula, setFormula] = useState<{ latex: string; block: boolean; pos?: number }>({
@@ -639,6 +646,19 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
           {status === 'Enregistré' && <Check size={14} />}
           {status}
         </span>
+        <Tool icon={PanelsTopLeft} label="Mise en page" active={settings} run={() => setSettings(!settings)} />
+        <Tool icon={FileSearch} label="Aperçu PDF" run={async () => {
+          if (!(await flush())) return
+          try {
+            const { officeHtml, layout } = exportData(doc.current)
+            const request = window.desk.call('officePreview', { officeHtml, layout })
+            // Le chargement du lecteur peut se terminer après une erreur du moteur.
+            void request.catch(() => {})
+            setPreview(request)
+          } catch (e) {
+            setNotice(message(e))
+          }
+        }} />
         <Tool icon={History} label="Historique des versions" run={history} />
         <Tool
           icon={Download}
@@ -646,13 +666,21 @@ export default function Editor({ item, items, onSave, onOpen }: Props) {
           run={async () => {
             if (!(await flush())) return
             try {
-              if (await exportDocument(doc.current)) setNotice('Document exporté.')
+              if (await window.desk.call('exportHtml', exportData(doc.current))) setNotice('Document exporté.')
             } catch (e) {
               setNotice(message(e))
             }
           }}
         />
       </div>
+      {settings && (
+        <PageSettings value={draft.meta.layout} change={(layout) => edit({ meta: { ...doc.current.meta, layout } })} />
+      )}
+      {pdfPreview && (
+        <Suspense fallback={<p role="status">Ouverture de l’aperçu…</p>}>
+          <WriterPreview request={pdfPreview} close={() => setPreview(undefined)} />
+        </Suspense>
+      )}
       <Toolbar ed={ed} open={open} />
       {failure && (
         <div className="sd-alert" role="alert">

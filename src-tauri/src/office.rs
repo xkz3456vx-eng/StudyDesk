@@ -93,6 +93,7 @@ fn convert(dir: &Path, file: &Path, format: &str) -> io::Result<PathBuf> {
     let expected: &[u8] = match format {
         "pdf" => b"%PDF-",
         "html" => b"<!DOCTYPE html",
+        "fodt" => b"<?xml",
         _ => b"PK\x03\x04",
     };
     let mut bytes = vec![0; expected.len()];
@@ -143,7 +144,29 @@ pub fn check_writer() -> Result<(), String> {
 }
 
 pub fn export_office(html: &str, dest: &Path) -> Result<(), String> {
-    fn export(html: &str, dest: &Path) -> io::Result<()> {
+    export_document(&json!({"officeHtml":html}), dest)
+}
+
+pub fn preview(args: &Value) -> Result<Value, String> {
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    let temp = TempDir::new().map_err(|_| "Dossier temporaire indisponible.")?;
+    let pdf = temp.path().join("aperçu.pdf");
+    export_document(args, &pdf)?;
+    if pdf.metadata().map_err(|_| "Aperçu indisponible.")?.len() > 16_000_000 {
+        return Err("Aperçu trop volumineux. Exportez le PDF pour l’ouvrir.".into());
+    }
+    let bytes = fs::read(pdf).map_err(|_| "Aperçu illisible.")?;
+    Ok(Value::String(STANDARD.encode(bytes)))
+}
+
+pub fn export_document(args: &Value, dest: &Path) -> Result<(), String> {
+    let html = args["officeHtml"].as_str().ok_or("Document invalide.")?;
+    let layout = if args["layout"].is_null() {
+        crate::layout::Layout::default()
+    } else {
+        serde_json::from_value(args["layout"].clone()).map_err(|_| "Mise en page invalide.")?
+    };
+    fn export(html: &str, dest: &Path, layout: &crate::layout::Layout) -> io::Result<()> {
         let format = extension(dest);
         if !dest.is_absolute() || !matches!(format.as_str(), "docx" | "odt" | "pdf") {
             return Err(io::Error::other(
@@ -156,7 +179,13 @@ pub fn export_office(html: &str, dest: &Path) -> Result<(), String> {
         let dir = TempDir::new()?;
         let file = dir.path().join("document.html");
         fs::write(&file, writer_html(html))?;
-        let output = convert(dir.path(), &file, &format)?;
+        let flat = convert(dir.path(), &file, "fodt")?;
+        if flat.metadata()?.len() > 96_000_000 {
+            return Err(io::Error::other("Document Writer trop volumineux."));
+        }
+        let styled = layout.render(&fs::read_to_string(&flat)?)?;
+        fs::write(&flat, styled)?;
+        let output = convert(dir.path(), &flat, &format)?;
         let mut stage = NamedTempFile::new_in(
             dest.parent()
                 .ok_or_else(|| io::Error::other("Dossier inconnu."))?,
@@ -166,7 +195,7 @@ pub fn export_office(html: &str, dest: &Path) -> Result<(), String> {
         stage.persist(dest)?;
         Ok(())
     }
-    export(html, dest).map_err(|e| e.to_string())
+    export(html, dest, &layout).map_err(|e| e.to_string())
 }
 
 // Stream manuals in chunks; publish the complete file under the hash without clobbering.
@@ -335,6 +364,72 @@ mod tests {
                     && !text.contains('\\'),
                 "{text}"
             );
+        }
+    }
+    #[test]
+    #[ignore = "Nécessite LibreOfficeKit et Poppler"]
+    fn libreoffice_pages() {
+        let temp = TempDir::new().unwrap();
+        let args = json!({"officeHtml":"<p>Document de test</p>".repeat(85),
+                "layout":{"header":"Étude & cours","footer":"Révision","numbers":true,"landscape":true,"columns":2,"margin":25}});
+        for ext in ["pdf", "odt", "docx"] {
+            let path = temp.path().join(format!("document.{ext}"));
+            export_document(&args, &path).unwrap();
+            let work = TempDir::new().unwrap();
+            let pdf = if ext == "pdf" {
+                path
+            } else {
+                convert(work.path(), &path, "pdf").unwrap()
+            };
+            let info = std::process::Command::new("pdfinfo")
+                .arg(&pdf)
+                .env("LC_ALL", "C")
+                .output()
+                .unwrap();
+            let info = String::from_utf8(info.stdout).unwrap();
+            let size = info
+                .lines()
+                .find(|line| line.starts_with("Page size:"))
+                .unwrap();
+            assert!(
+                size.contains("A4")
+                    && size
+                        .split_whitespace()
+                        .nth(2)
+                        .unwrap()
+                        .parse::<f32>()
+                        .unwrap()
+                        > 840.0,
+                "{size}"
+            );
+            let output = std::process::Command::new("pdftotext")
+                .arg("-layout")
+                .arg(pdf)
+                .arg("-")
+                .output()
+                .unwrap();
+            let text = String::from_utf8(output.stdout).unwrap();
+            let pages: Vec<_> = text
+                .split('\u{c}')
+                .filter(|p| !p.trim().is_empty())
+                .collect();
+            assert!(pages.len() > 1);
+            assert!(
+                pages[0]
+                    .lines()
+                    .any(|line| line.matches("Document de test").count() == 2),
+                "{ext} {}",
+                pages[0]
+            );
+            for (i, page) in pages.iter().enumerate() {
+                let page = page.split_whitespace().collect::<Vec<_>>().join(" ");
+                assert!(
+                    page.contains("Étude & cours")
+                        && page.contains("Révision")
+                        && page.contains(&format!("{} / {}", i + 1, pages.len())),
+                    "{ext} {page}"
+                );
+            }
         }
     }
 }

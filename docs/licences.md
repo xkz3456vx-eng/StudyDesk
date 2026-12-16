@@ -9,7 +9,7 @@ Inventaire initial des dépendances directes, à partir de `package-lock.json` e
 | PDF.js, mathjs | Apache-2.0 |
 | DOMPurify | MPL-2.0 ou Apache-2.0 |
 | lucide-react | ISC, vérifier également les notices des pictogrammes dérivés |
-| rfd, rusqlite, html2text | MIT |
+| rfd, rusqlite, html2text, quick-xml | MIT |
 | Tauri, uuid, chrono, serde, serde_json, sha2, tempfile, semver, wait-timeout, url, ammonia, ureq, keyring, aes, md-5, flate2, hex, base64, rsa, rand, image | MIT ou Apache-2.0 |
 | libloading | ISC |
 | libc | MIT ou Apache-2.0 |

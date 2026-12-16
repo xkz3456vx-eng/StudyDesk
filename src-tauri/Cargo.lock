@@ -3494,6 +3494,7 @@ dependencies = [
  "libc",
  "libloading",
  "md-5",
+ "quick-xml",
  "rand",
  "rfd",
  "rqrr",
