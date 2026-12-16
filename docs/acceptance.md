@@ -1,6 +1,6 @@
 # Matrice des 44 scénarios d’acceptation (§38)
 
-État au 15/12/2026, sur MacBook Apple Silicon (macOS 27.2.1, arm64), avec le `.app` de version 0.1.0 non signé.
+État initial au 15/12/2026, sur MacBook Apple Silicon (macOS 27.2.1, arm64), avec le `.app` de version 0.1.0 non signé.
 
 Légende :
 - **Vérifié** : exécuté dans le `.app`, résultat contrôlé, y compris en base.
@@ -8,7 +8,7 @@ Légende :
 - **Non vérifié** : du code existe, mais aucun essai ne l’a exercé sur Mac.
 - **Non implémenté** : rien de livré.
 
-Un test unitaire seul ne vaut pas « Vérifié ».
+Un test unitaire seul ne vaut pas « Vérifié ». Les compléments Linux en fin de fichier distinguent les essais du moteur, de Chromium et de LibreOffice des essais natifs sur Mac.
 
 | # | Scénario | État | Preuve ou constat | Prochaine action |
 |---|---|---|---|---|
@@ -48,14 +48,14 @@ Un test unitaire seul ne vaut pas « Vérifié ».
 | 34 | Deux agents en parallèle | Non implémenté | — | — |
 | 35 | Empêcher les conflits de modification | Partiel | Contrôle de version optimiste dans le moteur (test Rust `concurrent_edit_requires_current_version`) | Verrous de tâches entre agents |
 | 36 | Alimenter le graphe de connaissances | Non implémenté | — | — |
-| 37 | Profil pédagogique mis à jour | Non implémenté | — | — |
-| 38 | Modifier ou supprimer les observations | Non implémenté | — | — |
-| 39 | Exporter les documents | Non vérifié | Export HTML et SVG présent dans le code, non essayé dans le `.app` ; DOCX, ODT et PDF demandent LibreOffice | Essai d’export dans le `.app` |
+| 37 | Profil pédagogique mis à jour | Partiel | Observations issues de travaux distincts après confirmation dans Chromium | Tester la consolidation dans le .app |
+| 38 | Modifier ou supprimer les observations | Partiel | Édition et oubli du profil exercés, voir 89 et 90 | Vérifier le parcours natif |
+| 39 | Exporter les documents | Partiel | Conversion Writer et lecture des PDF sous Linux, voir les essais complémentaires | Essai sur Mac avec LibreOffice ARM64 |
 | 40 | Sauvegarder et restaurer la bibliothèque | Vérifié | Sauvegarde : 7 éléments, PDF original, manifeste SHA-256. Restauration dans une nouvelle bibliothèque (UUID), `integrity_check` ok, ancienne bibliothèque conservée. Après redémarrage, l’application rouvre la bibliothèque restaurée avec 9 éléments et le PDF | Restauration d’une sauvegarde altérée dans le `.app` |
 | 41 | Redémarrer sans perte | Partiel | Saisie suivie de ⌘Q immédiat : la phrase est en base (défaut corrigé, voir TESTING.md). Données présentes après plusieurs redémarrages. « Quitter » du Dock : essai non concluant | Refaire l’essai du Dock et de la fermeture de session |
 | 42 | Fonctionnement hors connexion | Non vérifié | Voir 16 | Essai réseau coupé |
 | 43 | Performances Apple Silicon | Non mesuré | `.app` de 16,5 Mo, compilation release en 54 s ; aucune mesure d’exécution | Mesures de démarrage, de mémoire et d’un gros PDF |
-| 44 | Isolation et permissions des agents | Partiel | Serveur MCP en lecture seule avec accord par UUID (tests Node) ; aucun agent opérationnel | Audit des capacités Tauri et des permissions des CLI |
+| 44 | Isolation et permissions des agents | Partiel | MCP limité par UUID, consentement par envoi et contrôle du routage privé | Vérifier les permissions effectives des CLI sur Mac |
 
 ## Scénarios 45 à 80 (directives V7 et V7.1)
 
@@ -115,3 +115,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 ### Import par lot et bilan des échecs
 
 `npm run build`, `npm test` (21 Node, 42 Rust), `cargo check --manifest-path src-tauri/Cargo.toml --locked` avec WebKitGTK et trois passages de `node --test test/*.browser.cjs` réussis. Lot de 300 TXT, un SVG et un PDF absent, plus une restauration entre fichiers. Dialogue natif non testé. Le parcours natif reste à vérifier sur Mac. Sélectionner plusieurs fichiers sur une bibliothèque temporaire, vérifier le bilan et le premier document ouvert, mesurer durée et mémoire avec de gros PDF et des documents Office.
+
+### Guide de prise en main et documentation de reprise
+
+Liens locaux vérifiés. `npm run build`, `npm test` (21 Node, 42 Rust), les deux parcours Chromium et `libreoffice_round_trip` réussis. La démonstration Pronote reste bloquée par le proxy. Le parcours natif reste à vérifier sur Mac. Reprendre le guide dans une bibliothèque temporaire, vérifier installation, Trousseau, rendu et parcours réels. Décisions ouvertes dans `DECISIONS.md`.
