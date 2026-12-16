@@ -1,6 +1,6 @@
 # Point de reprise 0.1.0
 
-Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est local, sans commit ni push. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
+Le dépôt xkz3456vx-eng/StudyDesk était vide à l’arrivée. Le travail est publié sur GitHub depuis le 16/12/2026 ; les notes de reprise pour les agents sont dans AGENTS.md. La cible finale figure dans SPECIFICATIONS.md, et ce projet reste un chantier de développement. La matrice des 44 scénarios se trouve dans [docs/acceptance.md](docs/acceptance.md).
 
 ## Vie scolaire : École Directe et Pronote en direct, 16/12/2026
 
