@@ -26,7 +26,7 @@ fn stub(responses: Vec<(&'static str, String)>) -> (String, Arc<Mutex<Vec<String
             }
             let mut payload = vec![0; length];
             reader.read_exact(&mut payload).unwrap();
-            log.lock().unwrap().push(head + &String::from_utf8_lossy(&payload));
+            log.lock().unwrap().push(head + "\r\n" + &String::from_utf8_lossy(&payload));
             let mut out = stream;
             let _ = write!(out, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\n{extra}connection: close\r\n\r\n{body}", body.len());
         }
@@ -103,4 +103,77 @@ fn refused_password_is_not_retried() {
     assert!(e.contains("refusé") && !e.contains("mauvais-mdp"));
     std::thread::sleep(std::time::Duration::from_millis(100));
     assert_eq!(seen.lock().unwrap().len(), 2, "une seule tentative");
+}
+
+#[test]
+fn totp_waits_for_student_then_uses_fresh_gtk_and_family_child() {
+    let family = json!({"code":200,"data":{"accounts":[
+        {"id":1,"typeCompte":"E"},
+        {"main":true,"id":2,"typeCompte":"F","nomEtablissement":"Collège",
+         "profile":{"eleves":[{"id":7,"prenom":"Camille","classe":{"libelle":"3e"}},{"id":8}]}}
+    ]}});
+    let (base, seen) = stub(vec![
+        ("set-cookie: GTK=avant\r\n", "".into()),
+        ("2fa-token: exemple\r\n", json!({"code":250,"data":{"totp":true}}).to_string()),
+        ("set-cookie: GTK=apres\r\n", "".into()),
+        ("x-token: exemple\r\n", family.to_string()),
+        ("", json!({"code":200,"data":{"notes":[]}}).to_string()),
+    ]);
+    let mut ed = Ed::new(&base);
+    assert!(matches!(ed.login("", "", &[]), Ok(Login::Totp)));
+    assert_eq!(seen.lock().unwrap().len(), 2);
+    let code = format!("{:06}", rand::random::<u32>() % 1_000_000);
+    let Login::Connected { student_id, student } = ed.totp("", "", &code).unwrap() else { panic!() };
+    assert_eq!(student_id, 7);
+    assert_eq!(student, json!({"name":"Camille","classe":"3e","school":"Collège"}));
+    ed.grades(student_id).unwrap();
+    let requests = seen.lock().unwrap();
+    assert_eq!(requests.len(), 5);
+    assert!(requests[2].starts_with("GET /v3/login.awp?gtk=1"));
+    assert!(requests[3].contains("x-gtk: apres") && requests[3].contains("2fa-token: exemple"));
+    let body = requests[3].split_once("\r\n\r\n").unwrap().1;
+    let (_, data) = url::form_urlencoded::parse(body.as_bytes()).next().unwrap();
+    let payload: Value = serde_json::from_str(&data).unwrap();
+    assert!(payload["fa"] == json!([{"cn":"","cv":code}]));
+    assert!(requests[4].contains("/eleves/7/notes.awp") && !requests[4].contains(&code));
+}
+
+#[test]
+fn family_needs_an_associated_child() {
+    let (base, _) = stub(vec![
+        ("", "".into()),
+        ("x-token: exemple\r\n", json!({"code":200,"data":{"accounts":[
+            {"typeCompte":"F","profile":{"eleves":[]}}
+        ]}}).to_string()),
+    ]);
+    let error = Ed::new(&base).login("", "", &[]).err().unwrap();
+    assert!(error.contains("élève associé"));
+}
+
+#[test]
+fn expired_session_stops_even_during_homework_details() {
+    for code in [520, 521, 525] {
+        let day = today();
+        let (base, seen) = stub(vec![
+            ("", json!({"code":200,"data":{(day.to_string()):[{"idDevoir":1}]}}).to_string()),
+            ("", json!({"code":code,"message":"texte externe"}).to_string()),
+            ("", "{}".into()),
+        ]);
+        let mut ed = Ed::new(&base);
+        ed.token = Some("exemple".into());
+        let error = ed.homework(7, day, 2).unwrap_err();
+        assert!(error.contains("expiré") && !error.contains("externe"));
+        assert_eq!(seen.lock().unwrap().len(), 2);
+    }
+}
+
+#[test]
+fn incomplete_login_and_refused_answer_stop_immediately() {
+    let (base, _) = stub(vec![("", "".into()), ("", r#"{"code":200,"data":{}}"#.into())]);
+    assert!(Ed::new(&base).login("", "", &[]).err().unwrap().contains("jeton absent"));
+    let (base, seen) = stub(vec![("", r#"{"code":505,"data":{"cn":"x","cv":"y"}}"#.into()), ("", "".into())]);
+    let mut fa = vec![];
+    assert!(Ed::new(&base).answer("", "", &mut fa, "").is_err());
+    assert!(fa.is_empty());
+    assert_eq!(seen.lock().unwrap().len(), 1);
 }

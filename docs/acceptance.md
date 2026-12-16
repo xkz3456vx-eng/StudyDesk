@@ -91,3 +91,7 @@ Le 16/12/2026, le `.app` lancé par `open --env STUDYDESK_LIBRARY=…` sur une b
 ### Pronote et messages d’erreur
 
 `npm run build` et `npm test` réussis, y compris le test de non-divulgation. `pronote_demo` lancé, échec dès l’ouverture de la page, proxy HTTP 403. Connexion réelle non vérifiée. Le parcours natif reste à vérifier sur Mac. Relancer `cargo test --manifest-path src-tauri/Cargo.toml --no-default-features -- --ignored pronote_demo` avec accès réseau. Vérifier ensuite QR et Trousseau dans le .app sur bibliothèque temporaire.
+
+### École Directe en lecture seule
+
+`npm run build` et `npm test` réussis (20 Node, 38 Rust). Serveur local uniquement, TOTP, famille avec et sans enfant, expiration 520/521/525, refus sans relance. Aucune connexion réelle. Le parcours natif reste à vérifier sur Mac. Seul l’élève peut essayer son compte, vérifier le Trousseau et contrôler le premier enfant affiché pour un compte famille.
