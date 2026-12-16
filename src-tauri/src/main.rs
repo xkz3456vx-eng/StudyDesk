@@ -13,6 +13,7 @@ mod school;
 mod store;
 mod tutor;
 mod writer;
+mod writer_styles;
 use library::Library;
 use serde_json::{Value, json};
 

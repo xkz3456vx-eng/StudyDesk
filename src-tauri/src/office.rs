@@ -30,10 +30,10 @@ fn extension(path: &Path) -> String {
         .to_ascii_lowercase()
 }
 
-// Rebuild a restricted Writer input. The WebView must not pass CSS, URLs or scripts to soffice.
-fn clean_fragment(html: &str) -> String {
+fn clean_fragment(html: &str, export: bool) -> String {
     let tags = "p h1 h2 h3 h4 h5 h6 div strong b i em u s sub sup pre code br hr blockquote ol ul li table thead tbody tr th td";
-    ammonia::Builder::default()
+    let mut builder = ammonia::Builder::default();
+    builder
         .tags(tags.split_ascii_whitespace().collect())
         .generic_attributes(HashSet::new())
         .tag_attributes(HashMap::new())
@@ -43,13 +43,21 @@ fn clean_fragment(html: &str) -> String {
             ]
             .into(),
         )
-        .link_rel(None)
-        .clean(html)
-        .to_string()
+        .link_rel(None);
+    if export {
+        builder
+            .add_tags(["span"])
+            .add_generic_attributes(["style"])
+            .add_tag_attributes("td", ["colspan", "rowspan"])
+            .add_tag_attributes("th", ["colspan", "rowspan"])
+            .attribute_filter(crate::writer_styles::filter);
+    }
+    builder.clean(html).to_string()
 }
 
 fn writer_html(html: &str) -> String {
-    let safe = clean_fragment(html);
+    let safe =
+        clean_fragment(html, true).replace("<table>", r#"<table border="1" cellpadding="4">"#);
     format!(r#"<!doctype html><html><head><meta charset="utf-8"></head><body>{safe}</body></html>"#)
 }
 
@@ -115,7 +123,7 @@ pub fn editable_html(file: &Path) -> Result<String, String> {
         return Err("Copie trop volumineuse pour l’éditeur.".into());
     }
     let raw = fs::read_to_string(output).map_err(|_| "Le texte du document est illisible.")?;
-    let html = clean_fragment(&raw);
+    let html = clean_fragment(&raw, false);
     if html.encode_utf16().count() > 8_000_000 {
         return Err("Copie trop volumineuse pour l’éditeur.".into());
     }
@@ -430,6 +438,58 @@ mod tests {
                     "{ext} {page}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn writer_reconstructs_only_supported_styles() {
+        let input = r##"<p style="text-align:center;line-height:1.5;background:url(file:///test)">
+            <span style="font-family:'Times New Roman';color:rgb(35, 95, 173);font-size:24pt;background-color:#fee856">Exemple</span>
+            <span style="font-family:attr(test);color:var(--test);background-color:url(test);font-size:255pt">Suite</span>
+            </p><table><tr><td colspan="3" rowspan="9999">Cellule</td></tr></table>"##;
+        let html = writer_html(input);
+        assert!(html.contains("text-align:center;line-height:150%;"));
+        assert!(html.contains(
+            "font-family:Times New Roman;color:#235fad;font-size:24pt;background-color:#fee856;"
+        ));
+        assert!(html.contains("colspan=\"3\"") && !html.contains("rowspan"));
+        assert!(!html.contains("test") && !html.contains("255pt"));
+        assert!(!clean_fragment(input, false).contains("style="));
+    }
+
+    #[test]
+    #[ignore = "Nécessite LibreOfficeKit et pdftohtml"]
+    fn libreoffice_styles() {
+        let temp = TempDir::new().unwrap();
+        for ext in ["pdf", "docx", "odt"] {
+            let path = temp.path().join(format!("document.{ext}"));
+            export_office(r#"<p style="text-align:center"><span style="font-family:Arial;font-size:24pt;color:rgb(35, 95, 173)">Exemple</span></p>"#,&path).unwrap();
+            let work = TempDir::new().unwrap();
+            let pdf = if ext == "pdf" {
+                path
+            } else {
+                convert(work.path(), &path, "pdf").unwrap()
+            };
+            let output = std::process::Command::new("pdftohtml")
+                .args(["-xml", "-stdout", "-zoom", "1"])
+                .arg(pdf)
+                .output()
+                .unwrap();
+            let xml = String::from_utf8(output.stdout).unwrap();
+            assert!(
+                xml.contains("Exemple") && xml.contains("#235fad") && xml.contains("size=\"24\""),
+                "{ext} {xml}"
+            );
+            let left = xml
+                .split("left=\"")
+                .nth(2)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap()
+                .parse::<u32>()
+                .unwrap();
+            assert!((220..=280).contains(&left), "{ext} {xml}");
         }
     }
 }

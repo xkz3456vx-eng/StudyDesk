@@ -217,3 +217,11 @@ Réglages A4 enregistrés avec le document, orientation, marges, une à trois co
 **Linux** — `npm run build`, `npm test` (21 Node, 46 Rust), quatre parcours Chromium et trois tests LibreOfficeKit réussis. Vérification visuelle de l’aperçu à 860 × 590. Poppler retrouve le format A4 paysage, deux colonnes et les champs actualisés sur chaque page après conversion des trois formats.
 
 **Sur Mac** — Dans une bibliothèque temporaire, tester zoom, fermeture par Échap, pagination et impression via Aperçu. Comparer les polices et les sauts de page sur Mac. Le contrôle automatique du paquet reste à exécuter.
+
+## Styles du texte dans les exports Writer
+
+Le moteur reprend les polices proposées, les tailles, les couleurs, l’alignement, le surlignage, l’interligne et les bordures de tableaux dans l’aperçu et les trois formats d’export. Rust reconstruit les déclarations autorisées. Les styles des fichiers importés restent filtrés dans les copies.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 47 Rust), `cargo check` Tauri, quatre parcours Chromium et quatre tests LibreOfficeKit réussis. Poppler retrouve le texte centré, sa taille de 24 points et sa couleur en PDF et après réouverture des DOCX et ODT. Le navigateur vérifie la transmission du surlignage et de l’interligne.
+
+**Sur Mac** — Comparer les polices disponibles, les tableaux, le surlignage et l’interligne dans le .app puis dans les documents exportés. Une police absente peut être remplacée.

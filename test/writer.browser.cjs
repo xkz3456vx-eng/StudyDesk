@@ -46,9 +46,14 @@ test(
     const lesson = await call('save', {
       title: 'Cours paginé',
       kind: 'lesson',
-      content: '<p>Calculs et résultats</p>'.repeat(85),
+      content: '<p><span style="line-height: 1.5; color: #235fad"><mark>Important</mark></span></p>' +
+        '<p>Calculs et résultats</p>'.repeat(85),
     })
-    const page = await app(t, call)
+    let fragment
+    const page = await app(t, (op, args) => {
+      if (op === 'officePreview') fragment = args.officeHtml
+      return call(op, args)
+    })
     await page.setViewportSize({ width: 860, height: 590 })
     const button = (name) => page.getByRole('button', { name, exact: true })
     await button('Nouveau cahier').waitFor()
@@ -66,6 +71,9 @@ test(
     await button('Aperçu PDF').click()
     const modal = page.getByRole('dialog', { name: 'Aperçu PDF' })
     await modal.locator('canvas').waitFor({ timeout: 15000 })
+    assert.match(fragment, /<p style="line-height: 1.5;/)
+    assert.match(fragment, /color: rgb\(35, 95, 173\)/)
+    assert.match(fragment, /background-color: rgb\(255, 229, 153\)/)
     assert.ok((await modal.boundingBox()).height > 440)
     assert.ok(await modal.locator('canvas').evaluate((c) => c.width > c.height))
     await button('Page suivante').click()

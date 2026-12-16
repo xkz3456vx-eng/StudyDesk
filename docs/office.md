@@ -17,7 +17,7 @@ Le proxy Linux refuse le téléchargement du DMG (HTTP 403). La disponibilité d
 - **Importer** copie l’original par blocs de 128 Kio et vérifie les doublons par extension et empreinte SHA-256. Le nom d’origine est conservé dans les métadonnées. Le PDF sert directement d’aperçu. Les JPEG et PNG restent des images.
 - **Texte**. Les premiers 1 024 Kio des TXT, Markdown et CSV sont affichés comme texte UTF-8 échappé. Le fichier complet est conservé. Un CSV importé ne lance aucun calcul.
 - **Ressources bureautiques**. Pour DOCX, ODT, RTF, PPTX et XLSX, StudyDesk demande un PDF à LibreOffice. Si la conversion échoue, l’original et un avertissement restent dans la bibliothèque. HEIC et SVG sont archivés sans rendu.
-- **Exporter le document**. Choisir l’extension `.html` pour conserver le rendu mathématique MathML sans dépendance de conversion. Avec Writer, choisir `.pdf`, `.docx` ou `.odt`. Ces trois sorties transforment un fragment HTML restreint en document Writer. Les titres, listes et tableaux sont transmis sans CSS ni URL. StudyDesk convertit le MathML de KaTeX en texte structuré avec indices et exposants, sans l’annotation source. Les fractions sont parenthésées, les lignes de matrices séparées et les racines indiquées par √. Une formule illisible est signalée entre crochets. Ce rendu statique peut simplifier les accents et les espacements. Vérifier la mise en page avant impression.
+- **Exporter le document**. Choisir l’extension `.html` pour conserver le rendu mathématique MathML sans dépendance de conversion. Avec Writer, choisir `.pdf`, `.docx` ou `.odt`. Ces trois sorties transforment un fragment HTML restreint en document Writer. Writer reçoit les titres, listes et tableaux avec bordures. Les fusions simples sont limitées à 64 cellules. Les URL sont supprimées. Rust reconstruit uniquement les styles reconnus, dont les cinq polices proposées, les tailles en points, les couleurs RVB, le surlignage et les alignements. Le premier interligne explicite du paragraphe s’applique à tout le paragraphe. Une police absente est remplacée par Writer. StudyDesk convertit le MathML de KaTeX en texte structuré avec indices et exposants, sans l’annotation source. Les fractions sont parenthésées, les lignes de matrices séparées et les racines indiquées par √. Une formule illisible est signalée entre crochets. Ce rendu statique peut simplifier les accents et les espacements. Vérifier la mise en page avant impression.
 
 **Modifier une copie** ouvre un DOCX, ODT ou RTF archivé, y compris un ancien import. StudyDesk vérifie l’empreinte du fichier, convertit avec Writer puis filtre le HTML. La copie devient un cours privé, enregistré et versionné dans le même dossier. « Consulter l’original » revient à la ressource. L’export de la copie crée un nouveau document. Choisir un nouveau nom dans le dialogue de sauvegarde.
 
@@ -45,7 +45,7 @@ Les chemins proviennent du sélecteur natif. Le processus reçoit des arguments 
 
 ## Essais reproductibles
 
-Dans le cloud Debian 13 amd64, depuis la racine du dépôt, après installation de Rust et avec `pdftotext` et `pdfinfo` disponibles, lancer les commandes suivantes.
+Dans le cloud Debian 13 amd64, depuis la racine du dépôt, après installation de Rust et avec `pdftotext`, `pdftohtml` et `pdfinfo` disponibles, lancer les commandes suivantes.
 
 ```sh
 bash scripts/install-office.sh
