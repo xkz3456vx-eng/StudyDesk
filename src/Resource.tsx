@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask, TextLayer } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
@@ -8,7 +8,10 @@ import type { Item } from './types'
 import { useDraft } from './useDraft'
 import './resource.css'
 
+const Ocr = lazy(() => import('./Ocr'))
+
 type Props = {
+  onTranscript: (doc: Partial<Item>) => Promise<void>
   item: Item
   onCopy: (version: number) => Promise<void>
   onExercise: (page: number, selection?: string) => void
@@ -103,11 +106,12 @@ export function PdfPage({
   )
 }
 
-export default function Resource({ item, onCopy, onExercise, onSave, initialPage = 1 }: Props) {
+export default function Resource({ item, onTranscript, onCopy, onExercise, onSave, initialPage = 1 }: Props) {
   const { draft, doc, edit, flush, failure, status } = useDraft(item, onSave)
   const name = item.meta.pdf || item.meta.asset || ''
   const isPdf = /\.pdf$/i.test(name)
   const isImage = /\.(png|jpe?g)$/i.test(name)
+  const [ocrPage, setOcrPage] = useState<number>()
   const [source, setSource] = useState('')
   const [error, setError] = useState('')
   const [pdf, setPdf] = useState<PDFDocumentProxy>()
@@ -239,6 +243,18 @@ export default function Resource({ item, onCopy, onExercise, onSave, initialPage
   const annotations = draft.meta.annotations ?? {}
   return (
     <section className="sd-reader">
+      {ocrPage !== undefined && (
+        <Suspense fallback={<p role="status">Ouverture de la reconnaissance…</p>}>
+          <Ocr
+            item={item}
+            page={ocrPage}
+            pdf={pdf}
+            source={source}
+            save={onTranscript}
+            close={() => setOcrPage(undefined)}
+          />
+        </Suspense>
+      )}
       {typeof item.meta.warning === 'string' && <p role="status">{item.meta.warning}</p>}
       {/\.(docx|odt|rtf)$/i.test(item.meta.asset ?? '') && (
         <div className="sd-reader-tools">
@@ -288,6 +304,15 @@ export default function Resource({ item, onCopy, onExercise, onSave, initialPage
         <button aria-label="Agrandir" disabled={zoom >= 250} onClick={() => setZoom(zoom + 25)}>
           <Plus size={16} />
         </button>
+        {((pdf && selectable) || (isImage && source && !error)) && (
+          <button
+            onClick={async () => {
+              if (await flush()) setOcrPage(page)
+            }}
+          >
+            Reconnaître le texte
+          </button>
+        )}
         <button
           className="sd-create"
           onClick={create}

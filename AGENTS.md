@@ -32,6 +32,7 @@ StudyDesk AI est un espace de travail scolaire pour macOS, en français, destin�
 | `profile.rs` | Profil étudiant et mémoire personnelle (V7.2), rendu `STUDENT_PROFILE.md` |
 | `connect.rs` | Connexions IA : CLI Claude Code/Codex, clés API (Anthropic, compatibles OpenAI), modèles locaux, choix de l’agent (`routing.json`) |
 | `tutor.rs`, `src/Tutor.tsx` | Aperçu, consentement, aide guidée, observations et recommandations |
+| `ocr.rs`, `paddle_ocr.py`, `src/Ocr.tsx` | [PaddleOCR-VL](docs/ocr.md) local facultatif, accord par page |
 | `imports.rs`, `src/officeMath.ts` | Import par lot et représentation statique des formules |
 | `ecoledirecte.rs`, `pronote.rs`, `school.rs` | Vie scolaire, lecture seule (protocole dans [docs/ecole.md](docs/ecole.md)) |
 | `office.rs`, `writer.rs`, `writer_worker.rs`, `providers.rs` | Conversions LibreOfficeKit ; diagnostic des CLI |
@@ -67,6 +68,6 @@ Fait et testé (voir PROGRESS.md pour les preuves) : bibliothèque et parcours n
 2. **Essais IA sur Mac**. Aide guidée et « Modifier avec l’IA » reliés aux connexions. Scénarios 85, 86, 87 et 97 exercés avec un fournisseur de test dans Chromium. Vérifier la qualité sur modèle réel. Discussion et Studio génératif restent à développer.
 3. **Export Word/ODT/PDF**. Rendu statique depuis le MathML testé sous Linux. Vérifier sur Mac avec LibreOffice ARM64.
 4. **Scénarios 45 à 80** : les directives V7 et V7.1 n’ont pas encore été fournies par l’utilisateur.
-5. Signature et notarisation Apple (compte développeur nécessaire), OCR, édition avancée, navigateur isolé, Studio (voir ROADMAP.md).
+5. Signature et notarisation Apple (compte développeur nécessaire), validation OCR sur modèle réel, édition avancée, navigateur isolé, Studio (voir ROADMAP.md).
 
 Décisions ouvertes côté utilisateur : supprimer ou non les données de test de sa vraie bibliothèque (créées pendant la première session).

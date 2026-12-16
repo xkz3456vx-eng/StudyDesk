@@ -233,3 +233,11 @@ La réouverture des documents échouait avec les bibliothèques graphiques charg
 **Linux** — Compilation Tauri complète, `--check-writer` avec puis sans chemin de développement dans un dossier déplacé, `npm run build`, `npm test` (21 Node, 47 Rust), quatre tests LibreOfficeKit et quatre parcours Chromium réussis.
 
 **Sur Mac** — Contrôler les deux exécutables et le paquet imbriqué avec `npm run installer`, puis essayer les conversions hors ligne sans LibreOffice dans /Applications.
+
+## PaddleOCR-VL local pour les documents papier
+
+Pour les JPEG, PNG et pages PDF autorisées, l’élève vérifie et oriente l’image, consent à une seule analyse locale, puis relit la transcription avant de créer une note privée liée à la source. Rust lance le module officiel PaddleOCRVL avec les modèles locaux. La préparation facultative utilise Python 3.10 à 3.12 et `npm run ocr:prepare`. Le .pkg ne contient pas les poids. Aucun envoi vers un service distant en cas d’échec.
+
+**Linux** — `npm run build`, `npm test` (21 Node, 49 Rust), compilation Tauri et six parcours Chromium réussis. Parcours photo avec fournisseur de test et erreur réelle sur PDF sans modèles. PaddlePaddle 3.3.1, PaddleOCR et PaddleX 3.8.0 installés dans un environnement isolé, `pip check` et chargement de l’API réussis. Le proxy refuse les poids (HTTP 403). La préparation et l’essai réel sur page synthétique ont échoué faute de modèles. Aucune reconnaissance réelle validée.
+
+**Sur Mac** — Suivre `docs/ocr.md` pour préparer les poids, lancer le test synthétique puis vérifier hors ligne sur des pages fictives. Contrôler les accents, chiffres et formules, le lien vers la bonne page, le temps et la mémoire sur M4.

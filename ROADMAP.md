@@ -9,6 +9,6 @@
 ## Point de reprise après les essais Linux
 
 - **Parcours natif**. Deux parcours Chromium passent sur le moteur temporaire. Refaire le parcours sur Mac avec VoiceOver et Wi-Fi coupé. Contrôler la fermeture par le Dock et le temps de démarrage. Vite signale encore des modules de plus de 500 ko.
-- **Documents**. Le traitement par lot a été exercé sur 301 fichiers lisibles et un fichier absent. Poursuivre avec de gros manuels, l’indexation des pages imprimées et l’OCR. L’export des équations est statique.
+- **Documents**. Le traitement par lot a été exercé sur 301 fichiers lisibles et un fichier absent. Poursuivre avec de gros manuels, l’indexation des pages imprimées et la validation de PaddleOCR-VL sur Apple Silicon. L’export des équations est statique.
 - **IA**. L’aide guidée et les propositions de profil utilisent le routage. Comparer les résultats sur modèles réels avec consentement avant de développer la reprise et les transmissions. Les indices restent en mémoire durant la séance.
 - **Documentation**. Voir [les choix ouverts](DECISIONS.md), [l’architecture](ARCHITECTURE.md), [le guide](docs/guide.md) et [l’inventaire initial des licences](docs/licences.md). Les scénarios absents ne sont pas déduits des autres directives.

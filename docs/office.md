@@ -21,7 +21,7 @@ Le proxy Linux refuse le téléchargement du DMG (HTTP 403). La disponibilité d
 
 **Modifier une copie** ouvre un DOCX, ODT ou RTF archivé, y compris un ancien import. StudyDesk vérifie l’empreinte du fichier, convertit avec Writer puis filtre le HTML. La copie devient un cours privé, enregistré et versionné dans le même dossier. « Consulter l’original » revient à la ressource. L’export de la copie crée un nouveau document. Choisir un nouveau nom dans le dialogue de sauvegarde.
 
-Cette copie reprend le texte, les titres et les tableaux simples. Elle perd notamment les images, liens externes, mises en page complexes et objets incorporés. Un fichier sans texte exploitable peut être refusé. L’édition native de ce fichier avec suivi des révisions, la fidélité des styles avancés, l’OCR et l’analyse automatique du manuel restent à développer.
+Cette copie reprend le texte, les titres et les tableaux simples. Elle perd notamment les images, liens externes, mises en page complexes et objets incorporés. Un fichier sans texte exploitable peut être refusé. L’édition native de ce fichier avec suivi des révisions, la fidélité des styles avancés et l’analyse automatique du manuel restent à développer. Voir [l’OCR par page](ocr.md).
 
 ## Mise en page et aperçu
 

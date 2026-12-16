@@ -158,6 +158,10 @@ function App(){
  const props={item:current,onSave:save}
  if(current.kind==='graph')return <MathLab key={current.id} {...props}/>
  if(current.kind==='resource')return <Resource key={current.id} {...props} initialPage={route.page}
+  onTranscript={async patch=>{
+   const note=await save(patch)
+   await open(note.id)
+  }}
   onCopy={version=>job('Ouverture dans l’éditeur…',async()=>{
    const id=await call('officeCopy',{id:current.id,version})
    await open(id)
