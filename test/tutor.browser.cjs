@@ -13,14 +13,14 @@ test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => 
     const prompt = JSON.parse(body).messages[0].content
     const data = JSON.parse(prompt.slice(prompt.indexOf('\n') + 1))
     calls.push(data)
-    const result = data.demande
+    const result = data.réponse ? {text:"Vérification terminée"} : data.demande
       ? { text: data.demande }
       : data.objectifs
         ? { text: 'Réviser pour ' + data.objectifs[0].texte }
         : data.travail
           ? { text: 'Démarche possible en ' + data.type, extrait: data.travail }
           : [data.profil ? 'Pour ' + data.profil[0].texte : 'Observer', 'Comparer', 'Vérifier']
-    res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(result) } }] }))
+    res.end(JSON.stringify({ model: "modele-annonce", choices: [{ message: { content: JSON.stringify(result) } }] }))
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -32,7 +32,11 @@ test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => 
     model: 'test',
     baseUrl: 'http://127.0.0.1:' + server.address().port,
   })
-  await call('ai.setRouting', { primary: conn.id })
+  const verifier = await call('ai.save', {
+    kind: 'openai', label: 'Second', model: 'relecture',
+    baseUrl: 'http://127.0.0.1:' + server.address().port,
+  })
+  await call('ai.setRouting', { primary: conn.id, verifier: verifier.id })
   await call('profile.add', { section: 'preferences', text: 'Information exclue' })
   await call('profile.configure', { shared: ['goals', 'methods'] })
   for (const kind of ['exercise', 'exam'])
@@ -77,6 +81,19 @@ test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => 
       assert.equal(await page.getByText('Comparer', { exact: true }).count(), 0)
       await click('Indice suivant')
       await page.getByText('Comparer', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Préparer une relecture').count(), 0)
+      await click('Indice suivant')
+      const before = calls.length
+      await click('Préparer une relecture')
+      await page.getByText('J’autorise cet envoi').waitFor()
+      await click('Annuler')
+      assert.equal(calls.length, before)
+      await click('Préparer une relecture')
+      await click('J’autorise cet envoi')
+      await page.getByText(/Relecture de Second/).waitFor()
+      assert.equal(calls.length, before + 1)
+      assert.equal(calls.at(-1).réponse, 'Observer\nComparer\nVérifier')
+      assert.equal(await page.getByText(/Modèle communiqué par le fournisseur · modele-annonce/).count(), 2)
       await page.getByLabel('Adapter les indices').check()
       await send()
       await page.getByText('Pour Préparer le BTS', { exact: true }).waitFor()
@@ -95,5 +112,27 @@ test('Profil et tutorat avec accord par envoi (85, 86, 87 et 97)', async (t) => 
   await call('profile.configure', { learning: false })
   await click('Voir avant envoi')
   await page.getByText(/Apprentissage automatique désactivé/).waitFor()
-  assert.equal(calls.length, 7)
+  assert.equal(calls.length, 8)
+})
+
+test('Enregistrer un modèle Codex pour les mathématiques sans envoyer de demande', async (t) => {
+  const fs = require('node:fs')
+  const dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'agents-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  for (const name of ['codex', 'claude'])
+    fs.writeFileSync(dir + '/' + name, '#!/bin/sh\necho 1.0.0\n', { mode: 0o700 })
+  const call = engine(t, { ...process.env, PATH: dir + ':' + process.env.PATH })
+  const page = await app(t, call)
+  await page.getByText('Agents IA', { exact: true }).first().click()
+  const card = page.locator('article').filter({ hasText: 'Codex' })
+  await card.getByRole('combobox', { name: 'Tâche' }).selectOption('math')
+  await card.getByLabel('Identifiant du modèle').fill('calcul')
+  await card.getByLabel('Effort de raisonnement').selectOption('high')
+  await card.getByText('Enregistrer pour cette tâche').click()
+  await card.getByText('Réglage enregistré.').waitFor()
+  await card.getByRole('combobox', { name: 'Tâche' }).selectOption('default')
+  assert.equal(await card.getByLabel('Identifiant du modèle').inputValue(), '')
+  await card.getByRole('combobox', { name: 'Tâche' }).selectOption('math')
+  assert.equal(await card.getByLabel('Identifiant du modèle').inputValue(), 'calcul')
+  assert.equal(await card.getByLabel('Effort de raisonnement').inputValue(), 'high')
 })

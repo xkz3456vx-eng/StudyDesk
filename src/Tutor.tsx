@@ -4,6 +4,7 @@ import './tutor.css'
 type Target = {
   id: string
   label: string
+  effort?: string
   model?: string
   baseUrl?: string
   local: boolean
@@ -14,6 +15,8 @@ type Preview = {
   targets: Target[]
 }
 type Result = {
+  requested?: string
+  reported?: string
   agent: string
   hints?: string[]
   recommendation?: string
@@ -39,6 +42,7 @@ export function RequestForm({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reply, setReply] = useState<Result>()
+  const [review, setReview] = useState<{original: Preview; agentId: string; text: string}>()
   const [shown, setShown] = useState(1)
 
   const [saved, setSaved] = useState(false)
@@ -71,6 +75,10 @@ export function RequestForm({
           consent: true,
         })
         setReply(response)
+        if (!args.review && preview) setReview({
+          original: preview, agentId: target,
+          text: response.hints?.join('\n') ?? response.recommendation ?? response.proposal?.text,
+        })
         setShown(1)
         setPreview(undefined)
       } else {
@@ -91,7 +99,7 @@ export function RequestForm({
     <>
       {!preview && (
         <button className="btn" type="button" disabled={busy} onClick={() => run(false)}>
-          Voir avant envoi
+          {!!args.review ? 'Préparer une relecture' : 'Voir avant envoi'}
         </button>
       )}
       {preview && (
@@ -108,7 +116,8 @@ export function RequestForm({
                 <select value={target} onChange={(e) => setTarget(e.target.value)}>
                   {preview.targets.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.local ? 'Local' : 'En ligne'} · {t.label} {t.model} {t.baseUrl}
+                      {t.local ? 'Local' : 'En ligne'} · {t.label} · {t.model || 'modèle par défaut'} {t.baseUrl}
+                      {t.effort && ' · effort ' + ({low:'faible',medium:'moyen',high:'élevé',xhigh:'maximal',max:'maximal'} as Record<string,string>)[t.effort]}
                     </option>
                   ))}
                 </select>
@@ -128,9 +137,11 @@ export function RequestForm({
       {busy && <p role="status">Demande en cours…</p>}
       {error && <p role="alert">{error}</p>}
       {saved && <p role="status">Information confirmée dans le profil.</p>}
+      {reply && <p>Modèle demandé · {reply.requested || 'par défaut'}<br />
+        Modèle communiqué par le fournisseur · {reply.reported || 'non précisé'}</p>}
       {reply?.recommendation && (
         <p role="status">
-          Conseil de {reply.agent} · {reply.recommendation}
+          {args.review ? 'Relecture de' : 'Conseil de'} {reply.agent} · {reply.recommendation}
         </p>
       )}
       {reply?.proposal && (
@@ -166,16 +177,28 @@ export function RequestForm({
           )}
         </div>
       )}
+      {reply && review && (!reply.hints || shown === reply.hints.length) && (
+        <fieldset><legend>Deuxième avis</legend>
+          <RequestForm args={{...args, review}} flush={flush} />
+        </fieldset>
+      )}
     </>
   )
 }
 
 export function Tutor({ id, flush }: { id: string; flush: () => Promise<boolean> }) {
+  const [subject, setSubject] = useState('guide')
   const [approach, setApproach] = useState('')
   const [personalize, setPersonalize] = useState(false)
   return (
     <details className="sd-tutor">
       <summary>Aide guidée avec l’IA</summary>
+      <label>Type d’exercice
+        <select value={subject} onChange={e => setSubject(e.target.value)}>
+          <option value="guide">Général</option><option value="math">Mathématiques</option>
+          <option value="writing">Rédaction</option><option value="correction">Correction</option>
+        </select>
+      </label>
       <label>
         Quelle démarche avez-vous essayée ?
         <textarea rows={3} value={approach} onChange={(e) => setApproach(e.target.value)} />
@@ -186,8 +209,8 @@ export function Tutor({ id, flush }: { id: string; flush: () => Promise<boolean>
       </label>
       {approach.trim() && (
         <RequestForm
-          key={JSON.stringify([approach, personalize])}
-          args={{ id, approach, personalize }}
+          key={JSON.stringify([subject, approach, personalize])}
+          args={{ id, approach, personalize, subject }}
           flush={flush}
         />
       )}

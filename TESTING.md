@@ -204,3 +204,11 @@ Sous Linux, `npm run build` et `npm test` réussissent (25 tests Node, 49 Rust, 
 Sous Linux, `npm run build` et `npm test` réussissent (25 Node et 49 Rust, 5 ignorés). Lecture YAML et syntaxe Bash vérifiées. Cinq essais hors ligne de la publication vérifient le refus d’un fichier absent, vide, altéré ou sans empreinte, puis le nom du paquet et le lien de téléchargement pour une empreinte conforme.
 
 Sur Mac, vérifier le reçu `fr.studydesk.app.pkg`, l’application installée et Writer. Après téléchargement, comparer l’empreinte publiée, vérifier Gatekeeper et la première ouverture, puis tester le Trousseau et la conservation des données après réinstallation sur un compte de test.
+
+## Choix du modèle et deuxième avis
+
+Linux — `npm run build` et `npm test` réussis (25 tests Node, 51 Rust, 5 ignorés). Les doublures de Codex et Claude Code vérifient les options de modèle et d’effort, les deux sens de routage, les métadonnées absentes ou ambiguës, le refus des options invalides, des envois privés distants et des accords périmés.
+
+Après `cargo build --manifest-path src-tauri/Cargo.toml --no-default-features`, exécuter `node --test test/tutor.browser.cjs`. Deux parcours Chromium avec bibliothèques temporaires vérifient le réglage par tâche, le consentement, l’annulation de la relecture, son résultat et la confirmation du profil.
+
+Sur Mac — Tester les identifiants et niveaux autorisés par chaque abonnement, le modèle communiqué, une relecture dans chaque sens avec du texte fictif, le refus d’un modèle indisponible et le Trousseau. Aucun essai réel de ces nouveaux réglages effectué ici.

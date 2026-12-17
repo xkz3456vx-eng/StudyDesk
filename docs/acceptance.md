@@ -171,3 +171,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 ## Installation par paquet Apple
 
 **Non vérifié sur le Mac de l’élève.** Les tests Linux couvrent la préparation de la publication. Le parcours attendu consiste à télécharger un seul PKG depuis Releases, suivre le programme d’installation Apple et ouvrir StudyDesk AI depuis Applications avec Writer opérationnel. Signaler tout refus de Gatekeeper en conservant les protections actives.
+
+## Modèles par tâche et relecture des réponses
+
+**Partiel sous Linux, non vérifié sur Mac.** Pour les parcours d’aide et de profil (85, 86, 87 et 97), le moteur et Chromium ont exercé les réglages, le second accord et l’affichage du résultat avec des fournisseurs de test. Vérifier sur Mac le choix effectif avec chaque abonnement. Un document privé doit rester local aux deux étapes. La relecture ne doit jamais valider une modification du profil.

@@ -207,3 +207,63 @@ fn guided_help_requires_consent_and_a_current_private_route() {
     assert!(lib.call("ai.send", args).unwrap_err().contains("changé"));
     assert_eq!(seen.lock().unwrap().len(), 2);
 }
+
+#[test]
+fn task_choices_reach_each_cli_and_distinguish_reported_models() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let dirs = [root.to_owned()];
+    fake_cli(root, "codex", r#"case "$*" in
+      *'--model calcul -c model_reasoning_effort="high" -') echo '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' ;;
+      *) exit 2 ;;
+    esac"#);
+    fake_cli(root, "claude", r#"case "$*" in
+      *'--model sonnet --effort medium') echo '{"result":"OK","modelUsage":{"modele-confirme":{}}}' ;;
+      *) exit 2 ;;
+    esac"#);
+    for (name, scope, model, effort) in [
+        ("codex","default","general","high"),
+        ("codex","math","calcul",""),
+        ("claude","review","sonnet","medium"),
+    ] {
+        call(root,"setRouting",json!({"choice":{"name":name,"scope":scope,"model":model,"effort":effort}})).unwrap();
+    }
+    call(root,"setRouting",json!({"primary":"cli:codex","verifier":"cli:claude"})).unwrap();
+    let first = &recipients(root,false,"math",None).unwrap()[0];
+    assert_eq!(cli_prompt(cli("codex").unwrap(), &dirs, TEST_PROMPT, first).unwrap(), ("OK".into(),None));
+    assert_eq!(recipients(root,false,"writing",None).unwrap()[0]["model"], "general");
+    let second = &recipients(root,false,"review",Some("cli:codex")).unwrap()[0];
+    assert_eq!(cli_prompt(cli("claude").unwrap(), &dirs, TEST_PROMPT, second).unwrap().1.as_deref(), Some("modele-confirme"));
+    assert!(recipients(root,true,"review",Some("cli:codex")).unwrap().is_empty());
+    assert!(recipients(root,false,"review",Some("cli:claude")).unwrap().is_empty());
+    call(root,"setRouting",json!({"primary":"cli:claude","verifier":"cli:codex"})).unwrap();
+    assert_eq!(recipients(root,false,"review",Some("cli:claude")).unwrap()[0]["model"],"general");
+    assert_eq!(model_choice::reported(&json!({"modelUsage":{"a":{},"b":{}}})),None);
+}
+
+#[test]
+fn invalid_options_and_stale_consent_are_rejected() {
+    let root = tempfile::tempdir().unwrap();
+    let mut lib = crate::Library::open(root.path()).unwrap();
+    for (name, scope, model, effort) in [
+        ("codex","math","--flag",""), ("claude","review","a b",""),
+        ("codex","profile","x","max"), ("unknown","math","x",""),
+        ("codex","unknown","x",""),
+    ] {
+        assert!(lib.call("ai.setRouting",json!({"choice":{"name":name,"scope":scope,"model":model,"effort":effort}})).is_err());
+    }
+    lib.call("ai.setRouting",json!({"primary":"cli:codex","verifier":"cli:claude"})).unwrap();
+    let item = lib.call("save",json!({"kind":"exercise","title":"Test","meta":{"private":false,"statement":"Comparer"}})).unwrap();
+    let mut args = json!({"id":item["id"],"subject":"math","approach":"Observer"});
+    let original = lib.call("ai.preview",args.clone()).unwrap();
+    args["review"] = json!({"agentId":"cli:codex","original":original,"text":"Indice"});
+    args["target"] = json!("cli:claude");
+    args["preview"] = lib.call("ai.preview",args.clone()).unwrap();
+    assert!(crate::tutor::Request::prepare(&lib,&args).is_err());
+    args["consent"] = json!(true);
+    assert!(crate::tutor::Request::prepare(&lib,&args).is_ok());
+    lib.call("ai.setRouting",json!({"choice":{"name":"claude","scope":"review","model":"sonnet","effort":"high"}})).unwrap();
+    assert!(crate::tutor::Request::prepare(&lib,&args).is_err());
+    args["review"]["text"] = json!("Modifié");
+    assert!(crate::tutor::Request::prepare(&lib,&args).is_err());
+}
