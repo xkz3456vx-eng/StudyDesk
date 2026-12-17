@@ -2,7 +2,7 @@
 
 StudyDesk AI est un espace de travail scolaire en français pour **Mac Apple Silicon**. Vous pouvez y classer vos cours, lire un manuel PDF, résoudre des exercices, préparer une évaluation et réviser avec des cartes. Les documents restent sur votre Mac. La bibliothèque, l’éditeur, les mathématiques et les révisions fonctionnent hors ligne, sans compte IA.
 
-**[Télécharger StudyDesk AI pour Mac · PKG de 308 Mo](https://github.com/xkz3456vx-eng/StudyDesk/releases/download/v0.1.0-mac-preview.3/StudyDesk-AI-0.1.0.pkg)** · [Notes de la préversion 3](https://github.com/xkz3456vx-eng/StudyDesk/releases/tag/v0.1.0-mac-preview.3)
+**[Télécharger StudyDesk AI pour Mac · PKG 0.1.1](https://github.com/xkz3456vx-eng/StudyDesk/releases/download/v0.1.1-mac-preview.4/StudyDesk-AI-0.1.1.pkg)** · [Notes de la préversion 4](https://github.com/xkz3456vx-eng/StudyDesk/releases/tag/v0.1.1-mac-preview.4)
 
 > [!WARNING]
 > Cette préversion de test ne possède ni signature Developer ID ni notarisation Apple. macOS peut bloquer son ouverture. Gardez les protections du Mac actives. Commencez avec des documents d’essai et sauvegardez votre bibliothèque avant toute mise à jour.
@@ -12,7 +12,7 @@ StudyDesk AI est un espace de travail scolaire en français pour **Mac Apple Sil
 ## Installer StudyDesk avec le paquet Apple
 
 1. Dans ** → À propos de ce Mac**, vérifiez que le Mac possède une puce Apple et utilise **macOS 14 ou ultérieur**. Ce paquet cible uniquement les Mac ARM64.
-2. Téléchargez **StudyDesk-AI-0.1.0.pkg** avec le lien ci-dessus. Dans GitHub Releases, choisissez le fichier `.pkg` sous **Assets**. Les archives « Source code » servent au développement.
+2. Téléchargez **StudyDesk-AI-0.1.1.pkg** avec le lien ci-dessus. Dans GitHub Releases, choisissez le fichier `.pkg` sous **Assets**. Les archives « Source code » servent au développement.
 3. Double-cliquez sur le paquet dans **Téléchargements**, puis suivez le programme d’installation Apple. Il place **StudyDesk AI** dans **Applications**.
 4. Ouvrez l’application depuis **Applications**. Dans **Paramètres**, choisissez le thème système, clair ou sombre et la couleur d’accent.
 
@@ -24,24 +24,18 @@ Writer est inclus. L’installation de base ne demande ni LibreOffice séparé, 
 Dans Terminal, si le paquet est dans votre dossier Téléchargements, exécutez cette commande facultative.
 
 ```sh
-shasum -a 256 "$HOME/Downloads/StudyDesk-AI-0.1.0.pkg"
+shasum -a 256 "$HOME/Downloads/StudyDesk-AI-0.1.1.pkg"
 ```
 
-L’empreinte SHA-256 de la **préversion 3** doit être exactement celle-ci.
+Comparez l’empreinte SHA-256 avec celle indiquée dans [les notes de la préversion 4](https://github.com/xkz3456vx-eng/StudyDesk/releases/tag/v0.1.1-mac-preview.4). Si elle diffère, n’ouvrez pas le paquet. Cette comparaison vérifie que les octets correspondent au fichier publié. Elle ne certifie pas l’identité de l’éditeur.
 
-```text
-f44caad8eedbcdb1be70b2c069aedb8ee682f0e0786c8a2937f3d60c956393d2
-```
-
-Si elle diffère, n’ouvrez pas le paquet. Cette comparaison vérifie que les octets correspondent au fichier publié. Elle ne certifie pas l’identité de l’éditeur.
-
-Le [Mac GitHub sous macOS 26](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50075755708) a installé le paquet publié et contrôlé le reçu, les exécutables ARM64, la signature locale de l’application et les conversions Writer. Un [second essai sous macOS 15](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50040711918/attempts/2) a validé le même code applicatif. Il reste à vérifier l’ouverture graphique après téléchargement, Gatekeeper, le Trousseau et la mise à jour sur un Mac personnel.
+Avant publication, le Mac GitHub installe la version 0.1.0 puis la 0.1.1. Il contrôle la version installée, les exécutables ARM64, la signature locale de l’application, les conversions Writer et les choix de modèles dans une bibliothèque temporaire. Le premier lancement graphique après téléchargement, Gatekeeper et le Trousseau restent à vérifier sur un Mac personnel.
 
 </details>
 
 ## Quelle version utilisez-vous ?
 
-| Fonction | Paquet publié, préversion 3 | Sources de cette branche |
+| Fonction | Préversion 3 (0.1.0) | Préversion 4 (0.1.1) |
 | --- | --- | --- |
 | Cahiers, PDF, exercices, maths, cartes et Writer intégré | Inclus | Inclus |
 | Aide guidée et propositions de profil | Avec une connexion IA configurée | Avec une connexion IA configurée |
@@ -50,7 +44,7 @@ Le [Mac GitHub sous macOS 26](https://github.com/xkz3456vx-eng/StudyDesk/actions
 | PaddleOCR-VL | Interface incluse, moteur et poids à préparer | Même préparation |
 | École Directe et Pronote | Connexions expérimentales | Essais réels encore nécessaires |
 
-Le [code du paquet publié](https://github.com/xkz3456vx-eng/StudyDesk/tree/v0.1.0-mac-preview.3) et les [nouveautés de la PR nº 20](https://github.com/xkz3456vx-eng/StudyDesk/pull/20) sont consultables séparément. La présence d’une fonction dans les sources ne met pas à jour l’application déjà installée.
+**Mise à jour depuis la préversion 3** — Sauvegardez votre bibliothèque, quittez StudyDesk AI avec ⌘Q, installez le paquet 0.1.1 puis relancez l’application depuis Applications. Ouvrez **Agents IA** et choisissez **Modèle de Codex** ou **Modèle de Claude Code** en haut de la page.
 
 ## Du manuel à la révision
 
@@ -140,9 +134,9 @@ Dans un exercice, ouvrez **Aide guidée avec l’IA** et décrivez votre tentati
 
 ### Choisir le modèle et demander une relecture
 
-**Dans le paquet publié**, Codex et Claude Code choisissent leur modèle par défaut. StudyDesk lance Codex sans sa configuration personnelle. La version installée de l’outil et le compte peuvent influer sur le modèle disponible.
+**Dans la préversion 3**, Codex et Claude Code choisissent leur modèle par défaut. StudyDesk lance Codex sans sa configuration personnelle. La version installée de l’outil et le compte peuvent influer sur le modèle disponible.
 
-**Dans les sources de la PR nº 20**, la carte de chaque outil permet de saisir un identifiant de modèle et un niveau d’effort. Choisissez le réglage par défaut ou une tâche, par exemple Mathématiques, Rédaction ou Correction, puis enregistrez. Un champ vide reprend le réglage par défaut. Le modèle demandé et celui communiqué par le fournisseur sont distingués. Si le fournisseur ne donne aucun nom exploitable, StudyDesk affiche « non précisé ».
+**Dans la préversion 4**, la carte de chaque outil permet de saisir un identifiant de modèle et un niveau d’effort. Choisissez le réglage par défaut ou une tâche, par exemple Mathématiques, Rédaction ou Correction, puis enregistrez. Un champ vide reprend le réglage par défaut. Le modèle demandé et celui communiqué par le fournisseur sont distingués. Si le fournisseur ne donne aucun nom exploitable, StudyDesk affiche « non précisé ».
 
 Pour faire relire une réponse de Codex par Claude Code, choisissez Claude Code comme **Agent de vérification**. L’ordre inverse est possible. Après le dernier indice, choisissez **Préparer une relecture**. Vérifiez la demande initiale et la réponse, puis autorisez séparément ce deuxième envoi. Un travail privé exige deux connexions locales distinctes.
 
@@ -178,7 +172,7 @@ La bibliothèque se trouve par défaut dans `~/Library/Application Support/fr.st
 | Problème | Que vérifier ? |
 | --- | --- |
 | macOS bloque le paquet | Vérifiez la provenance, la version et l’empreinte. Si macOS indique que le paquet est malveillant ou endommagé, arrêtez l’installation. Ne désactivez pas Gatekeeper. |
-| Le modèle par tâche est introuvable | La préversion 3 ne comporte pas le réglage des outils Codex et Claude Code ajouté dans la PR nº 20. |
+| Le modèle par tâche est introuvable | Vérifiez que la version installée est 0.1.1. Dans Agents IA, choisissez Modèle de Codex ou Modèle de Claude Code, puis Tâche. |
 | Aucun destinataire compatible | Vérifiez le statut privé du document et la présence d’un modèle local dans le routage. Gardez le document privé. |
 | Le test de connexion échoue | Vérifiez que l’outil est installé, que la connexion officielle est active et que le modèle choisi est accessible à votre compte. |
 | L’OCR ne démarre pas | Vérifiez la préparation des modèles sous le même compte macOS et la version de Python. |
@@ -190,10 +184,10 @@ Pour [signaler un problème](https://github.com/xkz3456vx-eng/StudyDesk/issues),
 
 ### Retrouver le bon code
 
-Les changements sont proposés par branches et pull requests. Pour reproduire la préversion publiée, utilisez son étiquette Git. Pour essayer les réglages IA, remplacez `v0.1.0-mac-preview.3` par `sujet/modeles-agents` dans la commande de clonage.
+Les changements sont proposés par branches et pull requests. Pour reproduire la préversion publiée, utilisez son étiquette Git.
 
 ```sh
-git clone --branch v0.1.0-mac-preview.3 https://github.com/xkz3456vx-eng/StudyDesk.git
+git clone --branch v0.1.1-mac-preview.4 https://github.com/xkz3456vx-eng/StudyDesk.git
 cd StudyDesk
 ```
 
@@ -212,7 +206,7 @@ npm test
 | --- | --- |
 | `npm start` | Lance la fenêtre Tauri de développement. Fermez-la avant de fabriquer un paquet. |
 | `npm run mac` | Construit l’application ARM64 avec Writer dans `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/macos/`. |
-| `npm run installer` | Construit l’application puis le paquet Apple dans `release/StudyDesk-AI-0.1.0.pkg`. |
+| `npm run installer` | Construit l’application puis le paquet Apple dans `release/StudyDesk-AI-0.1.1.pkg`. |
 | `npm run dmg` | Prépare une image disque distincte sur Mac. Le téléchargement proposé en haut de cette page est le PKG. |
 | `npm run ocr:prepare` | Prépare le moteur OCR et ses modèles pour le compte local. |
 

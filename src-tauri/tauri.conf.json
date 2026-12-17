@@ -1,6 +1,6 @@
 {
  "$schema":"../node_modules/@tauri-apps/cli/config.schema.json",
- "productName":"StudyDesk AI","version":"0.1.0","identifier":"fr.studydesk.app",
+ "productName":"StudyDesk AI","version":"0.1.1","identifier":"fr.studydesk.app",
  "build":{"beforeBuildCommand":"npm run build","beforeDevCommand":"npm run build","frontendDist":"../dist"},
  "app":{
  "windows":[{"title":"StudyDesk AI","width":1300,"height":840,"minWidth":860,"minHeight":590}],

@@ -277,3 +277,7 @@ Les réglages par tâche de Claude Code et Codex sont conservés dans le routage
 ## Guide du dépôt
 
 Le [README](README.md) distingue la préversion 3 des sources de la PR nº 20. Il relie l’installation, un premier exercice, les révisions, les documents, les connexions facultatives et les sauvegardes aux guides spécialisés. Le fichier public et son empreinte ont été contrôlés. Le parcours graphique après téléchargement reste à essayer sur Mac.
+
+## Préversion 4 pour Mac (0.1.1)
+
+Cette version intègre le choix du modèle et de l’effort par tâche ainsi que la relecture. Deux boutons en haut d’Agents IA donnent accès aux champs de Codex et Claude Code, même avant installation des outils. Le workflow teste le passage du paquet 0.1.0 au 0.1.1 et le moteur installé avant publication. Contrôles Linux réussis. Vérifier la connexion réelle et le premier lancement sur Mac.

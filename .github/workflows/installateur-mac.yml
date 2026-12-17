@@ -2,13 +2,13 @@ name: Installateur PKG Mac Apple Silicon
 
 on:
   push:
-    branches: [sujet/publication-pkg]
+    branches: [sujet/pkg-modeles-ia]
 
 permissions:
   contents: read
 
 env:
-  PKG: StudyDesk-AI-0.1.0.pkg
+  PKG: StudyDesk-AI-0.1.1.pkg
 
 jobs:
   paquet:
@@ -34,21 +34,32 @@ jobs:
         run: |
           npm run build
           npm test
-      - name: Construire puis installer le paquet sur le Mac de test
+      - name: Installer la préversion 3 pour tester la mise à jour
+        run: |
+          set -euo pipefail
+          test ! -e "/Applications/StudyDesk AI.app"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' -o previous.pkg \
+            https://github.com/xkz3456vx-eng/StudyDesk/releases/download/v0.1.0-mac-preview.3/StudyDesk-AI-0.1.0.pkg
+          echo "f44caad8eedbcdb1be70b2c069aedb8ee682f0e0786c8a2937f3d60c956393d2  previous.pkg" | shasum -a 256 -c -
+          sudo /usr/sbin/installer -pkg "$RUNNER_TEMP/previous.pkg" -target /
+          test "$(plutil -extract CFBundleShortVersionString raw '/Applications/StudyDesk AI.app/Contents/Info.plist')" = 0.1.0
+      - name: Construire et vérifier la mise à jour avec les réglages IA
         id: installer
         run: |
           set -euo pipefail
           npm run installer
           test -s "release/$PKG"
           app="/Applications/StudyDesk AI.app"
-          test ! -e "$app"
           sudo /usr/sbin/installer -pkg "$PWD/release/$PKG" -target /
           pkgutil --pkg-info fr.studydesk.app.pkg
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 0.1.1
           codesign --verify --deep --strict "$app"
           for binary in studydesk studydesk-writer; do
             lipo "$app/Contents/MacOS/$binary" -verify_arch arm64
           done
           "$app/Contents/MacOS/studydesk" --check-writer
+          node test/installed-models.cjs "$app/Contents/MacOS/studydesk"
           echo "sha256=$(shasum -a 256 "release/$PKG" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Conserver le PKG de test
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -61,7 +72,7 @@ jobs:
 
   publication:
     needs: paquet
-    if: github.repository == 'xkz3456vx-eng/StudyDesk' && github.ref == 'refs/heads/sujet/publication-pkg'
+    if: github.repository == 'xkz3456vx-eng/StudyDesk' && github.ref == 'refs/heads/sujet/pkg-modeles-ia'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -78,16 +89,18 @@ jobs:
           test -s "$PKG"
           [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]]
           printf '%s  %s\n' "$SHA256" "$PKG" | sha256sum --check
-          tag=v0.1.0-mac-preview.3
+          tag=v0.1.1-mac-preview.4
           gh release create "$tag" "$PKG" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "StudyDesk AI 0.1.0 · PKG de test pour Mac Apple Silicon" \
+            --title "StudyDesk AI 0.1.1 · PKG de test pour Mac Apple Silicon" \
             --notes-file - <<EOF
           **Préversion sans signature Developer ID ni notarisation Apple.** macOS peut bloquer son ouverture. Gardez les protections de votre Mac actives.
 
           [Télécharger StudyDesk AI pour Mac Apple Silicon](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$PKG) · macOS 14 ou ultérieur
 
-          Ouvrez le fichier .pkg et suivez les étapes du programme d’installation Apple. Ouvrez ensuite StudyDesk AI dans Applications. Writer est intégré. Les modèles de reconnaissance de texte sont facultatifs.
+          Quittez StudyDesk AI, ouvrez ce paquet puis relancez StudyDesk AI depuis Applications.
+
+          Dans **Agents IA**, choisissez **Modèle de Codex** ou **Modèle de Claude Code**. Sélectionnez une tâche, saisissez l’identifiant du modèle, réglez l’effort et enregistrez. Les outils officiels doivent être installés pour envoyer une demande. La relecture par un second agent nécessite votre accord.
 
           Empreinte SHA-256 du PKG $SHA256
           EOF
