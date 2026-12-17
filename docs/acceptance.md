@@ -163,3 +163,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 **Linux** — `npm run build` et `npm test` réussis (25 Node et 49 Rust). Quatre tests de préparation avec des outils de test couvrent le contenu du volume, l’absence du moteur, la configuration incomplète et les étapes de notarisation. Le script refuse la fabrication native sous Linux.
 
 **Sur Mac** — Vérifier la compilation réelle, le chargement de Writer après copie, la signature et la notarisation Apple, Gatekeeper après téléchargement, le Trousseau et la mise à jour. Aucun DMG validé lors des essais Linux.
+
+## Téléchargement du DMG depuis Releases
+
+**Non vérifié sur Mac.** Les contrôles hors ligne de la publication passent sous Linux. Pour valider, télécharger le seul DMG joint à la préversion, vérifier son empreinte, glisser l’application dans Applications et lancer Writer après éjection. Consigner tout refus de Gatekeeper sans désactiver les protections. La signature Developer ID et la notarisation restent à valider séparément.

@@ -261,3 +261,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 **Linux** — `npm run build` et `npm test` réussis (25 Node et 49 Rust). Quatre tests de préparation avec des outils de test couvrent le contenu du volume, l’absence du moteur, la configuration incomplète et les étapes de notarisation. Le script refuse la fabrication native sous Linux.
 
 **Sur Mac** — Vérifier la compilation réelle, le chargement de Writer après copie, la signature et la notarisation Apple, Gatekeeper après téléchargement, le Trousseau et la mise à jour. Aucun DMG validé lors des essais Linux.
+
+## DMG dans GitHub Releases
+
+La branche `sujet/publication-dmg` prépare la préversion `v0.1.0-mac-preview.2` avec le DMG directement téléchargeable après compilation et vérification de son empreinte. Les tests Linux passent. La [deuxième tentative sur Mac](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50045787155/attempts/2) a été bloquée par la facturation GitHub avant le démarrage. Aucun DMG disponible à ce stade. Publication et installation à confirmer selon [la procédure de distribution](docs/distribution-mac.md).
