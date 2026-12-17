@@ -124,6 +124,11 @@ test('Enregistrer un modèle Codex pour les mathématiques sans envoyer de deman
   const call = engine(t, { ...process.env, PATH: dir + ':' + process.env.PATH })
   const page = await app(t, call)
   await page.getByText('Agents IA', { exact: true }).first().click()
+  for (const name of ['Claude Code', 'Codex']) {
+    await page.getByRole('button', { name: 'Modèle de ' + name, exact: true }).click()
+    const field = page.locator('article').filter({ hasText: name }).getByLabel('Identifiant du modèle')
+    assert.ok(await field.evaluate(input => input === document.activeElement))
+  }
   const card = page.locator('article').filter({ hasText: 'Codex' })
   await card.getByRole('combobox', { name: 'Tâche' }).selectOption('math')
   await card.getByLabel('Identifiant du modèle').fill('calcul')

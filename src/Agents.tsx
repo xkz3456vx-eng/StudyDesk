@@ -56,7 +56,7 @@ function ModelSettings({ name, choices, save, busy }: {
       const fields = new FormData(e.currentTarget)
       void save({ choice: { name, scope, model: String(fields.get('model')).trim(), effort: String(fields.get('effort')) } })
     }}>
-      <label>Identifiant du modèle<input name="model" maxLength={120} {...ident} defaultValue={current?.model}
+      <label>Identifiant du modèle<input id={`model-${name}`} name="model" maxLength={120} {...ident} defaultValue={current?.model}
         placeholder={defaults?.model || 'Choix du fournisseur'} /></label>
       <label>Effort de raisonnement<select name="effort" defaultValue={current?.effort || ''}>
         <option value="">{scope === 'default' ? 'Choix du fournisseur' : 'Réglage par défaut'}</option>
@@ -183,6 +183,18 @@ export default function Agents() {
       L’aide guidée des exercices utilise ces connexions avec votre accord.</p>
     {note('status')}
     <button className="btn" onClick={() => { setBusy('status'); void refresh().finally(() => setBusy('')) }} disabled={!!busy}><RefreshCw />Vérifier à nouveau</button>
+    <div className="buttons">
+      {status?.cli.map(c => (
+        <button key={c.id} type="button" className="btn" disabled={!!busy}
+          onClick={() => {
+            const field = document.getElementById(`model-${c.id}`)
+            field?.scrollIntoView({ block: 'center' })
+            field?.focus({ preventScroll: true })
+          }}>
+          Modèle de {c.name}
+        </button>
+      ))}
+    </div>
     {choice}
 
     <section className="block">
@@ -190,14 +202,14 @@ export default function Agents() {
       <p>Connectez-vous une seule fois dans la fenêtre officielle du fournisseur : StudyDesk ne voit jamais votre mot de passe. Cliquez ensuite sur « Tester ».</p>
       <div className="cards">{status?.cli.map(c => <article key={c.id} className="card">
         <h3>{c.name} {c.version && <small>version {c.version}</small>}</h3>
+        <ModelSettings name={c.id} choices={routing?.models?.[c.id]} busy={!!busy}
+          save={patch => run('choice' + c.id, 'setRouting', patch, () => 'Réglage enregistré.')} />
+        {note('choice' + c.id)}
         {!c.installed ? <>
           <span className="state bad"><CircleAlert size={15} aria-hidden />Non installé sur ce Mac</span>
           <p>Installez-le en suivant la page officielle, puis cliquez sur « Vérifier à nouveau ».</p>
           <button className="btn" onClick={() => run('open' + c.id, 'open', { target: c.id })}><ExternalLink />Page d’installation officielle</button>
         </> : <>
-          <ModelSettings name={c.id} choices={routing?.models?.[c.id]} busy={!!busy}
-            save={patch => run('choice' + c.id, 'setRouting', patch, () => 'Réglage enregistré.')} />
-          {note('choice' + c.id)}
           {state(c.lastTest, 'Réglage par défaut non testé')}
           <ol className="steps">
             <li>Si vous n’êtes pas connecté : « Se connecter » ouvre le Terminal sur la commande officielle. Suivez ses instructions dans le navigateur.</li>

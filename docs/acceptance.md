@@ -179,3 +179,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 ## Lecture du guide avant installation
 
 Le [README](../README.md) sépare les fonctions du paquet publié et celles des sources. Lien de téléchargement et empreinte vérifiés. À confirmer sur Mac avec un nouvel utilisateur, depuis l’ouverture du PKG jusqu’à la création et à la sauvegarde du premier exercice. Cette révision documentaire ne modifie aucun statut fonctionnel.
+
+## Accès aux modèles depuis le paquet 0.1.1
+
+**Vérifié sous Chromium avec le moteur Linux.** Dans Agents IA, chaque bouton « Modèle de… » place le curseur dans le champ correspondant. Le modèle enregistré pour les mathématiques laisse le choix général indépendant. Le contrôle automatisé du moteur installé utilise une bibliothèque temporaire. À essayer après téléchargement sur Mac avec les outils officiels et des données fictives.

@@ -216,3 +216,9 @@ Sur Mac — Tester les identifiants et niveaux autorisés par chaque abonnement,
 ## Vérification du README
 
 `npm run build` et `npm test` réussis sous Linux (25 tests Node et 51 Rust, 5 ignorés). Contrôles documentaires réussis pour 30 liens locaux, 11 ancres, la syntaxe des six blocs de commandes et les noms des scripts npm. Le lien du PKG et l’empreinte SHA-256 du fichier téléchargé correspondent aux métadonnées GitHub de la préversion 3. Les commandes macOS n’ont pas été exécutées pendant cette révision documentaire.
+
+## Mise à jour vers 0.1.1
+
+Sous Linux, build et tests réussis (25 Node et 51 Rust, 5 ignorés), deux parcours Chromium dont le focus sur les deux champs depuis les raccourcis et l’enregistrement par tâche. Le test `node test/installed-models.cjs src-tauri/target/debug/studydesk` vérifie les réglages de chaque outil après redémarrage du moteur, sans contacter de fournisseur. Syntaxe Bash et préparation des notes de version vérifiées hors ligne.
+
+Sur le Mac GitHub, la publication exige l’installation de la préversion 3 puis de la 4, la vérification des versions, de Writer et le même test du moteur installé. Sur un Mac personnel, vérifier Gatekeeper, le Trousseau et les modèles autorisés par les deux abonnements.

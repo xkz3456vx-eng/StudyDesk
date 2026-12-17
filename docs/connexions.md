@@ -47,7 +47,7 @@ Avec un modèle local, rien ne sort de l’ordinateur. Prévoyez de la place : u
 
 ## Modèles de Codex et Claude Code
 
-Dans **Agents IA**, ouvrez la carte de l’outil installé. Choisissez **Par défaut** ou une tâche. Saisissez l’identifiant accepté par votre abonnement, choisissez l’effort de raisonnement et cliquez sur **Enregistrer pour cette tâche**. Un champ vide reprend sa valeur par défaut. Si cette valeur est vide aussi, le fournisseur décide. Codex ignore la configuration personnelle. Le bouton **Tester** vérifie le réglage par défaut enregistré.
+Dans **Agents IA**, cliquez sur **Modèle de Codex** ou **Modèle de Claude Code** en haut de la page. Vous pouvez préparer les réglages avant d’installer l’outil. Pour envoyer une demande, installez-le puis cliquez sur **Vérifier à nouveau**. Choisissez **Par défaut** ou une tâche. Saisissez l’identifiant accepté par votre abonnement, choisissez l’effort de raisonnement et cliquez sur **Enregistrer pour cette tâche**. Un champ vide reprend sa valeur par défaut. Si cette valeur est vide aussi, le fournisseur décide. Codex ignore la configuration personnelle. Le bouton **Tester** vérifie le réglage par défaut enregistré.
 
 Pour un exercice, choisissez Général, Mathématiques, Rédaction ou Correction avant de décrire votre démarche. Ce choix règle le modèle de l’aide guidée. Le profil, l’analyse du travail, les conseils et la vérification ont chacun leur réglage. Les connexions API et locales conservent le modèle choisi sur leur propre carte.
 
