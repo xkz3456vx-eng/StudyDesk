@@ -177,3 +177,29 @@ fn incomplete_login_and_refused_answer_stop_immediately() {
     assert!(fa.is_empty());
     assert_eq!(seen.lock().unwrap().len(), 1);
 }
+
+#[test]
+fn accepted_question_distinguishes_final_login_failure_without_retry() {
+    let (base, seen) = stub(vec![
+        ("", json!({"code":200,"data":{"cn":uuid::Uuid::new_v4().to_string(),
+            "cv":uuid::Uuid::new_v4().to_string()}}).to_string()),
+        ("", "{}".into()),
+        ("", json!({"code":517,"message":"texte externe"}).to_string()),
+    ]);
+    let err = Ed::new(&base).answer("", "", &mut vec![], "").err().unwrap();
+    assert!(err.contains("connexion finale") && err.contains("version"));
+    assert!(!err.contains("texte externe"));
+    assert_eq!(seen.lock().unwrap().len(), 3);
+}
+
+#[test]
+fn empty_confirmation_stops_before_final_login() {
+    let (base, seen) = stub(vec![
+        ("", json!({"code":200,"data":{"cn":"","cv":""}}).to_string()),
+    ]);
+    let mut fa = vec![];
+    let err = Ed::new(&base).answer("", "", &mut fa, "").err().unwrap();
+    assert!(err.contains("incomplète"));
+    assert!(fa.is_empty());
+    assert_eq!(seen.lock().unwrap().len(), 1);
+}

@@ -173,21 +173,26 @@ impl Ed {
         if d["code"] != 200 {
             return Err("Réponse refusée par École Directe. Reconnectez-vous pour obtenir une nouvelle question.".into());
         }
-        let (Some(cn), Some(cv)) = (d["data"]["cn"].as_str(), d["data"]["cv"].as_str()) else {
-            return Err("Réponse refusée par École Directe. Reconnectez-vous pour obtenir une nouvelle question.".into());
+        let cn = d["data"]["cn"].as_str().filter(|v| !v.is_empty());
+        let cv = d["data"]["cv"].as_str().filter(|v| !v.is_empty());
+        let (Some(cn), Some(cv)) = (cn, cv) else {
+            return Err("École Directe a renvoyé une validation incomplète. Connexion interrompue.".into());
         };
         fa.retain(|f| f["cn"].as_str() != Some(cn));
         fa.push(json!({"cn": cn, "cv": cv, "uniq": false}));
         if fa.len() > 10 {
             fa.remove(0);
         }
-        self.bootstrap()?;
+        let final_error = |error: String| {
+            format!("Réponse de sécurité acceptée. Échec de la connexion finale. {error}")
+        };
+        self.bootstrap().map_err(final_error)?;
         let body = self.post(
             "login.awp",
             &json!({"identifiant": identifiant, "motdepasse": motdepasse, "isReLogin": false, "cn": cn, "cv": cv, "uuid": "", "fa": fa}),
             true,
-        )?;
-        self.handle(body)
+        ).map_err(final_error)?;
+        self.handle(body).map_err(final_error)
     }
 
     pub fn totp(&mut self, identifiant: &str, motdepasse: &str, code: &str) -> Result<Login> {

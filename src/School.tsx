@@ -1,4 +1,4 @@
-import { useEffect, useState, type ClipboardEvent } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
 import { CalendarDays, CircleAlert, ClipboardList, GraduationCap, ImageUp, LogIn, LogOut, QrCode, RefreshCw } from 'lucide-react'
 import { Modal } from './Modal'
 import './agents.css'
@@ -29,6 +29,7 @@ function readImage(file: File): Promise<string> {
 
 export default function School() {
   const [status, setStatus] = useState<Status>({ accounts: {}, data: {} })
+  const submitting = useRef(false)
   const [busy, setBusy] = useState<string>('')
   const [error, setError] = useState('')
   const [step, setStep] = useState<Step>(null)
@@ -45,17 +46,41 @@ export default function School() {
   }
   useEffect(() => { void load().catch((e) => setError(String(e))) }, [])
 
-  async function run(key: string, op: string, args: object = {}) {
-    if (busy) return
-    setBusy(key); setError('')
+  async function run(key: Platform, op: string, args: object = {}) {
+    if (submitting.current) return false
+    submitting.current = true
+    setBusy(key)
+    setError('')
     try {
-      const r = (await call('school.' + op, args)) as { state?: string; question?: string; choices?: string[] }
-      if (r?.state === 'question') { setStep({ state: 'question', question: r.question ?? '', choices: r.choices ?? [] }); setChoice(-1) }
-      else if (r?.state === 'totp') setStep({ state: 'totp' })
-      else { setStep(null); if (op === 'pronoteQr' || op === 'pronoteLogin') setShown('pronote'); if (op.startsWith('ed')) setShown('ed') }
+      const result = await call('school.' + op, args)
+      if (key === 'ed') {
+        setChoice(-1)
+        if (result?.state === 'question' || result?.state === 'totp') {
+          setStep(result)
+          return true
+        }
+        setStep(null)
+      }
+      if (op.startsWith('pronote') || op === 'edLogin' || op === 'edAnswer' || op === 'edTotp') {
+        setShown(key)
+      }
       await load()
       return true
-    } catch (e) { setError(String(e)); return false } finally { setBusy('') }
+    } catch (e) {
+      setError(String(e))
+      if (key === 'ed') {
+        // Le moteur consomme chaque question une seule fois, même en cas d’échec.
+        setStep(null)
+        setChoice(-1)
+        // Le compte peut déjà être enregistré si seule la synchronisation a échoué.
+        // Relire le statut local sans écraser l’erreur ni refaire de requête distante.
+        await load().catch(() => {})
+      }
+      return false
+    } finally {
+      submitting.current = false
+      setBusy('')
+    }
   }
 
   function form(e: React.FormEvent<HTMLFormElement>) {
@@ -91,13 +116,13 @@ export default function School() {
     <div className="cards">
       <section className="card" aria-labelledby="ed-title">
         <h3 id="ed-title"><GraduationCap />École Directe</h3>
-        {ed ? <>
+        {ed && !step ? <>
           <p>Connecté : <b>{ed.name || ed.identifiant}</b>{ed.lastSync && <> · synchronisé le {when(ed.lastSync)}</>}</p>
           <div className="buttons">
             <button className="btn primary" disabled={!!busy} onClick={() => run('ed', 'sync', { platform: 'ed' })}><RefreshCw />{busy === 'ed' ? 'Synchronisation…' : 'Synchroniser'}</button>
             <button className="btn" onClick={() => setLeave('ed')}><LogOut />Déconnecter</button>
           </div>
-        </> : !step && <form onSubmit={(e) => { const v = form(e); void run('ed', 'edLogin', v).then((ok) => ok && e.currentTarget?.reset()) }}>
+        </> : !step && <form onSubmit={(e) => { void run('ed', 'edLogin', form(e)) }}>
           <label htmlFor="ed-id">Identifiant</label>
           <input id="ed-id" name="identifiant" autoComplete="username" autoCorrect="off" autoCapitalize="off" spellCheck={false} required />
           <label htmlFor="ed-pw">Mot de passe</label>
@@ -105,20 +130,21 @@ export default function School() {
           <button className="btn primary" disabled={!!busy}><LogIn />{busy === 'ed' ? 'Connexion…' : 'Se connecter'}</button>
         </form>}
         {step?.state === 'question' && <form onSubmit={(e) => { e.preventDefault(); if (choice >= 0) void run('ed', 'edAnswer', { choice }) }}>
-          <fieldset>
+          <fieldset disabled={!!busy}>
             <legend>École Directe vérifie que c’est bien toi : {step.question}</legend>
             {step.choices.map((c, i) => <label key={i} className="choice"><input type="radio" name="choix" checked={choice === i} onChange={() => setChoice(i)} />{c}</label>)}
           </fieldset>
           <p className="state">Une seule tentative : en cas d’erreur, le compte peut être bloqué un moment.</p>
           <div className="buttons">
-            <button className="btn primary" disabled={choice < 0 || !!busy}>Valider</button>
-            <button type="button" className="btn" onClick={() => { setStep(null); void call('school.edCancel') }}>Annuler</button>
+            <button className="btn primary" disabled={choice < 0 || !!busy}>{busy === 'ed' ? 'Vérification…' : 'Valider'}</button>
+            <button type="button" className="btn" disabled={!!busy} onClick={() => run('ed', 'edCancel')}>Annuler</button>
           </div>
         </form>}
         {step?.state === 'totp' && <form onSubmit={(e) => { const v = form(e); void run('ed', 'edTotp', v) }}>
           <label htmlFor="ed-totp">Code de ton application d’authentification</label>
           <input id="ed-totp" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
           <button className="btn primary" disabled={!!busy}>Valider</button>
+          <button type="button" className="btn" disabled={!!busy} onClick={() => run('ed', 'edCancel')}>Annuler</button>
         </form>}
       </section>
 
