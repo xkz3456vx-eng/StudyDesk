@@ -212,3 +212,7 @@ Linux — `npm run build` et `npm test` réussis (25 tests Node, 51 Rust, 5 igno
 Après `cargo build --manifest-path src-tauri/Cargo.toml --no-default-features`, exécuter `node --test test/tutor.browser.cjs`. Deux parcours Chromium avec bibliothèques temporaires vérifient le réglage par tâche, le consentement, l’annulation de la relecture, son résultat et la confirmation du profil.
 
 Sur Mac — Tester les identifiants et niveaux autorisés par chaque abonnement, le modèle communiqué, une relecture dans chaque sens avec du texte fictif, le refus d’un modèle indisponible et le Trousseau. Aucun essai réel de ces nouveaux réglages effectué ici.
+
+## Vérification du README
+
+`npm run build` et `npm test` réussis sous Linux (25 tests Node et 51 Rust, 5 ignorés). Contrôles documentaires réussis pour 30 liens locaux, 11 ancres, la syntaxe des six blocs de commandes et les noms des scripts npm. Le lien du PKG et l’empreinte SHA-256 du fichier téléchargé correspondent aux métadonnées GitHub de la préversion 3. Les commandes macOS n’ont pas été exécutées pendant cette révision documentaire.

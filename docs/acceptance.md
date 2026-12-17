@@ -175,3 +175,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 ## Modèles par tâche et relecture des réponses
 
 **Partiel sous Linux, non vérifié sur Mac.** Pour les parcours d’aide et de profil (85, 86, 87 et 97), le moteur et Chromium ont exercé les réglages, le second accord et l’affichage du résultat avec des fournisseurs de test. Vérifier sur Mac le choix effectif avec chaque abonnement. Un document privé doit rester local aux deux étapes. La relecture ne doit jamais valider une modification du profil.
+
+## Lecture du guide avant installation
+
+Le [README](../README.md) sépare les fonctions du paquet publié et celles des sources. Lien de téléchargement et empreinte vérifiés. À confirmer sur Mac avec un nouvel utilisateur, depuis l’ouverture du PKG jusqu’à la création et à la sauvegarde du premier exercice. Cette révision documentaire ne modifie aucun statut fonctionnel.
