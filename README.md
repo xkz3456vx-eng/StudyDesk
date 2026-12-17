@@ -1,31 +1,253 @@
 # StudyDesk AI
-Version de développement. Lire PROMPT_CLAUDE.md et PROGRESS.md. Le cahier des charges original se trouve dans SPECIFICATIONS.md. La décision ultérieure de l’utilisateur impose Rust avec Tauri 2, sans Electron.
 
-Pour commencer, consulter le [guide utilisateur](docs/guide.md). Pour reprendre le développement, lire [AGENTS.md](AGENTS.md), [l’architecture](ARCHITECTURE.md), [les décisions](DECISIONS.md), [les licences](docs/licences.md) et [les vérifications](TESTING.md).
+StudyDesk AI est un espace de travail scolaire en français pour **Mac Apple Silicon**. Vous pouvez y classer vos cours, lire un manuel PDF, résoudre des exercices, préparer une évaluation et réviser avec des cartes. Les documents restent sur votre Mac. La bibliothèque, l’éditeur, les mathématiques et les révisions fonctionnent hors ligne, sans compte IA.
+
+**[Télécharger StudyDesk AI pour Mac · PKG de 308 Mo](https://github.com/xkz3456vx-eng/StudyDesk/releases/download/v0.1.0-mac-preview.3/StudyDesk-AI-0.1.0.pkg)** · [Notes de la préversion 3](https://github.com/xkz3456vx-eng/StudyDesk/releases/tag/v0.1.0-mac-preview.3)
+
+> [!WARNING]
+> Cette préversion de test ne possède ni signature Developer ID ni notarisation Apple. macOS peut bloquer son ouverture. Gardez les protections du Mac actives. Commencez avec des documents d’essai et sauvegardez votre bibliothèque avant toute mise à jour.
+
+[Installation](#installer-studydesk-avec-le-paquet-apple) · [Premier exercice](#du-manuel-à-la-révision) · [Fonctions](#repères-dans-la-barre-latérale) · [Documents](#documents-et-équations) · [OCR](#lire-une-feuille-papier) · [IA](#choisir-et-utiliser-une-ia) · [Vie scolaire](#vie-scolaire) · [Sauvegardes](#protéger-et-restaurer-ses-données) · [Dépannage](#dépannage) · [Développement](#développer-et-tester)
 
 ## Installer StudyDesk avec le paquet Apple
 
-Sur Mac Apple Silicon sous macOS 14 ou ultérieur, utiliser le fichier **StudyDesk-AI-0.1.0.pkg** lorsqu’il est joint à la [préversion GitHub](https://github.com/xkz3456vx-eng/StudyDesk/releases). Double-cliquer sur le paquet, suivre les instructions du programme d’installation Apple puis ouvrir **StudyDesk AI** depuis **Applications**. Writer est intégré.
+1. Dans ** → À propos de ce Mac**, vérifiez que le Mac possède une puce Apple et utilise **macOS 14 ou ultérieur**. Ce paquet cible uniquement les Mac ARM64.
+2. Téléchargez **StudyDesk-AI-0.1.0.pkg** avec le lien ci-dessus. Dans GitHub Releases, choisissez le fichier `.pkg` sous **Assets**. Les archives « Source code » servent au développement.
+3. Double-cliquez sur le paquet dans **Téléchargements**, puis suivez le programme d’installation Apple. Il place **StudyDesk AI** dans **Applications**.
+4. Ouvrez l’application depuis **Applications**. Dans **Paramètres**, choisissez le thème système, clair ou sombre et la couleur d’accent.
 
-La préversion est destinée aux essais. Elle ne dispose ni de signature Developer ID ni de notarisation Apple. Si macOS la bloque, conserver les protections actives.
+Writer est inclus. L’installation de base ne demande ni LibreOffice séparé, ni Node.js, ni Rust. Les modèles d’IA, les outils Codex et Claude Code et le moteur de reconnaissance des pages papier sont facultatifs et se préparent séparément.
 
-## Sur un Mac Apple Silicon
-Utiliser macOS 14 ou ultérieur, les outils de développement Xcode, Rust stable avec Cargo et Node.js 24 avec npm. Depuis la racine du dossier extrait, exécuter les commandes suivantes.
+<details>
+<summary>Vérifier le téléchargement et comprendre les contrôles effectués</summary>
+
+Dans Terminal, si le paquet est dans votre dossier Téléchargements, exécutez cette commande facultative.
+
+```sh
+shasum -a 256 "$HOME/Downloads/StudyDesk-AI-0.1.0.pkg"
+```
+
+L’empreinte SHA-256 de la **préversion 3** doit être exactement celle-ci.
+
+```text
+f44caad8eedbcdb1be70b2c069aedb8ee682f0e0786c8a2937f3d60c956393d2
+```
+
+Si elle diffère, n’ouvrez pas le paquet. Cette comparaison vérifie que les octets correspondent au fichier publié. Elle ne certifie pas l’identité de l’éditeur.
+
+Le [Mac GitHub sous macOS 26](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50075755708) a installé le paquet publié et contrôlé le reçu, les exécutables ARM64, la signature locale de l’application et les conversions Writer. Un [second essai sous macOS 15](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50040711918/attempts/2) a validé le même code applicatif. Il reste à vérifier l’ouverture graphique après téléchargement, Gatekeeper, le Trousseau et la mise à jour sur un Mac personnel.
+
+</details>
+
+## Quelle version utilisez-vous ?
+
+| Fonction | Paquet publié, préversion 3 | Sources de cette branche |
+| --- | --- | --- |
+| Cahiers, PDF, exercices, maths, cartes et Writer intégré | Inclus | Inclus |
+| Aide guidée et propositions de profil | Avec une connexion IA configurée | Avec une connexion IA configurée |
+| Codex et Claude Code | Modèle par défaut de chaque outil | Modèle et effort réglables par tâche |
+| Relecture par un second agent | Le choix du vérificateur est mémorisé | Deuxième avis après accord séparé |
+| PaddleOCR-VL | Interface incluse, moteur et poids à préparer | Même préparation |
+| École Directe et Pronote | Connexions expérimentales | Essais réels encore nécessaires |
+
+Le [code du paquet publié](https://github.com/xkz3456vx-eng/StudyDesk/tree/v0.1.0-mac-preview.3) et les [nouveautés de la PR nº 20](https://github.com/xkz3456vx-eng/StudyDesk/pull/20) sont consultables séparément. La présence d’une fonction dans les sources ne met pas à jour l’application déjà installée.
+
+## Du manuel à la révision
+
+Prenons un exercice de géométrie sur le théorème de Pythagore. Ce parcours fonctionne sans IA.
+
+1. Dans **Accueil**, créez le cahier *Mathématiques*, choisissez une couleur et un pictogramme, puis ajoutez un chapitre *Triangles rectangles*.
+2. Cliquez sur **Importer** et choisissez votre manuel PDF. Consultez le bilan d’import. Dans **Ressources**, ouvrez le manuel et retrouvez l’exercice.
+3. Si le PDF autorise la copie, sélectionnez le passage utile pour créer un exercice. Sinon, créez un exercice manuellement et indiquez la page de référence. Pour une page sans texte sélectionnable, consultez la [procédure OCR](#lire-une-feuille-papier).
+4. Notez votre démarche, par exemple « Je repère l’angle droit puis le côté opposé ». Insérez une équation avec la palette visuelle. Attendez la mention **Enregistré** avant de quitter.
+5. Dans **Studio**, créez une carte avec la question « Comment reconnaître l’hypoténuse ? » et la réponse « C’est le côté opposé à l’angle droit. » Associez la source pour pouvoir la retrouver.
+6. Lors de la révision, essayez de répondre de mémoire. Cliquez sur **Voir la réponse**, puis évaluez votre rappel. Consultez **Planning** pour la prochaine échéance et **Progression** pour suivre les révisions.
+
+**Raccourcis Mac** — **⌘K** ouvre la recherche et **⌘N** crée une note rapide. Le [guide de prise en main](docs/guide.md) détaille les premiers parcours.
+
+## Repères dans la barre latérale
+
+| Rubrique | À quoi sert-elle ? |
+| --- | --- |
+| **Accueil** | Reprendre un travail récent et repérer les échéances à venir. |
+| **Mes cahiers** et **Notes rapides** | Organiser les matières, chapitres et leçons ou saisir une idée à la volée. |
+| **Exercices** | Regrouper les énoncés, rédiger une démarche et suivre les exercices terminés. |
+| **Ressources** | Retrouver les originaux importés, parcourir un PDF et ouvrir une copie de travail. |
+| **Mathématiques** | Placer des points, construire une figure, tracer des fonctions et effectuer des calculs. |
+| **Studio** | Créer des cartes, ajouter des réponses alternatives pour un QCM et réviser à intervalles espacés. Une alerte signale une source modifiée. |
+| **Réseau** | Suivre les liens entre documents, chapitres, sources et leçons associées. |
+| **Planning** et **Progression** | Consulter les exercices, évaluations et rappels, puis les révisions effectuées et les résultats des QCM. |
+| **Mon profil étudiant** | Déclarer ses objectifs, gérer les observations et choisir les rubriques partageables. |
+| **Agents IA** et **Vie scolaire** | Paramétrer les assistants ou consulter les services scolaires. Ces connexions sont indépendantes. |
+| **Corbeille** et **Paramètres** | Retrouver un élément supprimé, régler l’apparence, sauvegarder et restaurer la bibliothèque. |
+
+## Documents et équations
+
+### Importer, modifier et exporter
+
+Lors d’un import en lot, examinez le bilan fichier par fichier. Un document archivé peut ne pas avoir d’aperçu. Conservez vos originaux, notamment quand le document contient des images, des notes de bas de page ou un suivi des modifications.
+
+| Besoin | Marche à suivre |
+| --- | --- |
+| Lire un PDF | Ouvrez la ressource, changez de page, zoomez ou recherchez du texte. Une photo de texte nécessite une transcription. |
+| Modifier un DOCX, ODT ou RTF | Choisissez **Modifier une copie**. La copie devient un cours privé avec son propre historique. **Consulter l’original** rouvre la ressource. |
+| Préparer une impression | Réglez **Mise en page**, enregistrez puis ouvrez **Aperçu PDF**. Fermez et rouvrez l’aperçu après une modification. |
+| Partager le résultat | Exportez en PDF pour conserver les pages, en DOCX ou ODT pour poursuivre l’édition, ou en HTML pour une lecture continue. Choisissez un nouveau nom pour protéger l’original. |
+
+L’éditeur de StudyDesk utilise Tiptap. Un processus dédié charge LibreOfficeKit pour les conversions Writer. Les images, les styles complexes, les polices absentes et les sauts de page peuvent modifier le résultat. L’aperçu PDF est limité à 16 Mo. Un export plus volumineux reste possible. Voir les [formats et limites de Writer](docs/office.md).
+
+### Écrire une formule et construire une figure
+
+La palette d’équations permet de remplir une fraction, une racine ou une puissance visuellement. La touche **/** crée une fraction. L’export HTML conserve les mathématiques en MathML. Les exports Word, ODT et PDF produisent du texte mathématique lisible, sans code LaTeX visible. Les équations exportées sont statiques. Relisez les matrices, fractions imbriquées et accents avant de rendre un devoir.
+
+Dans **Mathématiques → Construction**, placez deux points, sélectionnez un segment ou un cercle puis cliquez sur **Tracer**. Déplacez un point pour voir la figure se mettre à jour. Pour étudier une courbe ou régler le cadrage, consultez le [laboratoire de mathématiques](docs/maths.md).
+
+## Lire une feuille papier
+
+La reconnaissance optique de caractères (OCR) transforme une image en texte à corriger. StudyDesk utilise **PaddleOCR-VL** sur le Mac. L’import seul ne déclenche aucune analyse.
+
+**Préparation facultative.** Cette préversion nécessite une copie des sources, Node.js avec npm, Python 3.10 à 3.12 en ARM64, plusieurs Go libres et Internet pour télécharger les modèles. Depuis la racine du dépôt, avec le compte macOS qui utilisera StudyDesk, lancez une fois la commande suivante.
+
+```sh
+npm run ocr:prepare
+```
+
+1. Importez une photo JPEG ou PNG, ou un PDF scanné dont la copie est autorisée. Convertissez les photos HEIC en JPEG au préalable.
+2. Choisissez **Reconnaître le texte** et vérifiez l’orientation de la page.
+3. Cliquez sur **Autoriser l’analyse locale de cette page**. L’autorisation vaut pour une seule page.
+4. Comparez le texte avec l’original, notamment les signes et les nombres. Corrigez-le puis choisissez **Créer une note privée**.
+
+L’analyse se fait sur le processeur et peut prendre plusieurs minutes. Aucun service distant ne prend le relais en cas d’échec. La reconnaissance réelle avec les poids téléchargés reste à valider sur Apple Silicon, en particulier pour le manuscrit, les tableaux et les formules. Voir la [préparation et le test hors ligne](docs/ocr.md).
+
+## Choisir et utiliser une IA
+
+Vous pouvez ignorer cette étape et utiliser la bibliothèque normalement. Dans **Agents IA**, choisissez une connexion adaptée à votre usage.
+
+| Connexion | Préparation | Où la demande est-elle traitée ? |
+| --- | --- | --- |
+| **Claude Code ou Codex** | Installez l’outil officiel sur le Mac. Cliquez sur **Se connecter**, suivez la procédure officielle puis revenez dans StudyDesk et cliquez sur **Tester**. | Service en ligne de l’outil, selon les droits de votre compte. |
+| **API Anthropic ou compatible OpenAI** | Configurez le service et sa clé, puis utilisez **Charger les modèles** et choisissez un modèle. | Chez le fournisseur choisi. Une facturation API peut s’appliquer. |
+| **Ollama ou LM Studio** | Téléchargez un modèle, démarrez le serveur local et sélectionnez-le dans StudyDesk. | Sur le Mac si le modèle fonctionne réellement hors ligne. Vérifiez-le en coupant le réseau. |
+
+**Tester** envoie uniquement une courte demande de réponse « OK » sans document scolaire. Choisissez ensuite un **Agent principal**. Les agents de secours sont d’autres destinataires possibles. Chaque nouvel envoi exige votre accord.
+
+### Demander un indice
+
+Dans un exercice, ouvrez **Aide guidée avec l’IA** et décrivez votre tentative. Choisissez si vous souhaitez utiliser le profil partagé. Cliquez sur **Voir avant envoi**, lisez les données affichées et vérifiez le destinataire. Vous pouvez annuler. **J’autorise cet envoi** déclenche la demande. Les trois indices sont révélés progressivement avec **Indice suivant**. Ils ne sont pas conservés après fermeture.
+
+> [!IMPORTANT]
+> Les documents privés sont réservés aux modèles locaux. Une adresse locale peut désigner un serveur qui relaie les demandes sur Internet. Vérifiez le fonctionnement hors ligne avant d’utiliser un document sensible. Si aucun modèle admissible n’est disponible, l’envoi reste bloqué.
+
+### Choisir le modèle et demander une relecture
+
+**Dans le paquet publié**, Codex et Claude Code choisissent leur modèle par défaut. StudyDesk lance Codex sans sa configuration personnelle. La version installée de l’outil et le compte peuvent influer sur le modèle disponible.
+
+**Dans les sources de la PR nº 20**, la carte de chaque outil permet de saisir un identifiant de modèle et un niveau d’effort. Choisissez le réglage par défaut ou une tâche, par exemple Mathématiques, Rédaction ou Correction, puis enregistrez. Un champ vide reprend le réglage par défaut. Le modèle demandé et celui communiqué par le fournisseur sont distingués. Si le fournisseur ne donne aucun nom exploitable, StudyDesk affiche « non précisé ».
+
+Pour faire relire une réponse de Codex par Claude Code, choisissez Claude Code comme **Agent de vérification**. L’ordre inverse est possible. Après le dernier indice, choisissez **Préparer une relecture**. Vérifiez la demande initiale et la réponse, puis autorisez séparément ce deuxième envoi. Un travail privé exige deux connexions locales distinctes.
+
+Voir les [réglages des connexions](docs/connexions.md) et le [fonctionnement de l’aide guidée](docs/aide-guidee.md).
+
+### Garder la main sur son profil
+
+Dans **Mon profil étudiant → Confidentialité**, choisissez les rubriques que vous acceptez de partager. **Modifier avec l’IA** peut proposer une formulation ou un conseil lié à vos objectifs. Un exercice ou une évaluation peut aussi servir à proposer une observation sur votre méthode de travail.
+
+Relisez l’extrait cité. Une hypothèse sur un seul exercice peut être fausse. **Refuser** écarte la proposition. **Confirmer dans mon profil** l’enregistre. Une relecture ne confirme rien à votre place. Le [guide du profil](docs/profile.md) décrit les sources, les corrections et l’oubli.
+
+## Vie scolaire
+
+**Vie scolaire** consulte l’emploi du temps, les devoirs et les notes en lecture seule. StudyDesk utilise directement les API non officielles d’École Directe et de Pronote. Il ne valide aucun devoir et n’envoie aucun message. Les données récupérées ne sont pas transmises aux agents IA ni ajoutées au profil.
+
+- **École Directe** — Saisissez vos identifiants dans l’application. Répondez vous-même à la question de sécurité ou saisissez le code temporaire demandé. Après un refus, vérifiez vos accès sur le site officiel avant un nouvel essai. Pour un compte famille principal, seul le premier enfant est pris en charge.
+- **Pronote** — Si vous passez par un ENT, utilisez le QR code de connexion à l’application mobile dans Pronote. Collez la capture dans StudyDesk et saisissez le code à quatre chiffres choisi. La connexion directe par identifiant et mot de passe existe aussi.
+
+Ces intégrations sont expérimentales. Les parcours avec des comptes réels restent à vérifier. Les plateformes peuvent modifier leurs API. Ne communiquez jamais un QR code, un mot de passe ou un code de sécurité dans un rapport de problème. Voir les [méthodes de connexion et limites](docs/ecole.md).
+
+## Protéger et restaurer ses données
+
+La bibliothèque se trouve par défaut dans `~/Library/Application Support/fr.studydesk.app`. Les documents, l’historique et le profil utilisent une base SQLite locale. Les clés API et les secrets scolaires passent par le Trousseau macOS. Les outils Codex et Claude Code gèrent leur propre connexion officielle.
+
+1. Avant une mise à jour, ouvrez **Paramètres → Bibliothèque locale → Sauvegarder**. Choisissez un emplacement privé et attendez la confirmation.
+2. Conservez la sauvegarde complète, avec les documents, leurs versions et les fichiers originaux. Les secrets du Trousseau et les modèles OCR ne sont pas inclus.
+3. Pour récupérer un travail, vérifiez d’abord la **Corbeille** et l’historique. Pour restaurer toute la bibliothèque, choisissez **Restaurer une sauvegarde** et sélectionnez une sauvegarde StudyDesk de confiance. La bibliothèque précédente reste sur le disque.
+
+**La base et les sauvegardes ne sont pas chiffrées par StudyDesk.** Utilisez un compte macOS personnel et protégez le disque avec FileVault. Oublier une information du profil ne la supprime pas des anciennes sauvegardes. Consultez les [précautions de sécurité](SECURITY.md) et le [format de stockage](docs/storage.md).
+
+## Dépannage
+
+| Problème | Que vérifier ? |
+| --- | --- |
+| macOS bloque le paquet | Vérifiez la provenance, la version et l’empreinte. Si macOS indique que le paquet est malveillant ou endommagé, arrêtez l’installation. Ne désactivez pas Gatekeeper. |
+| Le modèle par tâche est introuvable | La préversion 3 ne comporte pas le réglage des outils Codex et Claude Code ajouté dans la PR nº 20. |
+| Aucun destinataire compatible | Vérifiez le statut privé du document et la présence d’un modèle local dans le routage. Gardez le document privé. |
+| Le test de connexion échoue | Vérifiez que l’outil est installé, que la connexion officielle est active et que le modèle choisi est accessible à votre compte. |
+| L’OCR ne démarre pas | Vérifiez la préparation des modèles sous le même compte macOS et la version de Python. |
+| La mise en page diffère dans Word | Comparez l’aperçu PDF et les polices disponibles. Exportez en PDF si la position des éléments est prioritaire. |
+
+Pour [signaler un problème](https://github.com/xkz3456vx-eng/StudyDesk/issues), indiquez la version du paquet, la puce du Mac, la version de macOS et les étapes pour reproduire le problème avec un document fictif. Retirez les données scolaires, les noms et les identifiants des captures. Pour un problème de sécurité, consultez [SECURITY.md](SECURITY.md) avant toute publication.
+
+## Développer et tester
+
+### Retrouver le bon code
+
+Les changements sont proposés par branches et pull requests. Pour reproduire la préversion publiée, utilisez son étiquette Git. Pour essayer les réglages IA, remplacez `v0.1.0-mac-preview.3` par `sujet/modeles-agents` dans la commande de clonage.
+
+```sh
+git clone --branch v0.1.0-mac-preview.3 https://github.com/xkz3456vx-eng/StudyDesk.git
+cd StudyDesk
+```
+
+### Construire sur Mac Apple Silicon
+
+Prévoyez macOS 14 ou ultérieur, les outils de développement Xcode, Node.js 24 avec npm et Rust stable avec Cargo. Travaillez dans un dossier local hors synchronisation OneDrive ou iCloud.
+
+```sh
+export CARGO_TARGET_DIR="$HOME/Library/Caches/studydesk-target"
+npm ci
+npm run build
+npm test
+```
+
+| Commande depuis la racine | Résultat |
+| --- | --- |
+| `npm start` | Lance la fenêtre Tauri de développement. Fermez-la avant de fabriquer un paquet. |
+| `npm run mac` | Construit l’application ARM64 avec Writer dans `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/macos/`. |
+| `npm run installer` | Construit l’application puis le paquet Apple dans `release/StudyDesk-AI-0.1.0.pkg`. |
+| `npm run dmg` | Prépare une image disque distincte sur Mac. Le téléchargement proposé en haut de cette page est le PKG. |
+| `npm run ocr:prepare` | Prépare le moteur OCR et ses modèles pour le compte local. |
+
+Le script Mac télécharge et vérifie l’image officielle de LibreOffice lors de la première préparation. Le moteur intégré est contrôlé après démontage de l’image. Pour la distribution, consulter [la procédure macOS](docs/distribution-mac.md) et [les licences des composants](docs/licences.md).
+
+### Tester sans toucher aux cours
+
+Utilisez une bibliothèque temporaire et un compte macOS de test. La variable `STUDYDESK_LIBRARY` isole les documents de la fenêtre Tauri. Le Trousseau reste commun aux applications du même compte macOS.
+
+```sh
+STUDYDESK_LIBRARY="$(mktemp -d)" npm start
+```
+
+Sous Linux, les tests du moteur sans interface native et certains parcours Chromium fonctionnent avec Node.js 24, Rust stable et les dépendances décrites dans le [guide Linux](docs/linux.md). Pour le parcours de tutorat, installez Chromium et définissez `CHROMIUM` si son chemin diffère de `/usr/bin/chromium`.
 
 ```sh
 npm ci
 npm run build
 npm test
-npm start
+cargo build --manifest-path src-tauri/Cargo.toml --no-default-features
+node --test test/tutor.browser.cjs
 ```
 
-Pour produire le [paquet de test](docs/distribution-mac.md) sur un Mac de compilation, lancer `npm run installer`. Les données de l’élève sont créées au premier lancement dans `~/Library/Application Support/fr.studydesk.app`.
+`npm test` lance les tests Node et Rust sans l’interface Tauri. Certains essais nécessitant un réseau ou un moteur externe sont ignorés par défaut. Les tests avec des fournisseurs de test valident les règles d’envoi et l’interface. Les résultats des modèles réels, la WebView macOS, VoiceOver et le Trousseau demandent des essais séparés.
 
-Fermer le mode développement avant de lancer `npm run mac`. Cette commande cible aarch64-apple-darwin et le format app. Le résultat se trouve sous `src-tauri/target/aarch64-apple-darwin/release/bundle/macos`, ou sous `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/macos` si cette variable est définie. Le dossier `target` pèse plusieurs Go : si le projet est dans OneDrive ou iCloud, définir `CARGO_TARGET_DIR` en dehors du dossier synchronisé (voir TESTING.md). La nouvelle procédure avec Writer reste à vérifier sur Apple Silicon. Au premier lancement de développement ou à la compilation du paquet, le script télécharge et vérifie une image officielle de LibreOffice. Le paquet inclut sa propre copie locale. La signature ad hoc du `.app` ne vaut pas notarisation. Consulter docs/office.md pour les limites. Aucun compte IA requis pour la bibliothèque. Pour connecter Claude Code, Codex, une clé API ou un modèle local, voir [docs/connexions.md](docs/connexions.md). Pour École Directe et Pronote (page « Vie scolaire »), voir [docs/ecole.md](docs/ecole.md).
+### Se repérer dans le dépôt
 
-## Documents papier
+| Emplacement | Rôle |
+| --- | --- |
+| [src/](src/) | Interface React et TypeScript en français, éditeur, lecteurs, mathématiques et parcours de consentement. |
+| [src-tauri/src/](src-tauri/src/) | Moteur Rust et Tauri 2, base SQLite, fichiers, conversions, connexions et contrôle des accès. |
+| [desktop/](desktop/) | Adaptateur Node.js et serveur MCP local facultatif en lecture seule pour une sélection explicite de documents. Voir [le périmètre MCP](docs/mcp.md). |
+| [scripts/](scripts/) | Préparation des dépendances, de Writer, de l’OCR et des installateurs. |
+| [test/](test/) | Tests Node et parcours Chromium. Les tests Rust sont dans le moteur. |
 
-La reconnaissance de texte utilise [PaddleOCR-VL en local](docs/ocr.md). La préparation facultative du moteur et de ses poids demande Python et un premier téléchargement avec `npm run ocr:prepare`.
+Pour contribuer, commencez par [AGENTS.md](AGENTS.md), puis lisez [l’avancement](PROGRESS.md), [les scénarios d’acceptation](docs/acceptance.md), [les spécifications](SPECIFICATIONS.md) et [les règles des agents](docs/agents.md). Les spécifications décrivent la cible du projet. Les résultats vérifiés et les limites sont consignés dans [TESTING.md](TESTING.md).
 
-## Dans le cloud Linux de développement
-Les scripts cloud visent Debian 13 amd64 et le chemin /workspace/StudyDesk. Lire docs/linux.md. Exécuter `bash scripts/cloud-setup.sh`, puis charger `source scripts/cloud-env.sh` et `source scripts/gtk-env.sh` dans le terminal. Exécuter `npm test`. La commande `scripts/run-gtk.sh src-tauri/target/debug/studydesk` nécessite les espaces de noms Linux. Sans affichage elle utilise Xvfb.
+Pour approfondir, consultez [l’architecture](ARCHITECTURE.md), [les décisions ouvertes](DECISIONS.md), [la feuille de route](ROADMAP.md) et [les consignes de reprise](PROMPT_CLAUDE.md).

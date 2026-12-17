@@ -273,3 +273,7 @@ La branche `sujet/publication-pkg` cible le paquet Apple avec Writer intégré e
 ## Choix des modèles et relecture
 
 Les réglages par tâche de Claude Code et Codex sont conservés dans le routage. La réponse distingue le modèle demandé du nom signalé par le fournisseur. La vérification est facultative et exige un nouvel aperçu et un nouvel accord. Linux et Chromium validés avec des fournisseurs de test. Les abonnements réels et l’application Mac restent à essayer. La préversion PKG 3 précède ces changements.
+
+## Guide du dépôt
+
+Le [README](README.md) distingue la préversion 3 des sources de la PR nº 20. Il relie l’installation, un premier exercice, les révisions, les documents, les connexions facultatives et les sauvegardes aux guides spécialisés. Le fichier public et son empreinte ont été contrôlés. Le parcours graphique après téléchargement reste à essayer sur Mac.
