@@ -1,6 +1,6 @@
 # Premiers pas
 
-Pour installer StudyDesk sur Mac, suivre [la procédure Apple Silicon](../README.md#installer-studydesk-depuis-une-image-disque). Pour un essai, utiliser une [bibliothèque temporaire](../TESTING.md). Un dossier de test sépare les documents, mais les services du Trousseau sont communs au compte macOS.
+Pour installer StudyDesk sur Mac, suivre [la procédure Apple Silicon](../README.md#installer-studydesk-avec-le-paquet-apple). Pour un essai, utiliser une [bibliothèque temporaire](../TESTING.md). Un dossier de test sépare les documents, mais les services du Trousseau sont communs au compte macOS.
 
 ## Préparer un exercice
 

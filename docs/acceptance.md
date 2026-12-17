@@ -167,3 +167,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 ## Téléchargement du DMG depuis Releases
 
 **Non vérifié sur Mac.** Les contrôles hors ligne de la publication passent sous Linux. Pour valider, télécharger le seul DMG joint à la préversion, vérifier son empreinte, glisser l’application dans Applications et lancer Writer après éjection. Consigner tout refus de Gatekeeper sans désactiver les protections. La signature Developer ID et la notarisation restent à valider séparément.
+
+## Installation par paquet Apple
+
+**Non vérifié sur le Mac de l’élève.** Les tests Linux couvrent la préparation de la publication. Le parcours attendu consiste à télécharger un seul PKG depuis Releases, suivre le programme d’installation Apple et ouvrir StudyDesk AI depuis Applications avec Writer opérationnel. Signaler tout refus de Gatekeeper en conservant les protections actives.

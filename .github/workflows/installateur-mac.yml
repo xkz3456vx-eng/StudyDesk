@@ -1,21 +1,21 @@
-name: Image disque Mac Apple Silicon
+name: Installateur PKG Mac Apple Silicon
 
 on:
   push:
-    branches: [sujet/image-disque-mac, sujet/publication-dmg]
+    branches: [sujet/publication-pkg]
 
 permissions:
   contents: read
 
 env:
-  DMG: StudyDesk-AI-0.1.0-arm64-test.dmg
+  PKG: StudyDesk-AI-0.1.0.pkg
 
 jobs:
   paquet:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     outputs:
-      sha256: ${{ steps.image.outputs.sha256 }}
+      sha256: ${{ steps.installer.outputs.sha256 }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -34,50 +34,60 @@ jobs:
         run: |
           npm run build
           npm test
-      - name: Fabriquer et vérifier le DMG après copie de l’application
-        id: image
+      - name: Construire puis installer le paquet sur le Mac de test
+        id: installer
         run: |
-          npm run dmg
-          test -s "release/$DMG"
-          echo "sha256=$(shasum -a 256 "release/$DMG" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - name: Conserver le DMG de test
+          set -euo pipefail
+          npm run installer
+          test -s "release/$PKG"
+          app="/Applications/StudyDesk AI.app"
+          test ! -e "$app"
+          sudo /usr/sbin/installer -pkg "$PWD/release/$PKG" -target /
+          pkgutil --pkg-info fr.studydesk.app.pkg
+          codesign --verify --deep --strict "$app"
+          for binary in studydesk studydesk-writer; do
+            lipo "$app/Contents/MacOS/$binary" -verify_arch arm64
+          done
+          "$app/Contents/MacOS/studydesk" --check-writer
+          echo "sha256=$(shasum -a 256 "release/$PKG" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Conserver le PKG de test
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: StudyDesk-DMG-Apple-Silicon
-          path: release/${{ env.DMG }}
+          name: StudyDesk-PKG-Apple-Silicon
+          path: release/${{ env.PKG }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
 
   publication:
     needs: paquet
-    if: github.repository == 'xkz3456vx-eng/StudyDesk' && github.ref == 'refs/heads/sujet/publication-dmg'
+    if: github.repository == 'xkz3456vx-eng/StudyDesk' && github.ref == 'refs/heads/sujet/publication-pkg'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: StudyDesk-DMG-Apple-Silicon
-      - name: Joindre le DMG contrôlé à la préversion GitHub
+          name: StudyDesk-PKG-Apple-Silicon
+      - name: Joindre le PKG contrôlé à la préversion GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           SHA256: ${{ needs.paquet.outputs.sha256 }}
         run: |
           set -euo pipefail
-          test -s "$DMG"
+          test -s "$PKG"
           [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s  %s\n' "$SHA256" "$DMG" | sha256sum --check
-          tag=v0.1.0-mac-preview.2
-          gh release create "$tag" "$DMG" --repo "$GITHUB_REPOSITORY" \
+          printf '%s  %s\n' "$SHA256" "$PKG" | sha256sum --check
+          tag=v0.1.0-mac-preview.3
+          gh release create "$tag" "$PKG" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "StudyDesk AI 0.1.0 · DMG de test pour Mac Apple Silicon" \
+            --title "StudyDesk AI 0.1.0 · PKG de test pour Mac Apple Silicon" \
             --notes-file - <<EOF
           **Préversion sans signature Developer ID ni notarisation Apple.** macOS peut bloquer son ouverture. Gardez les protections de votre Mac actives.
 
-          [Télécharger StudyDesk AI pour Mac Apple Silicon](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$DMG) · macOS 14 ou ultérieur
+          [Télécharger StudyDesk AI pour Mac Apple Silicon](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$PKG) · macOS 14 ou ultérieur
 
-          Ouvrez le DMG, glissez StudyDesk AI dans Applications, puis éjectez le disque. Writer est intégré. Les modèles de reconnaissance de texte sont facultatifs.
+          Ouvrez le fichier .pkg et suivez les étapes du programme d’installation Apple. Ouvrez ensuite StudyDesk AI dans Applications. Writer est intégré. Les modèles de reconnaissance de texte sont facultatifs.
 
-          Empreinte SHA-256 du DMG $SHA256
+          Empreinte SHA-256 du PKG $SHA256
           EOF

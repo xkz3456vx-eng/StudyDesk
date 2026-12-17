@@ -1,3 +1,9 @@
+# Distribution par paquet Apple
+
+Sur Apple Silicon, exécuter `npm ci`, `npm run build`, `npm test` puis `npm run installer`. Les outils Apple `pkgbuild` et `productbuild` produisent `release/StudyDesk-AI-0.1.0.pkg` avec Writer dans l’application. Le paquet cible `/Applications`.
+
+La branche `sujet/publication-pkg` vérifie l’installation sur un Mac GitHub vierge, le reçu du paquet, la signature locale de l’application, l’architecture des deux exécutables et les conversions Writer. Une tâche séparée compare l’empreinte SHA-256 avant de joindre le paquet au tag `v0.1.0-mac-preview.3`. La préversion ne comporte ni signature Developer ID ni notarisation. Vérifier le téléchargement, Gatekeeper, la première ouverture et la mise à jour sur un Mac de test. Une distribution signée exige aussi un certificat Developer ID Installer pour le paquet.
+
 # Distribution par image disque
 
 La fabrication du DMG s’effectue sur un Mac Apple Silicon. Le .app doit déjà contenir Writer au moment de créer l’image. Le processus vérifie la copie après éjection pour détecter les dépendances qui resteraient sur le volume monté.
