@@ -7,7 +7,8 @@ type Test = { ok: boolean; at: string; ms: number; model?: string } | null
 type CliState = { id: 'claude' | 'codex'; name: string; version: string; installed: boolean; lastTest: Test }
 type Conn = { id: string; kind: 'anthropic' | 'openai'; label: string; baseUrl: string; model: string; hasKey: boolean; local: boolean; lastTest: Test }
 type Local = { name: string; baseUrl: string; running: boolean; models: string[] }
-type Routing = { primary?: string; verifier?: string; fallback?: string[]; privateLocalOnly: boolean }
+type Choice = { model: string; effort: string }
+type Routing = { models?: Record<string, Record<string, Choice>>; choice?: Choice & { name: string; scope: string }; primary?: string; verifier?: string; fallback?: string[]; privateLocalOnly: boolean }
 type Status = { cli: CliState[]; connections: Conn[]; local: Local[]; testPrompt: string; routing: Routing }
 type Note = { ok: boolean; text: string }
 
@@ -33,6 +34,39 @@ function state(t: Test, fallback: string) {
   if (t?.ok) return <span className="state ok"><CircleCheck size={15} aria-hidden />Connecté · testé le {when(t)}</span>
   if (t) return <span className="state bad"><CircleAlert size={15} aria-hidden />Échec du test du {when(t)}</span>
   return <span className="state"><CircleDashed size={15} aria-hidden />{fallback}</span>
+}
+
+const tasks = {
+  default: 'Par défaut', guide: 'Exercice général', math: 'Mathématiques', writing: 'Rédaction',
+  correction: 'Correction', profile: 'Profil', observe: 'Analyse du travail', recommend: 'Conseils', review: 'Vérification',
+}
+function ModelSettings({ name, choices, save, busy }: {
+  name: CliState['id']; choices?: Record<string, Choice>; save: (patch: Partial<Routing>) => Promise<boolean>; busy: boolean
+}) {
+  const [scope, setScope] = useState('default')
+  const current = choices?.[scope]
+  const defaults = scope !== 'default' ? choices?.default : undefined
+  return <fieldset disabled={busy} className="model-settings">
+    <legend>Modèle et raisonnement</legend>
+    <label>Tâche<select value={scope} onChange={e => setScope(e.target.value)}>
+      {Object.entries(tasks).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+    </select></label>
+    <form key={JSON.stringify([scope, current])} onSubmit={e => {
+      e.preventDefault()
+      const fields = new FormData(e.currentTarget)
+      void save({ choice: { name, scope, model: String(fields.get('model')).trim(), effort: String(fields.get('effort')) } })
+    }}>
+      <label>Identifiant du modèle<input name="model" maxLength={120} {...ident} defaultValue={current?.model}
+        placeholder={defaults?.model || 'Choix du fournisseur'} /></label>
+      <label>Effort de raisonnement<select name="effort" defaultValue={current?.effort || ''}>
+        <option value="">{scope === 'default' ? 'Choix du fournisseur' : 'Réglage par défaut'}</option>
+        <option value="low">Faible</option><option value="medium">Moyen</option><option value="high">Élevé</option>
+        <option value={name === 'codex' ? 'xhigh' : 'max'}>Maximal</option>
+      </select></label>
+      <button className="btn" type="submit">Enregistrer pour cette tâche</button>
+    </form>
+    <small>Un champ vide reprend le réglage par défaut. Les niveaux disponibles dépendent du modèle et de votre abonnement.</small>
+  </fieldset>
 }
 
 export default function Agents() {
@@ -64,7 +98,7 @@ export default function Agents() {
       setBusy('')
     }
   }
-  const reply = (r: { reply: string; ms: number }) => `Réponse reçue en ${(r.ms / 1000).toFixed(1)} s : « ${r.reply} »`
+  const reply = (r: { reply: string; ms: number; reported?: string }) => `Réponse reçue en ${(r.ms / 1000).toFixed(1)} s : « ${r.reply} » · Modèle communiqué par le fournisseur — ${r.reported || "non précisé"}`
   const note = (key: string) => notes[key] && <p className={'result ' + (notes[key].ok ? 'ok' : 'bad')} role="status">{notes[key].text}</p>
 
   async function loadModels(c: Conn) {
@@ -117,7 +151,7 @@ export default function Agents() {
   }
   const choice = routing && <section className="block">
     <h2>Choix de l’agent</h2>
-    <p>L’agent principal répond par défaut. Pour l’aide guidée, vous pouvez choisir un agent de secours avant chaque envoi. La vérification automatique reste à développer. Préférez des agents marqués « testé ».</p>
+    <p>L’agent principal répond par défaut. Pour l’aide guidée, vous pouvez choisir un agent de secours avant chaque envoi. La relecture par un second agent nécessite votre accord. Préférez des agents marqués « testé ».</p>
     <div className="card">
       <div className="row-form">
         <label htmlFor={ids.form + '-p'}>Agent principal</label>
@@ -161,10 +195,13 @@ export default function Agents() {
           <p>Installez-le en suivant la page officielle, puis cliquez sur « Vérifier à nouveau ».</p>
           <button className="btn" onClick={() => run('open' + c.id, 'open', { target: c.id })}><ExternalLink />Page d’installation officielle</button>
         </> : <>
-          {state(c.lastTest, 'Pas encore testé')}
+          <ModelSettings name={c.id} choices={routing?.models?.[c.id]} busy={!!busy}
+            save={patch => run('choice' + c.id, 'setRouting', patch, () => 'Réglage enregistré.')} />
+          {note('choice' + c.id)}
+          {state(c.lastTest, 'Réglage par défaut non testé')}
           <ol className="steps">
             <li>Si vous n’êtes pas connecté : « Se connecter » ouvre le Terminal sur la commande officielle. Suivez ses instructions dans le navigateur.</li>
-            <li>Revenez ici et cliquez sur « Tester ».</li>
+            <li>« Tester » utilise le réglage par défaut enregistré.</li>
           </ol>
           <div className="buttons">
             <button className="btn" disabled={!!busy} onClick={() => run('test' + c.id, 'cliLogin', { name: c.id }, () => 'Terminal ouvert. Terminez la connexion, puis cliquez sur « Tester ».')}><LogIn />Se connecter</button>

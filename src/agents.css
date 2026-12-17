@@ -16,3 +16,7 @@
 .agents .switch{display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:8px}
 .agents .steps li{display:flex;align-items:center;gap:4px}
 .agents .card h3{font-size:14px}
+.agents .model-settings{border:1px solid var(--line);border-radius:10px;min-width:0;padding:12px}
+.agents .model-settings,.agents .model-settings form,.agents .model-settings label{display:grid;gap:8px}
+.agents .model-settings label{font-size:13px;gap:4px}
+.agents .model-settings small{color:var(--muted)}

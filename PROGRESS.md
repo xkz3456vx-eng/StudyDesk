@@ -269,3 +269,7 @@ La branche `sujet/publication-dmg` prépare la préversion `v0.1.0-mac-preview.2
 ## Installation en un fichier PKG
 
 La branche `sujet/publication-pkg` cible le paquet Apple avec Writer intégré et une préversion GitHub après installation de contrôle. Build et tests Linux réussis. L’état réel de la fabrication et de la publication est à consulter dans [Actions](https://github.com/xkz3456vx-eng/StudyDesk/actions?query=branch%3Asujet%2Fpublication-pkg). La signature Developer ID et la notarisation restent à faire.
+
+## Choix des modèles et relecture
+
+Les réglages par tâche de Claude Code et Codex sont conservés dans le routage. La réponse distingue le modèle demandé du nom signalé par le fournisseur. La vérification est facultative et exige un nouvel aperçu et un nouvel accord. Linux et Chromium validés avec des fournisseurs de test. Les abonnements réels et l’application Mac restent à essayer. La préversion PKG 3 précède ces changements.

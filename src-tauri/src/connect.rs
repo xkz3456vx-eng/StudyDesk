@@ -1,6 +1,9 @@
 //! Connexions aux IA : CLI officielles (Claude Code, Codex), clés API et modèles locaux.
 //! Les clés vont dans le Trousseau macOS et nulle part ailleurs : ce module ne les
 //! renvoie jamais à l'interface, ne les écrit dans aucun fichier et ne les journalise pas.
+#[path = "model_choice.rs"]
+mod model_choice;
+type Answer = (String, Option<String>);
 use crate::providers;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -171,11 +174,12 @@ pub fn models(conn: &Value, key: Option<&str>) -> Result<Vec<String>> {
 }
 
 /// Sends TEST_PROMPT and returns the reply.
+#[cfg(test)]
 pub fn ask(conn: &Value, key: Option<&str>) -> Result<String> {
-    ask_prompt(conn, key, TEST_PROMPT)
+    ask_prompt(conn, key, TEST_PROMPT).map(|a| a.0)
 }
 
-fn ask_prompt(conn: &Value, key: Option<&str>, prompt: &str) -> Result<String> {
+fn ask_prompt(conn: &Value, key: Option<&str>, prompt: &str) -> Result<Answer> {
     let model = str_of(conn, "model");
     if model.is_empty() {
         return Err("Choisissez d’abord un modèle.".into());
@@ -188,11 +192,11 @@ fn ask_prompt(conn: &Value, key: Option<&str>, prompt: &str) -> Result<String> {
             return Err("Le modèle a refusé la requête.".into());
         }
         let text: String = json["content"].as_array().into_iter().flatten().filter(|b| b["type"] == "text").filter_map(|b| b["text"].as_str()).collect();
-        Ok(text.trim().to_owned())
+        Ok((text.trim().to_owned(), model_choice::reported(&json)))
     } else {
         // No token limit: recent OpenAI models reject max_tokens, the reply is short anyway.
         let json = request(conn, key, "/chat/completions", Some(json!({ "model": model, "messages": message })), Duration::from_secs(90))?;
-        Ok(json["choices"][0]["message"]["content"].as_str().unwrap_or_default().trim().to_owned())
+        Ok((json["choices"][0]["message"]["content"].as_str().unwrap_or_default().trim().to_owned(), model_choice::reported(&json)))
     }
 }
 
@@ -241,11 +245,12 @@ fn locate(c: &Cli, dirs: &[PathBuf]) -> Option<PathBuf> {
 
 /// One non-interactive request through the official CLI: fixed prompt, empty
 /// working folder, no tools, read-only sandbox, no saved session, minimal env.
+#[cfg(test)]
 fn cli_test(c: &Cli, dirs: &[PathBuf]) -> Result<String> {
-    cli_prompt(c, dirs, TEST_PROMPT).map(|s| s.chars().take(200).collect())
+    cli_prompt(c, dirs, TEST_PROMPT, &json!({"model":"","effort":""})).map(|a| a.0)
 }
 
-fn cli_prompt(c: &Cli, dirs: &[PathBuf], prompt: &str) -> Result<String> {
+fn cli_prompt(c: &Cli, dirs: &[PathBuf], prompt: &str, choice: &Value) -> Result<Answer> {
     let bin = locate(c, dirs).ok_or("CLI introuvable : installez-la d’abord.")?;
     let cwd = tempfile::tempdir().map_err(err)?;
     let mut cmd = Command::new(bin);
@@ -256,9 +261,10 @@ fn cli_prompt(c: &Cli, dirs: &[PathBuf], prompt: &str) -> Result<String> {
         ]);
     } else {
         cmd.args(["exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "-C"])
-            .arg(cwd.path())
-            .arg("-");
+            .arg(cwd.path());
     }
+    model_choice::apply(&mut cmd, c.name, choice)?;
+    if c.name == "codex" { cmd.arg("-"); }
     cmd.current_dir(cwd.path()).env_clear().env("PATH", env::join_paths(dirs).map_err(err)?).env("TMPDIR", cwd.path());
     for key in ["HOME", "USER", "LOGNAME", "LANG", c.config] {
         if let Some(v) = env::var_os(key) {
@@ -269,17 +275,20 @@ fn cli_prompt(c: &Cli, dirs: &[PathBuf], prompt: &str) -> Result<String> {
         std::io::ErrorKind::TimedOut => "Délai dépassé (2 minutes).".to_owned(),
         _ => "La CLI a échoué : vérifiez que vous êtes connecté (bouton « Se connecter »).".to_owned(),
     })?;
+    let mut reported = None;
     let reply = if c.name == "claude" {
         let v: Value = serde_json::from_str(out.trim()).map_err(|_| "Réponse de Claude Code illisible.")?;
         if v["is_error"] == true {
             return Err("Claude Code a refusé la demande.".into());
         }
+        reported = model_choice::reported(&v);
         str_of(&v, "result").to_owned()
     } else {
         // JSONL events: keep the last agent message, report a failed turn.
         let mut reply = String::new();
         for line in out.lines() {
             let v: Value = serde_json::from_str(line).unwrap_or(Value::Null);
+            if let Some(model) = model_choice::reported(&v) { reported = Some(model); }
             if v["item"]["type"] == "agent_message" {
                 reply = str_of(&v["item"], "text").to_owned();
             }
@@ -292,7 +301,7 @@ fn cli_prompt(c: &Cli, dirs: &[PathBuf], prompt: &str) -> Result<String> {
     if reply.trim().is_empty() {
         return Err("La CLI n’a renvoyé aucune réponse.".into());
     }
-    Ok(reply.trim().to_owned())
+    Ok((reply.trim().to_owned(), reported))
 }
 
 /// Opens Terminal on the official sign-in command: the student signs in there,
@@ -385,7 +394,10 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
                     d["installed"] = json!(locate(c, &dirs).is_some());
                     // A real answer proves the sign-in better than `auth status`,
                     // which misses some sign-in methods.
-                    d["lastTest"] = cli_tests(root)[c.name].clone();
+                    let last = cli_tests(root)[c.name].clone();
+                    if last["choice"] == model_choice::resolved(&routing(root), c.name, "default").unwrap_or_default() {
+                        d["lastTest"] = last;
+                    }
                     d
                 })
                 .collect();
@@ -394,17 +406,23 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
         "cliTest" => {
             let c = cli(str_of(&args, "name"))?;
             let started = Instant::now();
-            let outcome = cli_test(c, &dirs);
+            let choice = model_choice::resolved(&routing(root), c.name, "default")?;
+            let outcome = cli_prompt(c, &dirs, TEST_PROMPT, &choice);
             let ms = started.elapsed().as_millis() as u64;
             let mut tests = cli_tests(root);
-            tests[c.name] = json!({ "ok": outcome.is_ok(), "at": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true), "ms": ms });
+            tests[c.name] = json!({ "choice":choice, "ok": outcome.is_ok(), "at": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true), "ms": ms });
             fs::create_dir_all(root).map_err(err)?;
             fs::write(root.join("cli-tests.json"), tests.to_string()).map_err(err)?;
-            outcome.map(|reply| json!({ "reply": reply, "ms": ms }))
+            outcome.map(|(reply, model)| json!({ "reply": reply.chars().take(200).collect::<String>(), "reported":model, "ms": ms }))
         }
         "cliLogin" => cli_login(cli(str_of(&args, "name"))?, &dirs),
         "setRouting" => {
             let mut r = routing(root);
+            if let Some(choice) = args.get("choice") {
+                let name = str_of(choice, "name");
+                let scope = model_choice::scope(str_of(choice, "scope"))?;
+                r["models"][name][scope] = model_choice::validate(name, choice)?;
+            }
             for key in ["primary", "verifier"] {
                 if let Some(v) = args.get(key) {
                     let id = v.as_str().unwrap_or_default();
@@ -492,8 +510,8 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
             let conn = find(&list, &args)?;
             let started = Instant::now();
             let outcome = secret(&conn)
-                .and_then(|key| ask(&conn, key.as_deref()))
-                .and_then(|r| if r.is_empty() { Err("Le service a répondu sans texte.".to_owned()) } else { Ok(r) });
+                .and_then(|key| ask_prompt(&conn, key.as_deref(), TEST_PROMPT))
+                .and_then(|r| if r.0.is_empty() { Err("Le service a répondu sans texte.".to_owned()) } else { Ok(r) });
             let ms = started.elapsed().as_millis() as u64;
             let at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
             let last = json!({ "ok": outcome.is_ok(), "at": at, "ms": ms, "model": conn["model"] });
@@ -501,7 +519,7 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
                 c["lastTest"] = last.clone();
             }
             store(root, &list)?;
-            outcome.map(|reply| json!({ "reply": reply.chars().take(200).collect::<String>(), "ms": ms }))
+            outcome.map(|(reply, model)| json!({ "reported":model, "reply": reply.chars().take(200).collect::<String>(), "ms": ms }))
         }
         _ => Err("Opération de connexion inconnue.".into()),
     }
@@ -512,13 +530,27 @@ pub fn call(root: &Path, op: &str, args: Value) -> Result<Value> {
 mod tests;
 
 /// Snapshot des seuls destinataires autorisés. Aucune clé dans l’aperçu.
-pub fn recipients(root: &Path, private: bool) -> Result<Vec<Value>> {
+pub fn recipients(root: &Path, private: bool, task: &str, exclude: Option<&str>) -> Result<Vec<Value>> {
     let list = load(root)?;
     let mut result = vec![];
-    for id in route(root, private)? {
+    let settings = routing(root);
+    let ids = if let Some(first) = exclude {
+        let id = str_of(&settings, "verifier");
+        if id.is_empty() || id == first || !agent_exists(root, id)? || (private && !is_local_agent(root, id)?) {
+            return Ok(result);
+        }
+        vec![id.to_owned()]
+    } else {
+        route(root, private)?
+    };
+    for id in ids {
         if let Some(name) = id.strip_prefix("cli:") {
             if !private {
-                result.push(json!({"id":id, "label":name, "local":false}));
+                let mut target = model_choice::resolved(&settings, name, task)?;
+                target["id"] = json!(id);
+                target["label"] = json!(if name == "claude" { "Claude Code" } else { "Codex" });
+                target["local"] = json!(false);
+                result.push(target);
             }
         } else {
             let c = find(&list, &json!({"id":id}))?;
@@ -533,9 +565,9 @@ pub fn recipients(root: &Path, private: bool) -> Result<Vec<Value>> {
     Ok(result)
 }
 
-pub fn generate(target: &Value, prompt: &str) -> Result<String> {
+pub fn generate(target: &Value, prompt: &str) -> Result<Answer> {
     if let Some(name) = str_of(target, "id").strip_prefix("cli:") {
-        return cli_prompt(cli(name)?, &providers::search_paths(), prompt);
+        return cli_prompt(cli(name)?, &providers::search_paths(), prompt, target);
     }
     ask_prompt(target, secret(target)?.as_deref(), prompt)
 }

@@ -9,7 +9,7 @@ Tout se passe dans **Agents IA**, dans la barre latérale. Il existe trois faço
 En haut de la page, la section « Choix de l’agent » propose quatre réglages :
 
 - **Agent principal** : celui qui répond par défaut.
-- **Agent de vérification** : ce choix est enregistré pour une future relecture automatique.
+- **Agent de vérification** : choisissez un autre agent pour demander un deuxième avis après une réponse.
 - **Ordre de secours** : les agents sont proposés dans cet ordre. Chaque destinataire demande votre accord.
 - **« Documents privés : uniquement les modèles locaux »** : cette règle obligatoire garantit qu’un document privé ne part jamais vers un service en ligne.
 
@@ -44,3 +44,15 @@ La clé est rangée dans le **Trousseau macOS**. Elle n’apparaît dans aucun f
 3. **Ajouter la connexion.** Cliquez sur « Vérifier à nouveau » : StudyDesk détecte le serveur (ports 11434 et 1234 sur ce Mac). Cliquez ensuite sur « Ajouter », puis sur « Tester ».
 
 Avec un modèle local, rien ne sort de l’ordinateur. Prévoyez de la place : un modèle pèse souvent plusieurs gigaoctets.
+
+## Modèles de Codex et Claude Code
+
+Dans **Agents IA**, ouvrez la carte de l’outil installé. Choisissez **Par défaut** ou une tâche. Saisissez l’identifiant accepté par votre abonnement, choisissez l’effort de raisonnement et cliquez sur **Enregistrer pour cette tâche**. Un champ vide reprend sa valeur par défaut. Si cette valeur est vide aussi, le fournisseur décide. Codex ignore la configuration personnelle. Le bouton **Tester** vérifie le réglage par défaut enregistré.
+
+Pour un exercice, choisissez Général, Mathématiques, Rédaction ou Correction avant de décrire votre démarche. Ce choix règle le modèle de l’aide guidée. Le profil, l’analyse du travail, les conseils et la vérification ont chacun leur réglage. Les connexions API et locales conservent le modèle choisi sur leur propre carte.
+
+L’aperçu indique le modèle demandé. Après la réponse, StudyDesk affiche le nom renvoyé dans les métadonnées du fournisseur ou « non précisé ». Un identifiant ou un effort non pris en charge peut entraîner un refus. Essayez alors le réglage par défaut.
+
+## Demander une relecture
+
+Par exemple, choisissez Codex comme agent principal et Claude Code comme agent de vérification, ou inversement. Après une réponse, cliquez sur **Préparer une relecture**. Pour un exercice, affichez d’abord les trois indices. Examinez la demande, la réponse et le destinataire, puis autorisez cet envoi séparément. La relecture ne change ni la réponse initiale ni le profil. Pour un document privé, les deux agents doivent être des connexions locales distinctes.
