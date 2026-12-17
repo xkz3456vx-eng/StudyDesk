@@ -265,3 +265,7 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 ## DMG dans GitHub Releases
 
 La branche `sujet/publication-dmg` prépare la préversion `v0.1.0-mac-preview.2` avec le DMG directement téléchargeable après compilation et vérification de son empreinte. Les tests Linux passent. La [deuxième tentative sur Mac](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50045787155/attempts/2) a été bloquée par la facturation GitHub avant le démarrage. Aucun DMG disponible à ce stade. Publication et installation à confirmer selon [la procédure de distribution](docs/distribution-mac.md).
+
+## Installation en un fichier PKG
+
+La branche `sujet/publication-pkg` cible le paquet Apple avec Writer intégré et une préversion GitHub après installation de contrôle. Build et tests Linux réussis. L’état réel de la fabrication et de la publication est à consulter dans [Actions](https://github.com/xkz3456vx-eng/StudyDesk/actions?query=branch%3Asujet%2Fpublication-pkg). La signature Developer ID et la notarisation restent à faire.

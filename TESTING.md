@@ -198,3 +198,9 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 Sous Linux, `npm run build` et `npm test` réussissent (25 tests Node, 49 Rust, 5 ignorés). YAML lu et commandes vérifiées avec `bash -n`. Lors d’un essai hors ligne avec une commande GitHub de test, la publication refuse un fichier absent, vide, altéré ou sans empreinte. Avec une empreinte conforme, vérification du tag, du commit, du lien direct et du mode préversion.
 
 À vérifier sur GitHub et Mac dès que la compilation est possible — pièce jointe réelle, empreinte après téléchargement, ouverture avec Gatekeeper actif, copie dans Applications, éjection, Writer et Trousseau.
+
+## Préversion PKG
+
+Sous Linux, `npm run build` et `npm test` réussissent (25 Node et 49 Rust, 5 ignorés). Lecture YAML et syntaxe Bash vérifiées. Cinq essais hors ligne de la publication vérifient le refus d’un fichier absent, vide, altéré ou sans empreinte, puis le nom du paquet et le lien de téléchargement pour une empreinte conforme.
+
+Sur Mac, vérifier le reçu `fr.studydesk.app.pkg`, l’application installée et Writer. Après téléchargement, comparer l’empreinte publiée, vérifier Gatekeeper et la première ouverture, puis tester le Trousseau et la conservation des données après réinstallation sur un compte de test.
