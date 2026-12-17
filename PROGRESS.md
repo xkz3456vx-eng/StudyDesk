@@ -285,3 +285,5 @@ Cette version intègre le choix du modèle et de l’effort par tâche ainsi que
 ## École Directe après validation
 
 Une question déjà consommée restait affichée à la suite d’une erreur et permettait une nouvelle validation. Le formulaire se ferme désormais, le statut local est relu et l’erreur initiale est conservée. Les étapes de connexion finale et de chargement des données sont distinguées. Reproduction et contrôle sous Chromium avec un service de test. L’origine du premier échec sur le compte de l’élève reste inconnue.
+
+Le 17 décembre 2026, GitHub a refusé le démarrage du Mac lors des deux premières tentatives de la [compilation commune](https://github.com/xkz3456vx-eng/StudyDesk/actions/runs/50101992530). La page Releases indique les paquets effectivement téléchargeables.
