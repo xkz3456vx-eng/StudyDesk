@@ -1,0 +1,29 @@
+# Distribution par image disque
+
+La fabrication du DMG s’effectue sur un Mac Apple Silicon. Le .app doit déjà contenir Writer au moment de créer l’image. Le processus vérifie la copie après éjection pour détecter les dépendances qui resteraient sur le volume monté.
+
+## Image de test
+
+Depuis une copie propre, avec Node 24, Rust stable et les outils de développement Apple, lancer les commandes suivantes.
+
+```bash
+npm ci
+npm run build
+npm test
+npm run dmg
+```
+
+Sans identité et profil, le résultat est `release/StudyDesk-AI-<version>-arm64-test.dmg`. Le travail GitHub Actions de la branche `sujet/image-disque-mac` utilise ce mode. Il conserve le résultat pour vérification pendant sept jours si la compilation réussit. La signature ad hoc de l’application ne garantit pas son ouverture par Gatekeeper. Ne pas présenter cette image comme une version validée pour le public.
+
+## Signature et notarisation
+
+Le Mac de distribution doit disposer d’un certificat **Developer ID Application** avec sa clé privée et d’un profil `notarytool` dans le Trousseau. Renseigner uniquement les noms de ces entrées dans `STUDYDESK_SIGNING_IDENTITY` et `STUDYDESK_NOTARY_PROFILE` lors de la commande `npm run dmg`. Ne placer aucune clé ni aucun mot de passe dans le dépôt, les variables ou les journaux.
+
+Le script signe le processus Writer et l’application avec l’exécution renforcée et un horodatage. La copie de LibreOffice conserve sa signature d’origine. Vérifier la compatibilité des bibliothèques imbriquées avec la validation du code sur Mac. Si Writer échoue, interrompre la livraison. Le script signe ensuite l’image, la soumet à Apple, lui agrafe le ticket de notarisation et vérifie Gatekeeper pour l’image et l’application copiée. Un contrôle en échec interrompt la fabrication.
+
+## Avant publication
+
+1. Vérifier le fichier final `release/StudyDesk-AI-<version>-arm64.dmg` et son empreinte SHA-256. Vérifier aussi les notices et obligations de redistribution de LibreOffice.
+2. Sur un autre Mac, tester le téléchargement avec Safari, le montage par double clic, le glisser-déposer dans Applications, l’éjection et le premier lancement avec Gatekeeper actif. Utiliser un compte macOS de test et une bibliothèque temporaire.
+3. Vérifier Writer hors ligne, l’accès au Trousseau et la conservation des données après mise à jour. Les modèles PaddleOCR-VL restent facultatifs.
+4. Joindre le DMG validé directement à la version GitHub. Les archives de code source générées par GitHub sont destinées au développement.

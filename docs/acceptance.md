@@ -155,3 +155,11 @@ GitHub Actions a refusé la compilation macOS avant le démarrage du travail, en
 **Linux** — `npm run build` et `npm test` réussis, 21 tests Node et 49 Rust. Contrôle de syntaxe des scripts et des empreintes des distributions ARM64 de Node et rustup.
 
 **Sur Mac** — Tester le lanceur téléchargé, la préparation des outils, le paquet, Writer et la mise à jour. La compilation et le premier lancement natifs restent à vérifier. Le paquet de test est sans signature Developer ID ni notarisation. Les modèles OCR restent facultatifs.
+
+### Image disque pour Mac Apple Silicon
+
+Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dépose dans le volume l’application complète avec Writer et le raccourci Applications. Elle vérifie une copie après éjection. Le mode de distribution utilise des références au Trousseau pour la signature Developer ID et la notarisation. Le mode GitHub produit une image de test si le Mac de compilation est disponible.
+
+**Linux** — `npm run build` et `npm test` réussis (25 Node et 49 Rust). Quatre tests de préparation avec des outils de test couvrent le contenu du volume, l’absence du moteur, la configuration incomplète et les étapes de notarisation. Le script refuse la fabrication native sous Linux.
+
+**Sur Mac** — Vérifier la compilation réelle, le chargement de Writer après copie, la signature et la notarisation Apple, Gatekeeper après téléchargement, le Trousseau et la mise à jour. Aucun DMG validé lors des essais Linux.
