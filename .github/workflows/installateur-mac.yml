@@ -2,7 +2,7 @@ name: Installateur PKG Mac Apple Silicon
 
 on:
   push:
-    branches: [sujet/pkg-modeles-ia]
+    branches: [sujet/ecole-validation]
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ env:
 
 jobs:
   paquet:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     outputs:
       sha256: ${{ steps.installer.outputs.sha256 }}
@@ -72,7 +72,7 @@ jobs:
 
   publication:
     needs: paquet
-    if: github.repository == 'xkz3456vx-eng/StudyDesk' && github.ref == 'refs/heads/sujet/pkg-modeles-ia'
+    if: github.repository == 'xkz3456vx-eng/StudyDesk' && github.ref == 'refs/heads/sujet/ecole-validation'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -101,6 +101,8 @@ jobs:
           Quittez StudyDesk AI, ouvrez ce paquet puis relancez StudyDesk AI depuis Applications.
 
           Dans **Agents IA**, choisissez **Modèle de Codex** ou **Modèle de Claude Code**. Sélectionnez une tâche, saisissez l’identifiant du modèle, réglez l’effort et enregistrez. Les outils officiels doivent être installés pour envoyer une demande. La relecture par un second agent nécessite votre accord.
+
+          Dans **Vie scolaire**, une question École Directe déjà utilisée se ferme. En cas d’échec, le message précise si la connexion finale ou la synchronisation a échoué. Les essais ont utilisé un serveur local.
 
           Empreinte SHA-256 du PKG $SHA256
           EOF

@@ -155,6 +155,8 @@ Relisez l’extrait cité. Une hypothèse sur un seul exercice peut être fausse
 - **École Directe** — Saisissez vos identifiants dans l’application. Répondez vous-même à la question de sécurité ou saisissez le code temporaire demandé. Après un refus, vérifiez vos accès sur le site officiel avant un nouvel essai. Pour un compte famille principal, seul le premier enfant est pris en charge.
 - **Pronote** — Si vous passez par un ENT, utilisez le QR code de connexion à l’application mobile dans Pronote. Collez la capture dans StudyDesk et saisissez le code à quatre chiffres choisi. La connexion directe par identifiant et mot de passe existe aussi.
 
+Depuis la préversion 4, une question validée se ferme après une erreur. Consultez le message avant de relancer une connexion. Si la connexion a réussi et que la synchronisation a échoué, vous pouvez utiliser **Synchroniser** sur le compte enregistré.
+
 Ces intégrations sont expérimentales. Les parcours avec des comptes réels restent à vérifier. Les plateformes peuvent modifier leurs API. Ne communiquez jamais un QR code, un mot de passe ou un code de sécurité dans un rapport de problème. Voir les [méthodes de connexion et limites](docs/ecole.md).
 
 ## Protéger et restaurer ses données
