@@ -1,0 +1,49 @@
+name: Installateur Mac Apple Silicon
+
+on:
+  push:
+    branches: [sujet/installateur-mac]
+
+permissions:
+  contents: read
+
+jobs:
+  paquet:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Vérifier le Mac et préparer les dépendances
+        run: |
+          test "$(uname -m)" = arm64
+          rustup update stable --no-self-update
+          rustup default stable
+          npm ci --no-fund --no-audit
+      - name: Tester sur Apple Silicon
+        run: |
+          npm run build
+          npm test
+      - name: Construire puis contrôler le paquet installé
+        run: |
+          npm run installer
+          pkg="release/StudyDesk-AI-$(node -p "require('./package.json').version").pkg"
+          test -s "$pkg"
+          sudo installer -pkg "$pkg" -target /
+          app="/Applications/StudyDesk AI.app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/studydesk" --check-writer
+          shasum -a 256 "$pkg"
+      - name: Conserver le paquet contrôlé
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: StudyDesk-Apple-Silicon
+          path: release/StudyDesk-AI-*.pkg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

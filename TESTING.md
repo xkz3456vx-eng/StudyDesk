@@ -172,3 +172,7 @@ Compilation Tauri complète, `--check-writer` avec puis sans chemin de développ
 `npm run build`, `npm test` (21 Node, 49 Rust), compilation Tauri et six parcours Chromium réussis. Parcours photo avec fournisseur de test et erreur réelle sur PDF sans modèles. PaddlePaddle 3.3.1, PaddleOCR et PaddleX 3.8.0 installés dans un environnement isolé, `pip check` et chargement de l’API réussis. Le proxy refuse les poids (HTTP 403). La préparation et l’essai réel sur page synthétique ont échoué faute de modèles. Aucune reconnaissance réelle validée.
 
 À vérifier sur Mac — Suivre `docs/ocr.md` pour préparer les poids, lancer le test synthétique puis vérifier hors ligne sur des pages fictives. Contrôler les accents, chiffres et formules, le lien vers la bonne page, le temps et la mémoire sur M4.
+
+## Installateur Apple Silicon en un fichier
+
+Linux — `npm run build` et `npm test` réussis (21 Node, 49 Rust). Scripts contrôlés avec `bash -n` et `zsh -n`. Le parcours GitHub doit vérifier sur Mac la création du paquet, son installation dans Applications et les conversions Writer dans le logiciel installé. Restent à contrôler le premier lancement dans Finder, Gatekeeper, le Trousseau et la mise à jour sur M4.

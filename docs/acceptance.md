@@ -143,3 +143,7 @@ Compilation Tauri complète, `--check-writer` avec puis sans chemin de développ
 ### PaddleOCR-VL local pour les documents papier
 
 `npm run build`, `npm test` (21 Node, 49 Rust), compilation Tauri et six parcours Chromium réussis. Parcours photo avec fournisseur de test et erreur réelle sur PDF sans modèles. PaddlePaddle 3.3.1, PaddleOCR et PaddleX 3.8.0 installés dans un environnement isolé, `pip check` et chargement de l’API réussis. Le proxy refuse les poids (HTTP 403). La préparation et l’essai réel sur page synthétique ont échoué faute de modèles. Aucune reconnaissance réelle validée. Le parcours natif reste à vérifier sur Mac. Suivre `docs/ocr.md` pour préparer les poids, lancer le test synthétique puis vérifier hors ligne sur des pages fictives. Contrôler les accents, chiffres et formules, le lien vers la bonne page, le temps et la mémoire sur M4.
+
+### Installation en un fichier
+
+Compilation et tests Linux réussis. L’installateur est destiné à Apple Silicon. Le contrôle automatique macOS doit encore confirmer que le paquet installe StudyDesk et son moteur Writer. Essayer aussi le premier lancement avec une bibliothèque temporaire et le comportement de Gatekeeper sur un fichier téléchargé.
