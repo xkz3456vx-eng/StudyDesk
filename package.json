@@ -11,6 +11,7 @@
     "start": "bash scripts/start.sh",
     "test": "node --test test/*.test.cjs && cargo test --manifest-path src-tauri/Cargo.toml --no-default-features",
     "mac": "bash scripts/mac-office.sh build",
+    "dmg": "bash scripts/make-dmg.sh",
     "ocr:prepare": "bash scripts/prepare-ocr.sh",
     "installer": "zsh scripts/make-installer.sh"
   },

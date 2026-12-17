@@ -50,6 +50,7 @@ npm run build          # tsc + vite
 npm test               # tests Node puis cargo test --no-default-features
 npm start              # tauri dev
 CARGO_TARGET_DIR="$HOME/Library/Caches/studydesk-target" npm run mac   # vrai .app
+npm run dmg            # image Finder avec Writer, voir docs/distribution-mac.md
 npm run installer      # release/StudyDesk-AI-<version>.pkg (installe dans /Applications)
 ```
 
