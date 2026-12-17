@@ -102,9 +102,15 @@ fn ed_outcome(root: &Path, mut p: Pending, login: Login) -> Result<Value> {
             conf["identifiant"] = json!(p.identifiant);
             set(root, "school.json", "ed", conf)?;
             let from = today();
-            let lessons = p.ed.lessons(student_id, from, DAYS)?;
-            let homework = p.ed.homework(student_id, from, DAYS)?;
-            let grades = p.ed.grades(student_id)?;
+            let sync_error = |part: &str, error: String| {
+                format!("Connexion École Directe réussie. Échec de la synchronisation ({part}). {error}")
+            };
+            let lessons = p.ed.lessons(student_id, from, DAYS)
+                .map_err(|error| sync_error("emploi du temps", error))?;
+            let homework = p.ed.homework(student_id, from, DAYS)
+                .map_err(|error| sync_error("devoirs", error))?;
+            let grades = p.ed.grades(student_id)
+                .map_err(|error| sync_error("notes", error))?;
             save_data(root, "ed", &student, lessons, homework, grades)
         }
         Login::Question { question, choices } => {

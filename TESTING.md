@@ -222,3 +222,9 @@ Sur Mac — Tester les identifiants et niveaux autorisés par chaque abonnement,
 Sous Linux, build et tests réussis (25 Node et 51 Rust, 5 ignorés), deux parcours Chromium dont le focus sur les deux champs depuis les raccourcis et l’enregistrement par tâche. Le test `node test/installed-models.cjs src-tauri/target/debug/studydesk` vérifie les réglages de chaque outil après redémarrage du moteur, sans contacter de fournisseur. Syntaxe Bash et préparation des notes de version vérifiées hors ligne.
 
 Sur le Mac GitHub, la publication exige l’installation de la préversion 3 puis de la 4, la vérification des versions, de Writer et le même test du moteur installé. Sur un Mac personnel, vérifier Gatekeeper, le Trousseau et les modèles autorisés par les deux abonnements.
+
+## École Directe après validation
+
+Linux — `npm run build` et `npm test` réussis (25 Node et 53 Rust, 5 ignorés). Le serveur local couvre une validation incomplète et une connexion finale interrompue sans nouvel essai. Les deux parcours de `node --test test/school.browser.cjs` échouent sur l’interface de la préversion 3 et passent après correction avec une bibliothèque temporaire et un service scolaire de test. Ils vérifient la double soumission, l’erreur conservée, le retour au formulaire et la synchronisation d’un compte enregistré.
+
+Sur Mac, seul l’élève peut confirmer le parcours réel et le Trousseau. Aucun appel à École Directe pendant ces essais.

@@ -63,3 +63,11 @@ Comparaison avec pronotepy 2.15.7 (MIT, fichiers `pronoteAPI.py` et `clients.py`
 - Au code 250 avec `data.totp` vrai, StudyDesk attend la saisie de l’élève, puis demande un nouveau GTK et envoie le code une fois dans `fa`. Il ne conserve pas le code.
 - Pour un compte famille principal, le premier enfant de `profile.eleves` fournit l’identifiant des requêtes. Le choix d’un autre enfant reste à développer.
 - Les codes 520, 521 et 525 interrompent la synchronisation, y compris pendant le chargement du texte journalier des devoirs. L’élève décide de la prochaine tentative. Le cache précédent est conservé.
+
+### Après la validation d’une question
+
+Chaque question ou code correspond à une seule tentative. StudyDesk ferme le formulaire après une erreur et conserve le premier message affiché. Une nouvelle question fournie par la plateforme demande une nouvelle décision de l’élève.
+
+Si la connexion finale échoue après acceptation de la réponse, le message précise cette étape. Si le compte a été enregistré avant une erreur de chargement, le statut local et le dernier cache disponible restent visibles. Le message indique la partie concernée (emploi du temps, devoirs ou notes). Seule une action de l’élève relance la synchronisation.
+
+Dans une ancienne version, valider une seconde fois la même question pouvait masquer l’erreur initiale avec « Aucune connexion École Directe en cours ». Ce message ne permet pas de conclure que la réponse était incorrecte.

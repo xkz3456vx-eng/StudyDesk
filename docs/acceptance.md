@@ -183,3 +183,7 @@ Le [README](../README.md) sépare les fonctions du paquet publié et celles des 
 ## Accès aux modèles depuis le paquet 0.1.1
 
 **Vérifié sous Chromium avec le moteur Linux.** Dans Agents IA, chaque bouton « Modèle de… » place le curseur dans le champ correspondant. Le modèle enregistré pour les mathématiques laisse le choix général indépendant. Le contrôle automatisé du moteur installé utilise une bibliothèque temporaire. À essayer après téléchargement sur Mac avec les outils officiels et des données fictives.
+
+## Question École Directe déjà utilisée
+
+**Vérifié localement avec un service de test.** Une seule validation part même après deux soumissions rapprochées. La question consommée disparaît, le premier échec reste lisible et le statut du compte est actualisé localement. Un compte enregistré permet de relancer manuellement la synchronisation. La connexion réelle après validation reste à confirmer par l’élève sur Mac.

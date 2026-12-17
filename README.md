@@ -2,7 +2,9 @@
 
 StudyDesk AI est un espace de travail scolaire en français pour **Mac Apple Silicon**. Vous pouvez y classer vos cours, lire un manuel PDF, résoudre des exercices, préparer une évaluation et réviser avec des cartes. Les documents restent sur votre Mac. La bibliothèque, l’éditeur, les mathématiques et les révisions fonctionnent hors ligne, sans compte IA.
 
-**[Télécharger StudyDesk AI pour Mac · PKG 0.1.1](https://github.com/xkz3456vx-eng/StudyDesk/releases/download/v0.1.1-mac-preview.4/StudyDesk-AI-0.1.1.pkg)** · [Notes de la préversion 4](https://github.com/xkz3456vx-eng/StudyDesk/releases/tag/v0.1.1-mac-preview.4)
+**[Télécharger un paquet Mac publié dans GitHub Releases](https://github.com/xkz3456vx-eng/StudyDesk/releases)**
+
+Le choix des modèles Codex et Claude Code et la correction du formulaire École Directe nécessitent la version **0.1.1**. Vérifiez la présence de `StudyDesk-AI-0.1.1.pkg` dans les fichiers de la préversion 4. Si seule la préversion 3 est disponible, ces changements attendent encore leur publication.
 
 > [!WARNING]
 > Cette préversion de test ne possède ni signature Developer ID ni notarisation Apple. macOS peut bloquer son ouverture. Gardez les protections du Mac actives. Commencez avec des documents d’essai et sauvegardez votre bibliothèque avant toute mise à jour.
@@ -12,7 +14,7 @@ StudyDesk AI est un espace de travail scolaire en français pour **Mac Apple Sil
 ## Installer StudyDesk avec le paquet Apple
 
 1. Dans ** → À propos de ce Mac**, vérifiez que le Mac possède une puce Apple et utilise **macOS 14 ou ultérieur**. Ce paquet cible uniquement les Mac ARM64.
-2. Téléchargez **StudyDesk-AI-0.1.1.pkg** avec le lien ci-dessus. Dans GitHub Releases, choisissez le fichier `.pkg` sous **Assets**. Les archives « Source code » servent au développement.
+2. Sur la page de la version souhaitée, choisissez le fichier `.pkg` sous **Assets**. Les archives « Source code » servent au développement.
 3. Double-cliquez sur le paquet dans **Téléchargements**, puis suivez le programme d’installation Apple. Il place **StudyDesk AI** dans **Applications**.
 4. Ouvrez l’application depuis **Applications**. Dans **Paramètres**, choisissez le thème système, clair ou sombre et la couleur d’accent.
 
@@ -21,13 +23,13 @@ Writer est inclus. L’installation de base ne demande ni LibreOffice séparé, 
 <details>
 <summary>Vérifier le téléchargement et comprendre les contrôles effectués</summary>
 
-Dans Terminal, si le paquet est dans votre dossier Téléchargements, exécutez cette commande facultative.
+Dans Terminal, adaptez le nom du fichier à la version téléchargée, puis exécutez cette commande facultative.
 
 ```sh
 shasum -a 256 "$HOME/Downloads/StudyDesk-AI-0.1.1.pkg"
 ```
 
-Comparez l’empreinte SHA-256 avec celle indiquée dans [les notes de la préversion 4](https://github.com/xkz3456vx-eng/StudyDesk/releases/tag/v0.1.1-mac-preview.4). Si elle diffère, n’ouvrez pas le paquet. Cette comparaison vérifie que les octets correspondent au fichier publié. Elle ne certifie pas l’identité de l’éditeur.
+Comparez l’empreinte SHA-256 avec celle indiquée dans [les notes de la version téléchargée](https://github.com/xkz3456vx-eng/StudyDesk/releases). Si elle diffère, n’ouvrez pas le paquet. Cette comparaison vérifie que les octets correspondent au fichier publié. Elle ne certifie pas l’identité de l’éditeur.
 
 Avant publication, le Mac GitHub installe la version 0.1.0 puis la 0.1.1. Il contrôle la version installée, les exécutables ARM64, la signature locale de l’application, les conversions Writer et les choix de modèles dans une bibliothèque temporaire. Le premier lancement graphique après téléchargement, Gatekeeper et le Trousseau restent à vérifier sur un Mac personnel.
 
@@ -155,6 +157,8 @@ Relisez l’extrait cité. Une hypothèse sur un seul exercice peut être fausse
 - **École Directe** — Saisissez vos identifiants dans l’application. Répondez vous-même à la question de sécurité ou saisissez le code temporaire demandé. Après un refus, vérifiez vos accès sur le site officiel avant un nouvel essai. Pour un compte famille principal, seul le premier enfant est pris en charge.
 - **Pronote** — Si vous passez par un ENT, utilisez le QR code de connexion à l’application mobile dans Pronote. Collez la capture dans StudyDesk et saisissez le code à quatre chiffres choisi. La connexion directe par identifiant et mot de passe existe aussi.
 
+Depuis la préversion 4, une question validée se ferme après une erreur. Consultez le message avant de relancer une connexion. Si la connexion a réussi et que la synchronisation a échoué, vous pouvez utiliser **Synchroniser** sur le compte enregistré.
+
 Ces intégrations sont expérimentales. Les parcours avec des comptes réels restent à vérifier. Les plateformes peuvent modifier leurs API. Ne communiquez jamais un QR code, un mot de passe ou un code de sécurité dans un rapport de problème. Voir les [méthodes de connexion et limites](docs/ecole.md).
 
 ## Protéger et restaurer ses données
@@ -184,10 +188,10 @@ Pour [signaler un problème](https://github.com/xkz3456vx-eng/StudyDesk/issues),
 
 ### Retrouver le bon code
 
-Les changements sont proposés par branches et pull requests. Pour reproduire la préversion publiée, utilisez son étiquette Git.
+Les changements sont proposés par branches et pull requests. Pour essayer la version 0.1.1 avant publication, utilisez la branche de la PR nº 23.
 
 ```sh
-git clone --branch v0.1.1-mac-preview.4 https://github.com/xkz3456vx-eng/StudyDesk.git
+git clone --branch sujet/ecole-validation https://github.com/xkz3456vx-eng/StudyDesk.git
 cd StudyDesk
 ```
 
