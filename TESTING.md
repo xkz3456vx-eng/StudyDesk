@@ -192,3 +192,9 @@ Le lanceur .command est bloqué chez l’utilisateur. La préparation du DMG dé
 **Linux** — `npm run build` et `npm test` réussis (25 Node et 49 Rust). Quatre tests de préparation avec des outils de test couvrent le contenu du volume, l’absence du moteur, la configuration incomplète et les étapes de notarisation. Le script refuse la fabrication native sous Linux.
 
 **Sur Mac** — Vérifier la compilation réelle, le chargement de Writer après copie, la signature et la notarisation Apple, Gatekeeper après téléchargement, le Trousseau et la mise à jour. Aucun DMG validé lors des essais Linux.
+
+## Publication du DMG de test
+
+Sous Linux, `npm run build` et `npm test` réussissent (25 tests Node, 49 Rust, 5 ignorés). YAML lu et commandes vérifiées avec `bash -n`. Lors d’un essai hors ligne avec une commande GitHub de test, la publication refuse un fichier absent, vide, altéré ou sans empreinte. Avec une empreinte conforme, vérification du tag, du commit, du lien direct et du mode préversion.
+
+À vérifier sur GitHub et Mac dès que la compilation est possible — pièce jointe réelle, empreinte après téléchargement, ouverture avec Gatekeeper actif, copie dans Applications, éjection, Writer et Trousseau.
