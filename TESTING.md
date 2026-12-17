@@ -176,3 +176,11 @@ Compilation Tauri complète, `--check-writer` avec puis sans chemin de développ
 ## Installateur Apple Silicon en un fichier
 
 Linux — `npm run build` et `npm test` réussis (21 Node, 49 Rust). Scripts contrôlés avec `bash -n` et `zsh -n`. Le parcours GitHub doit vérifier sur Mac la création du paquet, son installation dans Applications et les conversions Writer dans le logiciel installé. Restent à contrôler le premier lancement dans Finder, Gatekeeper, le Trousseau et la mise à jour sur M4.
+
+## Un seul téléchargement pour installer la préversion sur Mac
+
+GitHub Actions a refusé la compilation macOS avant le démarrage du travail, en raison d’un blocage de facturation du compte (exécution 50040711918). Le ZIP permet la préparation sur un Mac Apple Silicon. Le lanceur vérifie les empreintes des sources et des outils, lance la création du paquet avec Writer et ouvre le programme d’installation Apple. Le paquet reste dans Téléchargements.
+
+**Linux** — `npm run build` et `npm test` réussis, 21 tests Node et 49 Rust. Contrôle de syntaxe des scripts et des empreintes des distributions ARM64 de Node et rustup.
+
+**Sur Mac** — Tester le lanceur téléchargé, la préparation des outils, le paquet, Writer et la mise à jour. La compilation et le premier lancement natifs restent à vérifier. Le paquet de test est sans signature Developer ID ni notarisation. Les modèles OCR restent facultatifs.

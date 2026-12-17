@@ -3,6 +3,14 @@ Version de développement. Lire PROMPT_CLAUDE.md et PROGRESS.md. Le cahier des c
 
 Pour commencer, consulter le [guide utilisateur](docs/guide.md). Pour reprendre le développement, lire [AGENTS.md](AGENTS.md), [l’architecture](ARCHITECTURE.md), [les décisions](DECISIONS.md), [les licences](docs/licences.md) et [les vérifications](TESTING.md).
 
+## Installer la préversion sur Mac
+
+Télécharger **StudyDesk-Mac-Installer.zip** depuis les [versions GitHub](https://github.com/xkz3456vx-eng/StudyDesk/releases). Décompresser le dossier complet, puis ouvrir **Installer StudyDesk.command**. Laisser le fichier `StudyDesk.tar.gz` à côté du lanceur. Terminal affiche les étapes. Une fois la compilation terminée, le programme d’installation Apple ouvre le fichier `.pkg`, également conservé dans Téléchargements.
+
+Ce lanceur de test compile sur le Mac. Il faut macOS 14 ou ultérieur, une puce Apple Silicon, Internet et environ 15 Go libres. Accepter les outils Apple si macOS les demande. Node et Rust sont préparés dans un dossier de travail et le cache de StudyDesk. Writer est préparé pour le paquet. Les modèles OCR sont facultatifs. Cette procédure ne bénéficie pas de signature Developer ID ni de notarisation et reste à vérifier sur Mac. Ne désactivez pas les protections de macOS.
+
+Pour reproduire le ZIP depuis une révision validée, lancer `bash scripts/pack-installer.sh` avec Git, zip et unzip. Le script utilise uniquement les fichiers du commit courant.
+
 ## Sur un Mac Apple Silicon
 Utiliser macOS 14 ou ultérieur, les outils de développement Xcode, Rust stable avec Cargo et Node.js 24 avec npm. Depuis la racine du dossier extrait, exécuter les commandes suivantes.
 
